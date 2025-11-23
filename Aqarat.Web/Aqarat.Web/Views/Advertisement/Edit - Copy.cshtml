@@ -1,0 +1,188 @@
+﻿@model Aqarat.Web.DTOs.AdvertisementDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+}
+
+@{
+    ViewData["Title"] = "تعديل إعلان";
+}
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css" rel="stylesheet">
+
+    <style>
+        .flatpickr-calendar {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .flatpickr-day.today,
+        .flatpickr-day.selected,
+        span.flatpickr-weekday,
+        .flatpickr-current-month .flatpickr-monthDropdown-months,
+        .flatpickr-current-month,
+        .flatpickr-months .flatpickr-month,
+        .flatpickr-weekdays {
+            background-color: #cbb07c !important;
+            color: #fff !important;
+        }
+
+        .upload-box .upload-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #999;
+            font-size: 1.2rem;
+        }
+    </style>
+}
+
+<main>
+    <section class="add-aqar add-ad overflow-hidden">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">تعديل الإعلان</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">الرئيسية</li>
+                            <li class="breadcrumb-item active" aria-current="page">تعديل إعلان</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-aqar-main">
+            <div class="container">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data" class="add-aqar-form">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="form-wrapper d-flex flex-column">
+                        <div class="form-block">
+                            <div class="form-block-wrapper d-flex flex-column">
+                                <div class="form-block-inner">
+                                    <h4 class="form-block-inner-title">معلومات الإعلان</h4>
+                                    <div class="form-input-list d-flex flex-column">
+
+                                        <div class="form-input-container">
+                                            <label class="input-label fw-medium">مكان الإعلان</label>
+                                            <div class="property-type-list form-condition-wrap d-flex">
+                                                <label class="form-condition w-100 position-relative">
+                                                    <input type="radio" name="Position" value="1" @(Model.Position == 1 ? "checked" : "") />
+                                                    <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">أعلى الموقع</span>
+                                                </label>
+                                                <label class="form-condition w-100 position-relative">
+                                                    <input type="radio" name="Position" value="2" @(Model.Position == 2 ? "checked" : "") />
+                                                    <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">أسفل الموقع</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="upload-container mt-3">
+                                            <label class="input-label fw-medium">الصورة الحالية</label>
+                                            <div>
+                                                <img src="@($"{apiBaseUrl}/uploads/advertisements/{Model.ImageFileName}")" style="max-height:150px;" />
+                                            </div>
+                                            <label class="input-label fw-medium mt-2">تغيير الصورة (اختياري)</label>
+                                            <div class="upload-wrapper image-upload-wrapper d-flex flex-column gap-3">
+                                                <div class="upload-box image-upload-box position-relative d-flex flex-column align-items-center justify-content-center rounded-1">
+                                                    <input name="ImageFile" type="file" id="ad-image" accept="image/*"
+                                                           class="upload-input image-upload-input position-absolute top-0 start-0 w-100 h-100 opacity-0" title="upload input" />
+                                                    <div id="ad-image-preview" class="upload-placeholder d-flex flex-column align-items-center justify-content-center text-center">
+                                                        <img src="/imgs/icons/img-placeholder.svg" alt="image placeholder" id="ad-image-placeholder" />
+                                                        <p>إضافة صورة</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-input-container mt-3">
+                                            <label for="ad-link" class="input-label fw-medium">رابط الضغط على الإعلان</label>
+                                            <input type="text" id="ad-link" asp-for="ClickUrl" class="input-field w-100 rounded-3" value="@Model.ClickUrl" />
+                                        </div>
+
+                                        <div class="form-input-container mt-3">
+                                            <label class="input-label fw-medium">مدة الإعلان (أيام)</label>
+                                            <input type="number" asp-for="DurationInDays" class="input-field w-100" value="@Model.DurationInDays" />
+                                        </div>
+
+                                        <div class="form-input-container mt-3">
+                                            <label class="input-label fw-medium">تاريخ بدء الإعلان</label>
+                                            <input type="text" asp-for="StartDate" id="AdDate" class="input-field w-100" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+                                        </div>
+
+                                        <div class="form-input-container mt-3 d-flex gap-3">
+                                            <label><input type="checkbox" name="IsActive" @(Model.IsActive ? "checked" : "") /> نشط</label>
+                                            <label><input type="checkbox" name="IsVerified" @(Model.IsVerified ? "checked" : "") /> مُحقق</label>
+                                            <label><input type="checkbox" name="IsDeleted" @(Model.IsDeleted ? "checked" : "") /> تم الحذف</label>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-footer d-flex justify-content-end gap-3 mt-4">
+                            <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo">
+                                💾 حفظ التعديلات
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            flatpickr("#AdDate", {
+                dateFormat: "Y-m-d",
+                locale: "ar",
+                minDate: new Date().fp_incr(3),
+                defaultDate: '@Model.StartDate.ToString("yyyy-MM-dd")',
+                disableMobile: true
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const fileInput = document.getElementById("ad-image");
+            const previewDiv = document.getElementById("ad-image-preview");
+
+            fileInput.addEventListener("change", function () {
+                const file = this.files[0];
+                if (!file) {
+                    resetPreview();
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewDiv.innerHTML = `
+                        <img src="${e.target.result}" alt="Ad Image" class="img-fluid rounded" style="max-height: 300px;">
+                    `;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            function resetPreview() {
+                previewDiv.innerHTML = `
+                    <img src="/imgs/icons/img-placeholder.svg" alt="image placeholder" id="ad-image-placeholder">
+                    <p>إضافة صورة</p>
+                `;
+            }
+        });
+    </script>
+}

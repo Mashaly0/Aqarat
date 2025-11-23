@@ -1,0 +1,2110 @@
+/*
+======================
+For - Big - Screen
+======================
+*/
+@media (min-width: 1400px) {
+   .container {
+      max-width: 1200px;
+   }
+}
+
+/*
+====================================
+For -  Leptop/Mini Desktop - Screen
+====================================
+*/
+
+@media (max-width: 1399px) {
+   .social__link__list {
+      gap: 14px;
+   }
+
+   .social__link__list li a {
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+   }
+
+   .main-header {
+      padding: 16px 0 24px;
+   }
+
+   .banner-slider .item img {
+      height: 360px;
+   }
+
+   .subscribe__btn {
+      padding: 10px;
+   }
+
+   .house-thumb img {
+      height: 300px;
+   }
+
+   .properties-area {
+      padding: 50px 0 50px;
+   }
+
+   .scrollToTopBtn {
+      font-size: 16px;
+      width: 32px;
+      height: 32px;
+      bottom: 16px;
+      right: 16px;
+   }
+   .company-card-wrapper .row {
+      --bs-gutter-x: 48px;
+   }
+   .settings-wrapper {
+      grid-template-columns: 240px 1fr;
+      gap: 40px;
+   }
+   .welcome-widget {
+      padding: 22px 36px;
+   }
+   .dashboard-wrapper .row {
+      --bs-gutter-x: 20px;
+      --bs-gutter-y: 32px;
+   }
+   .dashboard-widget-wrapper .row {
+      --bs-gutter-y: 24px;
+   }
+   .qr-code-container {
+      max-width: 180px;
+   }
+
+   .welcome-widget-thumb {
+      max-width: 200px;
+   }
+}
+
+/*
+=============================
+For - Mini - Laptop - Screen
+=============================
+*/
+
+@media (max-width: 1199px) {
+   .header-list {
+      gap: 26px;
+   }
+
+   .header-list li a {
+      font-size: 16px;
+   }
+
+   .header__logo {
+      max-width: 140px;
+   }
+
+   .search-heart-btn-area {
+      gap: 12px;
+   }
+
+   .search__heart__btn {
+      width: 35px;
+      height: 35px;
+      font-size: 15px;
+   }
+   .search__heart__btn img {
+      width: 18px;
+   }
+   .login__btn {
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: 12px;
+   }
+   .login__btn img {
+      width: 18px;
+   }
+   .banner-slider .item img {
+      height: 320px;
+   }
+   .banner-slider .owl-dots .owl-dot {
+      width: 40px;
+      height: 6px;
+      margin: 0 6px;
+   }
+   .banner-slider .owl-dots {
+      bottom: 24px;
+   }
+   /* 
+    -------------------------
+    footer-area start
+    -------------------------
+    */
+
+   .footer-area {
+      padding: 45px 0 0;
+   }
+
+   .ftr-logo-content-div img {
+      max-width: 160px;
+   }
+
+   .ftr-logo-content-div p {
+      font-size: 14px;
+   }
+
+   .ftr__des {
+      padding: 20px 0 25px;
+   }
+
+   .ftr-links ul {
+      padding-top: 20px;
+   }
+
+   .ftr-links ul li a {
+      font-size: 16px;
+      margin: 0 0 10px;
+   }
+
+   .ftr__logs__div img {
+      max-width: 125px;
+   }
+   .company-logo {
+      width: 100px;
+      height: 100px;
+      border-radius: 18px;
+   }
+   .company-info-wrapper span {
+      font-size: 18px;
+   }
+   .text-2xl {
+      font-size: 20px;
+   }
+   .tag {
+      min-width: 80px;
+      min-height: 46px;
+      font-size: 16px;
+   }
+   .company-card-wrapper .row {
+      --bs-gutter-x: 36px;
+      --bs-gutter-y: 24px;
+   }
+   .company-card .company-card-thumb .card-image {
+      height: 180px;
+   }
+   .company-card-content .location__text {
+      font-size: 20px;
+   }
+   .company-card-content .location__text i {
+      height: 36px;
+      font-size: 24px;
+   }
+   .company {
+      padding-bottom: 80px;
+   }
+   .search-bar {
+      width: 400px;
+   }
+   .filter-bar {
+      gap: 26px;
+      padding-bottom: 40px;
+   }
+   .partner-card-wrapper .row {
+      --bs-gutter-x: 48px;
+      --bs-gutter-y: 40px;
+   }
+
+   .aqar-detail {
+      padding: 24px 0 60px;
+   }
+   .aqar-slider-item {
+      height: 360px;
+   }
+   .aqar-slider-thumbs {
+      padding-top: 40px;
+   }
+   .aqar-slider-thumb {
+      height: 190px;
+   }
+   .aqar-detail-top .subtitle {
+      font-size: 20px;
+   }
+   .aqar-detail-top .title {
+      font-size: 26px;
+   }
+   .aqar-detail-top .location__text {
+      font-size: 20px;
+   }
+   .aqar-detail-top .location__text i {
+      font-size: 24px;
+   }
+   .aqar-detail-top .amount__text {
+      font-size: 26px;
+   }
+   .aqar-detail-top .amount__text span {
+      font-size: 26px;
+   }
+   .aqar-detail-card-wrapper .row {
+      --bs-gutter-x: 40px;
+   }
+   .aqar-detail-card {
+      padding: 24px 48px;
+   }
+   .aqar-detail-card-icon {
+      width: 40px;
+   }
+   .aqar-detail-card h3 {
+      font-size: 28px;
+   }
+   .map-container {
+      height: 300px;
+   }
+   .map-action-btn {
+      width: 70px;
+      height: 70px;
+   }
+   .map-action-btn img {
+      width: 40px;
+   }
+
+   .detail-action-btn.call-btn {
+      width: 260px;
+   }
+   .detail-action-btn.whatsapp-btn {
+      width: 64px;
+      font-size: 28px;
+   }
+   .profile-img {
+      width: 90px;
+      height: 90px;
+   }
+   .profile-name {
+      font-size: 20px;
+   }
+   .auction-cta-title {
+      margin-bottom: 16px;
+      font-size: 24px;
+   }
+   .auction-cta-amount {
+      font-size: 24px;
+   }
+   .auction-cta-amount span {
+      font-size: 20px;
+   }
+   .auction-cta {
+      padding: 24px 36px;
+   }
+   .auction-cta-btn {
+      font-size: 20px;
+      padding: 16px;
+      min-width: 240px;
+   }
+   .auction-cta-input-wrap {
+      padding: 12px 12px;
+   }
+   .auction-cta-form {
+      gap: 32px;
+   }
+   .auction-cta-collapse-btn {
+      padding: 8px 40px;
+   }
+   .theme-btn {
+      height: 48px;
+   }
+   .theme-btn.big {
+      font-size: 20px;
+      height: 56px;
+   }
+   .theme-btn.medium {
+      height: 56px;
+   }
+   .signup-form {
+      padding: 48px;
+   }
+   .form-wrapper {
+      gap: 40px;
+   }
+   .input-field {
+      height: 52px;
+   }
+   .input-field.otp-input {
+      width: 80px;
+      height: 70px;
+   }
+   .form-title .logo {
+      width: 170px;
+   }
+   .form-card {
+      width: 180px;
+      height: 180px;
+      font-size: 20px;
+   }
+   .form-card-icon {
+      width: 80px;
+   }
+   .signup.style-2 .form-wrapper {
+      gap: 60px;
+   }
+   .input-field.sm {
+      height: 50px;
+   }
+
+   .add-aqar {
+      padding-top: 20px;
+      padding-bottom: 70px;
+   }
+   .add-aqar-main {
+      padding-top: 60px;
+   }
+   .add-aqar-form {
+      padding: 32px;
+   }
+   .add-aqar-form .form-input-list {
+      gap: 32px;
+   }
+   .form-block-wrapper {
+      gap: 36px;
+   }
+   .property-type-list {
+      gap: 20px;
+   }
+   .property-type-list .input-field {
+      width: 100px;
+   }
+   .street-num-select {
+      gap: 40px;
+   }
+   .add-aqar-form .input-field {
+      font-size: 16px;
+   }
+   .add-aqar-form .input-label {
+      font-size: 18px;
+   }
+   .add-aqar-form .form-btn {
+      border-radius: 16px;
+   }
+   .inr-auctions-card .card-image {
+      height: 140px;
+   }
+   .auctions-content-div {
+      padding: 16px;
+   }
+   .table__text {
+      padding: 24px 0 0;
+   }
+   .table__text p {
+      font-size: 14px;
+      line-height: 20px;
+   }
+   .subscribe__btn {
+      padding: 12px;
+   }
+   .inr-auctions-card {
+      border-radius: 20px;
+   }
+   .inr-auctions-card .card-image {
+      border-radius: 20px 20px 0 0;
+   }
+   .slider__social__list li a {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+   }
+   .slider__social__list li a.whatsapp__link {
+      font-size: 20px;
+   }
+   .auctions-title {
+      padding-bottom: 40px;
+   }
+   .auctions-area {
+      padding-bottom: 80px;
+   }
+   .partners-area {
+      padding-bottom: 80px;
+   }
+   .house-thumb img {
+      height: 280px;
+   }
+   .properties-area {
+      padding: 80px 0 100px;
+   }
+   .ftr-logo-content-div p {
+      font-size: 16px;
+   }
+   .bottom-area {
+      padding: 20px 0;
+      margin: 40px 0 0;
+   }
+   .properties-area .auctions-content-div {
+      padding: 16px 16px 26px;
+   }
+   .text-2xl {
+      font-size: 18px;
+   }
+   .property__list li img {
+      width: 20px !important;
+   }
+   .amount__text {
+      font-size: 20px;
+   }
+   .partners-item p {
+      font-size: 14px;
+   }
+   .ftr__logs__div a img {
+      width: 124px;
+   }
+
+   .form-top-title {
+      margin: 60px 0 40px;
+   }
+   .upload-box,
+   .preview-box {
+      height: 180px;
+   }
+   .video-upload-box {
+      height: 220px;
+   }
+   .property-info-list li {
+      font-size: 18px;
+   }
+   .form-block .map-container {
+      height: 380px;
+   }
+   .add-aqar-form .form-btn-wrap.style-2 .form-btn {
+      max-width: 260px;
+   }
+   .property-info-box-wrapper {
+      gap: 28px;
+   }
+   .detail-action-btn {
+      height: 56px;
+      font-size: 18px;
+   }
+
+   .favorite-tab-wrapper .nav-link {
+      font-size: 20px;
+      padding: 24px 0;
+   }
+   .favorite-tab-wrapper .nav-link img {
+      width: 26px;
+   }
+   .favorite-tab {
+      margin-bottom: 60px;
+   }
+   .company-card-wrapper .row {
+      --bs-gutter-x: 28px;
+      --bs-gutter-y: 28px;
+   }
+   .favorite-card .auctions-content-div h4 {
+      font-size: 18px;
+   }
+   .favorite-card .auctions-content-div {
+      padding: 16px 12px;
+   }
+   .profile-wrapper {
+      grid-template-columns: 220px 1fr;
+      gap: 32px;
+   }
+   .sidebar-nav-menu {
+      gap: 16px;
+   }
+   .sidebar-nav-menu-link {
+      font-size: 18px;
+   }
+   .sidebar-nav-menu-link img {
+      width: 28px;
+   }
+   .settings-area {
+      padding-bottom: 80px;
+   }
+   .settings-main-wrapper {
+      padding: 36px 24px 24px;
+   }
+   .user-profile-btn {
+      padding-inline: 20px;
+   }
+   .invoice-details-header {
+      margin-bottom: 36px;
+   }
+
+   .invoice-details-title {
+      margin-inline: -24px;
+      padding: 12px 24px;
+   }
+
+   .sidebar {
+      position: fixed;
+      margin-inline-start: -300px;
+   }
+   .sidebar.active {
+      margin-inline-start: 0;
+   }
+   .sidebar-overlay {
+      background-color: rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      visibility: hidden;
+      z-index: 999;
+      transition: all 0.4s;
+   }
+   .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+   }
+   .sidebar-header {
+      padding-top: 20px;
+   }
+
+   .search-right {
+      width: 375px;
+      flex: 0 0 375px;
+   }
+   .property-card-list {
+      grid-template-columns: repeat(1, 1fr);
+   }
+
+   .property-desc-nav {
+      padding: 0 24px;
+   }
+   .property-gallery-container {
+      padding-inline: 24px;
+   }
+   .property-desc-wrapper {
+      padding-inline: 24px;
+      gap: 36px;
+   }
+   .property-desc-cta {
+      padding: 16px;
+   }
+}
+
+/*
+=======================
+For - Ipad - Screen
+=======================
+*/
+
+@media (max-width: 991px) {
+   .social__link__list {
+      gap: 10px;
+   }
+   .main-header {
+      padding: 16px 0;
+   }
+   .header-logo img {
+      max-width: 100px;
+   }
+   .search__heart__btn {
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+   }
+   .search__heart__btn img {
+      width: 18px;
+   }
+   .search-heart-btn-area {
+      gap: 12px;
+   }
+   body {
+      font-size: 14px;
+   }
+
+   h2 {
+      font-size: 23px;
+   }
+
+   .text-2xl {
+      font-size: 16px;
+   }
+
+   h4,
+   .text-xl {
+      font-size: 18px;
+   }
+   .banner-slider .item {
+      border-radius: 20px;
+   }
+   .banner-slider .owl-dots {
+      bottom: 24px;
+   }
+   .banner-slider .item img {
+      height: 280px;
+   }
+   .auctions-title {
+      padding-bottom: 32px;
+   }
+   /* 
+    -------------------------
+    auctions-area start
+    -------------------------
+    */
+
+   .auctions-area,
+   .partners-area {
+      padding-bottom: 60px;
+   }
+   /* 
+    -------------------------
+    properties-area start
+    -------------------------
+    */
+
+   .properties-area {
+      padding: 60px 0;
+   }
+
+   /* 
+    -------------------------
+    footer-area start
+    -------------------------
+    */
+
+   .footer-area {
+      padding: 45px 0 0;
+   }
+
+   .ftr-logo-content-div img {
+      max-width: 130px;
+   }
+
+   .ftr-logo-content-div p {
+      font-size: 11px;
+   }
+
+   .ftr__des {
+      padding: 20px 0 25px;
+   }
+
+   .ftr-links ul {
+      padding-top: 20px;
+   }
+
+   .ftr-links ul li a {
+      font-size: 15px;
+      margin: 0 0 8px;
+   }
+
+   .ftr__logs__div a img {
+      max-width: 95px;
+   }
+
+   .login__btn {
+      font-size: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      justify-content: center;
+      margin: 10px 0 0;
+   }
+
+   .header__logo {
+      max-width: 140px;
+   }
+   .company-info {
+      padding-block: 20px;
+   }
+   .title-1 {
+      font-size: 28px;
+   }
+   .company-filter {
+      padding-block: 40px;
+   }
+   .tag {
+      min-width: 75px;
+      height: 40px;
+      font-size: 14px;
+   }
+   .company-card-wrapper .row {
+      --bs-gutter-x: 32px;
+      --bs-gutter-y: 24px;
+   }
+   .company-card .company-card-thumb .card-image {
+      height: 160px;
+   }
+   .company-card-content {
+      padding: 20px;
+   }
+   .company-card-content .location__text {
+      font-size: 18px;
+   }
+   .company-card-content .location__text i {
+      width: 30px;
+      height: 30px;
+      font-size: 24px;
+   }
+   .company-card-content .property__list li img {
+      width: 24px !important;
+   }
+   .company-card-content .location__text {
+      font-size: 18px;
+      margin-top: 12px;
+   }
+   .search-bar {
+      width: 320px;
+   }
+   .search-input {
+      height: 56px;
+   }
+   .search-icon {
+      width: 30px;
+      left: 16px;
+   }
+   .filter-bar {
+      padding-right: 0;
+      gap: 24px;
+      padding-bottom: 40px;
+   }
+   .filter-block-title {
+      margin-bottom: 16px;
+   }
+   .filter-input-wrap {
+      padding: 16px 12px;
+   }
+   .partner-card-wrapper .partners-item img {
+      height: 180px;
+   }
+   .partner-card-wrapper .row {
+      --bs-gutter-x: 36px;
+      --bs-gutter-y: 36px;
+   }
+   .aqar-detail {
+      padding: 24px 0 70px;
+   }
+   .aqar-slider-item {
+      height: 300px;
+   }
+   .aqar-slider-thumbs {
+      padding-top: 32px;
+   }
+   .aqar-slider-thumb {
+      height: 140px;
+   }
+   .aqar-detail-top .subtitle {
+      font-size: 18px;
+   }
+   .aqar-detail-top .title {
+      font-size: 20px;
+      margin-bottom: 16px;
+   }
+   .aqar-detail-top .location__text {
+      font-size: 18px;
+   }
+   .aqar-detail-top .location__text i {
+      font-size: 20px;
+   }
+   .aqar-detail-top .amount__text {
+      font-size: 24px;
+   }
+   .aqar-detail-top .amount__text span {
+      font-size: 20px;
+   }
+   .aqar-detail-top-wrap {
+      padding: 50px 0;
+   }
+   .action-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      font-size: 18px;
+   }
+   .post-tag {
+      font-size: 14px;
+      line-height: 16px;
+      padding: 10px;
+   }
+   .auction-closed-tag {
+      min-width: 120px;
+   }
+   .aqar-detail-card-wrapper .row {
+      --bs-gutter-x: 30px;
+   }
+   .aqar-detail-card {
+      padding: 16px 32px;
+   }
+   .aqar-detail-card-icon {
+      width: 32px;
+   }
+   .aqar-detail-card h3 {
+      font-size: 18px;
+   }
+   .aqar-detail-block-wrapper {
+      padding-top: 40px;
+      gap: 30px;
+   }
+   .detail-block-rows {
+      margin-top: 30px;
+   }
+   .detail-block-row h3 {
+      font-size: 16px;
+   }
+   .map-container {
+      height: 270px;
+   }
+   .map-action-btn {
+      width: 48px;
+      height: 48px;
+      top: 16px;
+      left: 20px;
+   }
+   .map-action-btn img {
+      width: 28px;
+   }
+   .detail-action-btn {
+      height: 48px;
+      font-size: 16px;
+   }
+   .detail-action-btn.call-btn {
+      width: 200px;
+   }
+   .detail-action-btn.whatsapp-btn {
+      width: 56px;
+      font-size: 24px;
+   }
+   .profile-img {
+      width: 80px;
+      height: 80px;
+   }
+   .profile-name {
+      font-size: 18px;
+   }
+   .owner-detail {
+      padding-top: 36px;
+   }
+   .auction-cta-title {
+      font-size: 20px;
+   }
+   .auction-cta-amount {
+      font-size: 22px;
+   }
+   .auction-cta-amount span {
+      font-size: 18px;
+   }
+   .auction-cta {
+      padding: 20px 28px;
+      margin-top: 50px;
+   }
+   .auction-cta-btn {
+      font-size: 16px;
+      padding: 14px;
+      min-width: 200px;
+   }
+   .auction-cta-input-wrap input {
+      font-size: 16px;
+      padding-inline: 8px;
+   }
+   .auction-cta-input-wrap {
+      padding: 8px 10px;
+   }
+   .auction-cta-form {
+      gap: 32px;
+   }
+   .auction-cta-collapse-btn {
+      padding: 8px 32px;
+   }
+   .auction-cta-collapse-btn .btn-text {
+      font-size: 20px;
+   }
+   .auction-cta-collapse-btn .icon img {
+      width: 30px;
+   }
+   .detail-block.style-2 .detail-block-row h3 {
+      font-size: 18px;
+   }
+   .detail-block-title-info {
+      font-size: 20px;
+   }
+   .theme-btn.big,
+   .theme-btn.medium,
+   .theme-btn {
+      font-size: 18px;
+      height: 52px;
+   }
+   .theme-modal .modal-dialog {
+      max-width: 550px;
+   }
+   .signup-form {
+      padding: 48px 32px;
+   }
+   .form-wrapper {
+      gap: 32px;
+   }
+   .input-field {
+      height: 48px;
+   }
+   .input-label {
+      font-size: 14px;
+   }
+   .input-field.otp-input {
+      width: 70px;
+      height: 60px;
+   }
+   .form-footer-text {
+      margin-top: 32px;
+   }
+   .form-title .logo {
+      width: 180px;
+   }
+   .form-card {
+      width: 148px;
+      height: 148px;
+      font-size: 16px;
+   }
+   .form-card-icon {
+      width: 60px;
+   }
+   .signup.style-2 .form-wrapper {
+      gap: 48px;
+   }
+   .input-field.sm {
+      height: 48px;
+   }
+
+   .add-aqar {
+      padding-top: 20px;
+      padding-bottom: 60px;
+   }
+   .add-aqar-main {
+      padding-top: 50px;
+   }
+   .add-aqar-form {
+      padding: 24px;
+   }
+   .add-aqar-form .form-input-list {
+      gap: 24px;
+   }
+   .form-block-wrapper {
+      gap: 36px;
+   }
+   .property-type-list {
+      gap: 20px;
+   }
+   .property-type-list .input-field {
+      width: 100px;
+   }
+   .street-num-select {
+      gap: 24px;
+   }
+   .nice-select.input-field::after {
+      width: 12px;
+      height: 12px;
+      border-width: 2px;
+      margin-top: -9px;
+      right: 20px;
+   }
+   .add-aqar-form .input-label {
+      font-size: 18px;
+   }
+   .add-aqar-form .form-btn {
+      border-radius: 12px;
+      max-width: 248px;
+   }
+   .nice-select.input-field {
+      padding-left: 16px;
+      padding-right: 40px;
+   }
+   .interface-select {
+      max-width: 40%;
+   }
+   .house-thumb {
+      border-radius: 20px;
+   }
+   .house-thumb img {
+      height: 260px;
+   }
+   .bottom-area {
+      padding: 20px 0;
+      margin: 40px 0 0;
+   }
+
+   .form-top-title {
+      margin: 50px 0 40px;
+      padding-inline-start: 0;
+   }
+   .upload-box,
+   .preview-box {
+      height: 150px;
+   }
+   .video-upload-box {
+      height: 200px;
+   }
+   .property-info-list li {
+      font-size: 16px;
+   }
+   .form-block .map-container {
+      height: 320px;
+   }
+   .add-aqar-form .form-btn-wrap.style-2 .form-btn {
+      max-width: 240px;
+   }
+   .upload-placeholder p {
+      font-size: 16px;
+   }
+   .property-info-box-wrapper {
+      gap: 24px;
+   }
+   .post-property-modal .modal-body {
+      padding-top: 80px;
+      padding-bottom: 60px;
+   }
+   .detail-block-title {
+      font-size: 16px;
+   }
+   .auction-cta-collapse {
+      margin-top: 48px;
+   }
+   .add-aqar-form .input-field {
+      font-size: 14px;
+   }
+   .form-block-title {
+      font-size: 20px;
+   }
+   .form-block-inner-title {
+      font-size: 18px;
+   }
+   .form-footer-amount h2 {
+      margin-bottom: 10px;
+   }
+   .form-footer-amount .amount__text {
+      font-size: 24px;
+   }
+   .form-footer-amount .amount__text span {
+      font-size: 18px;
+   }
+   .add-ad .form-btn {
+      max-width: 300px;
+   }
+   .favorite-tab-wrapper {
+      gap: 36px;
+   }
+   .favorite-tab-wrapper .nav-link {
+      font-size: 18px;
+      padding: 20px 0;
+   }
+   .filter-btn {
+      width: 56px;
+      height: 56px;
+   }
+
+   .filter-btn img {
+      width: 20px;
+   }
+
+   .map .map-container {
+      height: 420px;
+   }
+
+   .map-action-btn-wrapper {
+      margin-inline-end: 32px;
+      margin-bottom: 32px;
+   }
+   .settings-wrapper {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding-top: 40px;
+   }
+   .sidebar-nav-menu {
+      gap: 12px;
+   }
+   .sidebar-nav-menu-link {
+      font-size: 16px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      gap: 8px;
+   }
+   .sidebar-nav-menu-link img {
+      width: 24px;
+   }
+   .settings-area {
+      padding-bottom: 60px;
+   }
+   .settings-main-wrapper {
+      padding: 36px 24px 24px;
+   }
+   .user-profile-btn {
+      padding-inline: 20px;
+   }
+   .date-input-field {
+      padding-inline-start: 70px;
+   }
+
+   .calendar-icon {
+      margin-inline-start: 24px;
+   }
+   .dashboard-body {
+      padding-inline-end: 16px;
+   }
+   .welcome-widget {
+      padding: 20px;
+   }
+   .qr-code-title {
+      font-size: 14px;
+   }
+   .qr-code-container {
+      max-width: 110px;
+   }
+   .welcome-widget-thumb {
+      max-width: 160px;
+   }
+   .search-right {
+      width: 100%;
+      flex: 0 0 100%;
+   }
+   .property-card-list {
+      grid-template-columns: repeat(2, 1fr);
+   }
+   .search-map {
+      position: static;
+   }
+   .search-map-container {
+      height: 300px;
+   }
+   .search-wrapper {
+      height: auto;
+      overflow: unset;
+   }
+   .search-box {
+      max-width: 100%;
+   }
+   .property-desc-modal .modal-dialog {
+      width: 100%;
+   }
+   .property-desc-wrapper {
+      flex-direction: column;
+      padding-bottom: 95px;
+   }
+   .property-desc-static-column {
+      width: 100%;
+   }
+   .property-desc-sticky-column {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      flex: 1 1 100%;
+      width: 100%;
+      background-color: #fff;
+      z-index: 99999;
+      padding: 16px;
+      box-shadow: rgba(0, 0, 0, 0.25) 0px 0px 10px;
+   }
+   .property-desc-cta {
+      margin-top: 0;
+      padding: 0;
+      border: 0;
+   }
+   .request-tour-btn {
+      flex-grow: 2;
+   }
+   .property-desc-cta .contact-btn {
+      flex-grow: 1;
+   }
+   .property-desc-sticky-nav {
+      display: none;
+   }
+   .property-gallery {
+      grid-template-columns: repeat(3, 1fr);
+   }
+   .detail-block-row p {
+      font-size: 14px;
+   }
+   .photo-gallery-modal .property-desc-sticky-column {
+      top: auto;
+   }
+}
+
+/*
+=======================
+For - Mobile - Screen
+=======================
+*/
+
+@media (max-width: 767px) {
+   .header-logo img {
+      max-width: 100px;
+   }
+   .search__heart__btn {
+      width: 35px;
+      height: 35px;
+      font-size: 15px;
+   }
+   .search__heart__btn img {
+      width: 18px;
+   }
+   .search-heart-btn-area {
+      gap: 8px;
+   }
+   body {
+      font-size: 14px;
+   }
+
+   h2 {
+      font-size: 20px;
+   }
+
+   .text-2xl {
+      font-size: 18px;
+   }
+
+   h4,
+   .text-xl {
+      font-size: 18px;
+   }
+
+   /* 
+    -------------------------
+    banner-slider-area start
+    -------------------------
+    */
+
+   .banner-slider .owl-dots .owl-dot {
+      width: 32px;
+      height: 5px;
+      margin: 0 6px;
+   }
+   .banner-slider .item img {
+      height: 250px;
+   }
+   .banner-slider .owl-dots {
+      bottom: 20px;
+   }
+   .banner-slider-area {
+      padding-bottom: 40px;
+   }
+   /* 
+    -------------------------
+    auctions-area start
+    -------------------------
+    */
+
+   .auctions-area,
+   .partners-area {
+      padding-bottom: 40px;
+   }
+
+   .auctions-title {
+      padding-bottom: 25px;
+   }
+
+   .subscribe__btn {
+      padding: 8px;
+   }
+
+   .slider__social__list li a {
+      font-size: 16px;
+      width: 35px;
+      height: 35px;
+   }
+
+   .slider__social__list li a.whatsapp__link {
+      font-size: 24px;
+   }
+
+   .slider__social__list {
+      left: 14px;
+      top: 14px;
+   }
+
+   .auctions-slider,
+   .partners-slider,
+   .properties-slider {
+      padding-right: 20px;
+   }
+   .auctions-content-div > h4 {
+      font-size: 16px;
+   }
+   .inr-auctions-card {
+      border-radius: 16px;
+   }
+
+   /* 
+    -------------------------
+    properties-area start
+    -------------------------
+    */
+
+   .properties-area {
+      padding: 40px 0 60px;
+   }
+
+   .amount__text {
+      font-size: 20px;
+   }
+
+   .auctions-content-div {
+      padding: 14px;
+   }
+   .table__text {
+      padding: 20px 0 0;
+   }
+   .table__text p {
+      font-size: 14px;
+   }
+   .partners-item p {
+      padding: 8px;
+   }
+   .house-thumb img {
+      height: 220px;
+   }
+   .inr-auctions-card .card-image {
+      height: 120px;
+   }
+   .properties-area .auctions-content-div {
+      padding: 16px 16px 24px;
+   }
+   .property__list li {
+      font-size: 16px;
+   }
+   .property__list li img {
+      width: 20px !important;
+   }
+   .amount__text span {
+      font-size: 16px;
+   }
+   /* 
+    -------------------------
+    footer-area start
+    -------------------------
+    */
+
+   .footer-area {
+      padding: 45px 0 0;
+   }
+
+   .bottom-area {
+      padding: 20px 0;
+      margin: 40px 0 0;
+   }
+   .ftr-logo-content-div img {
+      max-width: 150px;
+   }
+
+   .ftr-logo-content-div p {
+      font-size: 14px;
+   }
+
+   .ftr__des {
+      padding: 20px 0 25px;
+   }
+
+   .ftr-links {
+      padding: 40px 0 0;
+   }
+
+   .ftr-links ul {
+      padding-top: 20px;
+   }
+
+   .ftr-links ul li a {
+      font-size: 16px;
+      margin: 0 0 8px;
+   }
+
+   .login__btn {
+      font-size: 16px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      justify-content: center;
+      margin: 10px 0 0;
+   }
+   .login__btn img {
+      width: 16px;
+   }
+   .company-info {
+      padding-block: 20px;
+   }
+   .company-info-wrapper {
+      gap: 20px;
+   }
+   .company-logo {
+      width: 90px;
+      height: 90px;
+      border-radius: 14px;
+   }
+   .title-1 {
+      font-size: 24px;
+   }
+   .company-filter {
+      padding-block: 40px;
+   }
+   .tags {
+      gap: 10px;
+   }
+   .tag {
+      min-width: 75px;
+      min-height: 40px;
+      font-size: 14px;
+   }
+   .company-card-wrapper .row {
+      --bs-gutter-x: 32px;
+      --bs-gutter-y: 24px;
+   }
+   .company-card .company-card-thumb .card-image {
+      height: auto;
+      min-height: 220px;
+   }
+   .company-card-content {
+      padding: 20px;
+   }
+   .company-card-content .location__text {
+      font-size: 18px;
+   }
+   .company-card-content .location__text i {
+      width: 30px;
+      height: 30px;
+      font-size: 24px;
+   }
+   .company-card-content .property__list li img {
+      width: 24px !important;
+   }
+   .company-card-content .location__text {
+      font-size: 18px;
+      margin-top: 12px;
+   }
+   .company {
+      padding-bottom: 60px;
+   }
+   .search-bar {
+      width: 100%;
+   }
+   .search-input {
+      height: 48px;
+      font-size: 16px;
+      padding: 10px 16px 10px 48px;
+   }
+   .search-icon {
+      width: 26px;
+      left: 16px;
+   }
+   .filter-bar {
+      padding-right: 0;
+      gap: 24px;
+      padding-bottom: 40px;
+   }
+   .filter-block-title {
+      margin-bottom: 16px;
+   }
+   .filter-input-wrap {
+      padding: 16px 12px;
+   }
+   .company-wrapper {
+      margin-top: 0;
+   }
+   .breadcrumb-item {
+      font-size: 16px;
+   }
+   .breadcrumb-item + .breadcrumb-item::before {
+      width: 24px;
+      height: 24px;
+      margin-right: 10px;
+      font-size: 14px;
+   }
+   .breadcrumb-item + .breadcrumb-item {
+      padding-left: 10px;
+   }
+   .partner-card-wrapper .partners-item img {
+      height: 180px;
+   }
+   .partner-card-wrapper .row {
+      --bs-gutter-x: 24px;
+      --bs-gutter-y: 24px;
+   }
+
+   .aqar-detail {
+      padding: 24px 0 60px;
+   }
+   .aqar-slider-item {
+      height: 270px;
+      border-radius: 20px;
+   }
+   .aqar-slider-thumbs {
+      padding-top: 32px;
+   }
+   .aqar-slider-thumb {
+      height: 120px;
+      border-radius: 16px;
+   }
+   .aqar-detail-top .subtitle {
+      font-size: 16px;
+   }
+   .aqar-detail-top .title {
+      font-size: 20px;
+   }
+   .aqar-detail-top .location__text {
+      font-size: 16px;
+   }
+   .aqar-detail-top .amount__text {
+      font-size: 22px;
+   }
+   .aqar-detail-top .amount__text span {
+      font-size: 18px;
+   }
+   .aqar-detail-top-wrap {
+      padding: 50px 0;
+   }
+   .action-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      font-size: 20px;
+   }
+   .aqar-detail-card-wrapper .row {
+      --bs-gutter-x: 20px;
+      --bs-gutter-y: 20px;
+   }
+   .aqar-detail-block-wrapper {
+      padding-top: 50px;
+      gap: 24px;
+   }
+   .detail-block-rows {
+      margin-top: 24px;
+      gap: 14px;
+   }
+   .map-container {
+      height: 240px;
+   }
+   .map-action-btn {
+      width: 48px;
+      height: 48px;
+      top: 16px;
+      left: 20px;
+   }
+   .map-action-btn img {
+      width: 30px;
+   }
+   .profile-img {
+      width: 80px;
+      height: 80px;
+   }
+   .profile-name {
+      font-size: 16px;
+   }
+   .owner-detail {
+      padding-top: 28px;
+   }
+   .auction-cta-title {
+      font-size: 18px;
+   }
+   .auction-cta {
+      padding: 20px 24px;
+      margin-top: 50px;
+      text-align: center;
+   }
+   .auction-cta-input-wrap {
+      padding: 8px 10px;
+   }
+   .auction-cta-form {
+      gap: 24px;
+   }
+   .auction-cta-collapse-btn {
+      padding: 6px 24px;
+   }
+   .auction-cta-collapse-btn .btn-text {
+      font-size: 18px;
+   }
+   .auction-cta-collapse-btn .icon img {
+      width: 28px;
+   }
+   .auction-cta-collapse-btn .auction-cta-amount {
+      font-size: 20px;
+   }
+   .detail-block.style-2 .detail-block-row h3 {
+      font-size: 16px;
+   }
+   .detail-block-title-info {
+      font-size: 14px;
+   }
+   .post-tag.auction-running-tag {
+      padding-inline: 24px;
+   }
+   .theme-btn.big,
+   .theme-btn.medium,
+   .theme-btn {
+      font-size: 16px;
+      height: 48px;
+   }
+   .auction-result-btn {
+      margin-top: 50px;
+   }
+   .theme-modal .modal-dialog {
+      width: calc(100% - 40px);
+   }
+   .theme-modal .modal-body {
+      padding: 40px 16px;
+   }
+   .trophy-icon {
+      width: 90px;
+   }
+   .result-info-item h5 {
+      font-size: 14px;
+   }
+   .result-info-item p {
+      font-size: 18px;
+   }
+   .modal-btn-wrap {
+      margin-top: 36px;
+   }
+   .signup-form {
+      padding: 48px 24px;
+   }
+   .form-wrapper {
+      gap: 32px;
+   }
+   .input-field {
+      height: 48px;
+   }
+   .input-label {
+      font-size: 14px;
+      margin-bottom: 10px;
+   }
+   .form-input-list {
+      gap: 10px;
+   }
+   .signup {
+      grid-template-columns: 1fr;
+      min-height: calc(100vh - 54px);
+   }
+   .social__link__list {
+      gap: 12px;
+   }
+   .input-field.otp-input {
+      width: 60px;
+      height: 55px;
+   }
+   .form-footer-text {
+      margin-top: 24px;
+   }
+   .nafaz-logo {
+      width: 120px;
+      height: 120px;
+   }
+   .nafaz-logo img {
+      width: 90px;
+   }
+   .form-title .logo {
+      width: 150px;
+   }
+   .form-card {
+      width: 148px;
+      height: 148px;
+      font-size: 16px;
+   }
+   .form-card-icon {
+      width: 60px;
+   }
+   .signup.style-2 .form-wrapper {
+      gap: 40px;
+   }
+   .input-field.sm {
+      height: 48px;
+   }
+   .search-document-icon {
+      width: 100px;
+   }
+
+   .add-aqar {
+      padding-top: 20px;
+      padding-bottom: 60px;
+   }
+   .add-aqar-main {
+      padding-top: 50px;
+   }
+   .add-aqar-form {
+      padding: 20px;
+   }
+   .add-aqar-form .form-input-list {
+      gap: 20px 16px;
+   }
+   .form-block-wrapper {
+      gap: 36px;
+   }
+   .property-type-list {
+      gap: 16px;
+   }
+   .property-type-list .input-field {
+      width: 88px;
+   }
+   .street-num-select {
+      gap: 16px;
+   }
+   .add-aqar-form .input-field {
+      font-size: 14px;
+   }
+   .nice-select.input-field::after {
+      width: 12px;
+      height: 12px;
+      border-width: 2px;
+      margin-top: -9px;
+      right: 20px;
+   }
+   .add-aqar-form .input-label {
+      font-size: 18px;
+   }
+   .add-aqar-form .form-btn {
+      border-radius: 12px;
+      max-width: 280px;
+   }
+   .nice-select.input-field {
+      padding-left: 16px;
+      padding-right: 40px;
+   }
+   .interface-select {
+      max-width: 100%;
+   }
+   .form-block-title {
+      margin-bottom: 20px;
+   }
+   .form-block-inner-title {
+      margin-bottom: 20px;
+   }
+   .add-aqar-form .input-field {
+      padding-inline: 16px;
+   }
+   .add-aqar-form .input-icon img {
+      width: 20px;
+   }
+   .add-aqar-form .input-icon {
+      right: 16px;
+   }
+
+   .phone-input {
+      font-size: 14px;
+   }
+   .form-top-title {
+      margin: 50px 0 40px;
+      padding-inline-start: 0;
+   }
+   .upload-box,
+   .preview-box {
+      height: 150px;
+   }
+   .video-upload-box {
+      height: 200px;
+      max-width: 100%;
+   }
+   .property-info-list li {
+      font-size: 14px;
+   }
+   .form-block .map-container {
+      height: 320px;
+   }
+   .add-aqar-form .form-btn-wrap.style-2 .form-btn {
+      max-width: 240px;
+   }
+   .upload-placeholder p {
+      font-size: 16px;
+   }
+   .image-upload-wrapper {
+      grid-template-columns: repeat(2, 1fr);
+   }
+   .upload-info {
+      font-size: 14px;
+   }
+   .upload-placeholder img {
+      width: 48px;
+   }
+   .property-info-box {
+      padding: 20px 16px;
+   }
+   .form-top-title p {
+      font-size: 16px;
+   }
+   .property-info-box-wrapper {
+      gap: 20px;
+   }
+   .post-property-modal .modal-body {
+      padding-top: 80px;
+      padding-bottom: 60px;
+   }
+   .slider-fluid .owl-stage-outer {
+      margin-right: -400px;
+   }
+   .add-ad .form-btn {
+      max-width: 220px;
+   }
+   .form-footer-amount .amount__text {
+      font-size: 20px;
+   }
+   .form-footer-amount .amount__text span {
+      font-size: 14px;
+   }
+   .favorite-tab-wrapper .nav-link {
+      font-size: 16px;
+      padding: 16px 0;
+   }
+
+   .favorite-tab-wrapper .nav-link img {
+      width: 20px;
+   }
+
+   .favorite-tab-wrapper {
+      gap: 28px;
+   }
+
+   .favorite-tab {
+      margin-bottom: 40px;
+   }
+   .filter-btn {
+      width: 48px;
+      height: 48px;
+   }
+
+   .filter-btn img {
+      width: 18px;
+   }
+
+   .map {
+      padding-bottom: 60px;
+   }
+
+   .map-action-btn-wrapper {
+      margin-inline-end: 20px;
+      margin-bottom: 20px;
+   }
+   .settings-wrapper {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding-top: 40px;
+   }
+   .sidebar-nav-menu {
+      gap: 12px;
+   }
+   .sidebar-nav-menu-link {
+      font-size: 14px;
+   }
+   .sidebar-nav-menu-link img {
+      width: 22px;
+   }
+   .settings-main-wrapper {
+      padding: 32px 16px 24px;
+   }
+   .user-profile-btn {
+      padding-inline: 20px;
+   }
+   .form-input-wrapper {
+      gap: 16px;
+   }
+   .user-profile-btn img {
+      width: 22px;
+   }
+   .user-profile .profile-img {
+      width: 100px;
+      height: 100px;
+   }
+   .user-profile {
+      gap: 16px;
+      margin-bottom: 32px;
+   }
+   .profile-form-footer {
+      margin-top: 32px;
+   }
+   .card-action-btn-wrap {
+      padding-left: 16px;
+      gap: 12px;
+   }
+   .invoice-details-header {
+      margin-bottom: 24px;
+   }
+
+   .invoice-details-title {
+      font-size: 16px;
+      margin-inline: -16px;
+      padding: 12px 16px;
+   }
+
+   .invoice-details-item p {
+      font-size: 16px;
+   }
+
+   .invoice-details-header .order-id {
+      font-size: 16px;
+   }
+   .header-action-btn {
+      width: 28px;
+      height: 28px;
+   }
+   .searchbar-input {
+      padding-inline-end: 10px;
+   }
+   .action-btn-status {
+      width: 10px;
+      height: 10px;
+   }
+   .header-action-btn img {
+      width: 18px;
+   }
+   .searchbar-input {
+      padding-inline-start: 36px;
+   }
+   .dashboard-wrapper .row {
+      --bs-gutter-y: 24px;
+   }
+   .widget-table tr th {
+      padding: 10px;
+   }
+   .widget-table tr th:first-child {
+      padding-inline-start: 10px;
+   }
+   .widget-table tr td:first-child {
+      padding-inline-start: 12px;
+   }
+   .widget-header {
+      padding: 16px;
+   }
+   .widget-body {
+      padding: 0 16px 16px;
+   }
+   .user-activity-timeline-table {
+      min-width: 430px;
+   }
+   .widget-tab {
+      gap: 24px;
+   }
+   .browser-table {
+      min-width: 480px;
+   }
+   .browser-table tr td {
+      padding: 12px;
+   }
+   .dashboard-body {
+      padding-bottom: 32px;
+   }
+   .property-card-list {
+      grid-template-columns: repeat(1, 1fr);
+   }
+   .filter-dropdown-toggle {
+      min-width: 0;
+      min-height: 35px;
+      font-size: 12px;
+   }
+   .save-btn {
+      height: 35px;
+      font-size: 12px;
+   }
+   .search-pagination {
+      padding-inline: 20px;
+   }
+   .property-gallery {
+      grid-template-columns: 1fr;
+      height: auto;
+   }
+   .nav-action-btn-text {
+      display: none;
+   }
+   .property-desc-nav {
+      padding: 0 16px;
+      height: 60px;
+      border-bottom: 1px solid rgb(209, 209, 213);
+   }
+   .property-detail-top {
+      flex-direction: column;
+      gap: 12px;
+   }
+   .property-detail-top .property-address {
+      font-size: 16px;
+      line-height: 24px;
+   }
+   .bed-bath-sqft-facts {
+      gap: 12px;
+   }
+   .bed-bath-sqft-facts-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+   }
+   .bed-bath-sqft-facts-container span {
+      font-size: 16px;
+      line-height: 24px;
+   }
+   .bed-bath-sqft-facts-container p {
+      font-size: 16px;
+      line-height: 24px;
+   }
+   .monthly-chip-wrapper {
+      gap: 20px;
+   }
+   .property-desc-wrapper {
+      padding-inline: 16px;
+   }
+   .property-detail-block-wrapper {
+      grid-template-columns: repeat(2, 1fr);
+   }
+   .property-desc-main .divider {
+      margin: 16px -16px 24px;
+   }
+   .commute-map {
+      height: 192px;
+   }
+   .fact-feature-wrapper {
+      grid-template-columns: 1fr;
+   }
+   .value-overview-card-wrapper {
+      grid-template-columns: 1fr 1fr;
+   }
+   .tax-calculate {
+      margin-top: 16px;
+      flex-direction: column;
+      gap: 16px;
+   }
+   .home-price {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+   }
+   .home-price .input-label {
+      margin-bottom: 0;
+   }
+   .tax-calculate .x-mark {
+      display: none;
+   }
+   .text-rate {
+      width: 100%;
+   }
+   .get-pre-qualified-btn {
+      max-width: 100%;
+   }
+   .climate-card {
+      width: calc(-22px + 50vw);
+   }
+   .legel-protection-detail-wrapper {
+      grid-template-columns: 1fr 1fr;
+   }
+   .request-tour-btn span {
+      font-size: 10px;
+   }
+   .save-search-modal .modal-dialog {
+      max-width: 100%;
+   }
+}
+
+@media screen and (max-width: 575px) {
+   .banner-slider .item {
+      border-radius: 20px;
+   }
+   .partner-card-wrapper .partners-item img {
+      height: auto;
+   }
+   .partner-card-wrapper .row {
+      --bs-gutter-x: 12px;
+      --bs-gutter-y: 12px;
+   }
+   .aqar-slider-thumb {
+      height: 100px;
+   }
+   .aqar-detail-top-left {
+      align-items: start;
+   }
+   .add-aqar-form {
+      padding: 20px 16px;
+      border-radius: 16px;
+   }
+   .add-aqar-form .form-btn {
+      max-width: 100%;
+   }
+   .image-upload-wrapper {
+      grid-template-columns: repeat(1, 1fr);
+   }
+   .dashboard-header-wrapper {
+      border-radius: 0 !important;
+   }
+   .value-overview-card-wrapper {
+      grid-template-columns: 1fr;
+   }
+   .getting-arround-wrapper {
+      flex-direction: column;
+   }
+   .legel-protection-detail-wrapper {
+      grid-template-columns: 1fr;
+   }
+}

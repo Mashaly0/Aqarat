@@ -1,0 +1,546 @@
+﻿@{
+
+ 
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var isArabic = currentCulture.StartsWith("ar");
+    var otherLang = isArabic ? "en" : "ar";
+    var otherLangName = isArabic ? "English" : "العربية";
+    var flagUrl = isArabic ? Url.Content("~/imgs/img/saudi.png") : Url.Content("~/imgs/img/uk.jpg");
+
+
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var isRtl = culture.TextInfo.IsRightToLeft;
+    var lang = culture.TwoLetterISOLanguageName;
+    var dir = isRtl ? "rtl" : "ltr";
+
+
+}
+
+<!DOCTYPE html>
+<html lang="@lang" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+
+    <title>@(ViewData["Title"]) - @(lang == "ar" ? "MAQRAT" : "MAQRAT")</title>
+    <!-- Bootstrap RTL/LTR -->
+    <link href="~/lib/bootstrap/dist/css/bootstrap@(isRtl ? ".rtl" : "").min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link rel="stylesheet" href="~/css/style.rtl.css" />
+    }
+    <!-- Bootstrap Icons -->
+    <link href="~/lib/bootstrap/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="shortcut icon" href="~/imgs/favicon/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="~/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/sweetalert2/sweetalert2.min.css" />
+
+    <!-- Custom Styles From Jame -->
+    <link rel="stylesheet" type="text/css" href="~/lib/daterangepicker/daterangepicker.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/style.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/responsive.css" />
+
+    <script>
+        window.loadingMessage = '@Localizer["LoadingMessage"]';
+    </script>
+
+
+    <!-- Custom Styles -->
+    @RenderSection("Styles", required: false)
+   
+</head>
+
+<body>
+
+
+    <!-- Main Page Content -->
+    <main>
+        <section class="dashboard d-xl-flex">
+            <!-- sidebar start -->
+            <aside class="sidebar bg-white flex-shrink-0 overflow-auto top-0 start-0">
+                <div class="sidebar-header d-flex align-items-center justify-content-between sticky-top bg-white">
+                    <a href="@Url.Action("Index", "Dashboard")" class="sidebar-logo d-inline-block"><img src="~/imgs/logo.png" alt="logo"></a>
+                    <button type="button" title="close sidebar" class="sidebar-close fs-4 d-xl-none d-flex align-items-center justify-content-center"><i class="fa-regular fa-xmark"></i></button>
+                </div>
+                <div class="sidebar-body">
+                    <div class="sidebar-nav">
+                        <ul class="sidebar-nav-menu">
+                            <li class="sidebar-nav-menu-item ps-3 position-relative active">
+                                <a href="@Url.Action("Index", "Home")" target="_blank" class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/home-smile.svg" alt="home"></span>
+                                    <span class="flex-grow-1">@Localizer["Homepage"]</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <div class="sidebar-nav-divider pt-3 pb-2">
+                            <h6 class="mb-0 position-relative fw-normal">@Localizer["MainSections"]</h6>
+                        </div>
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-1" aria-expanded="true" aria-controls="sidebar-menu-coll-1">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/building3.svg" alt="building"></span>
+                                    <span class="flex-grow-1"> ادارة المكاتب / الوسطاء </span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center angle-@dir"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-1">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllOffices", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل المكاتب</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("MainOffices", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">المكاتب الرئيسية</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("SubOffices", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">المكاتب الفرعية</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("BrokerIndividuals", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">الوسطاء العقاريين الأفراد</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("PendingOffices", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">مكاتب بانتظار المراجعه</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-2" aria-expanded="true" aria-controls="sidebar-menu-coll-2">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/office-users.svg" alt="office-users"></span>
+                                    <span class="flex-grow-1">ادارة المستفيدين</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center angle-@dir"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-2">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllOwners", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل الملاك</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="sidebar-nav-menu-container" style="display:none;">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-3" aria-expanded="true" aria-controls="sidebar-menu-coll-3">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/users.svg" alt="users"></span>
+                                    <span class="flex-grow-1">ادارة المستخدمين</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-3">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllUsers", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل المستخدمين</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-6" aria-expanded="true" aria-controls="sidebar-menu-coll-6">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/building3.svg" alt="building"></span>
+                                    <span class="flex-grow-1">ادارة العقارات</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-6">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllProperties", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل العقارات</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("PendingProperties", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">عقارات بانتظار المراجعه</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-7" aria-expanded="true" aria-controls="sidebar-menu-coll-7">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/real-estate-law.svg" alt="real-estate-law"></span>
+                                    <span class="flex-grow-1">ادارة الطلبات</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-7">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllPropertyRequests", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل الطلبات</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("PendingPropertyRequests", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">طلبات بانتظار المراجعه</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-8" aria-expanded="true" aria-controls="sidebar-menu-coll-8">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/megaphone.svg" alt="megaphone"></span>
+                                    <span class="flex-grow-1">ادارة اعلانات</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-8">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllAdvertisements", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل الإعلانات</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("PendingAdvertisements", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">إعلانات بانتظار المراجعه</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-9" aria-expanded="true" aria-controls="sidebar-menu-coll-9">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/invoice-2.svg" alt="invoice"></span>
+                                    <span class="flex-grow-1">المدفوعات</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-9">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllPayments", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل المدفوعات</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("PendingPayments", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">بانتظار الدفع</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-5" aria-expanded="true" aria-controls="sidebar-menu-coll-5">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/business-development.svg" alt="business-development"></span>
+                                    <span class="flex-grow-1">ادارة الصلاحيات والمشرفين</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-5">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllRoles", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل الصلاحيات</span>
+                                        </a>
+                                    </li>
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("AllAdmins", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">كل المشرفين</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-4" aria-expanded="true" aria-controls="sidebar-menu-coll-4">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/real-estate-law.svg" alt="real-estate-law"></span>
+                                    <span class="flex-grow-1">اعدادات العقار</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-4">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("SettingsGeneral", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">الإعدادات العامة للعقار</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="sidebar-nav-menu-container">
+                            <button type="button" class="sidebar-collapse-btn px-3" data-bs-toggle="collapse" data-bs-target="#sidebar-menu-coll-11" aria-expanded="true" aria-controls="sidebar-menu-coll-11">
+                                <div class="sidebar-nav-menu-link d-flex align-items-center">
+                                    <span class="icon d-flex align-items-center justify-content-center flex-shrink-0"><img src="~/imgs/icons/setting.svg" alt="setting"></span>
+                                    <span class="flex-grow-1">اعدادات النظام</span>
+                                    <span class="angle-icon d-flex align-items-center justify-content-center"><i class="fa-regular fa-angle-down"></i></span>
+                                </div>
+                            </button>
+                            <div class="collapse" id="sidebar-menu-coll-11">
+                                <ul class="sidebar-nav-menu d-flex flex-column gap-1 pt-1">
+                                    <li class="sidebar-nav-menu-item px-3 position-relative">
+                                        <a href="@Url.Action("BasicSystemSettings", "Dashboard")" class="sidebar-nav-menu-link d-flex align-items-center">
+                                            <span class="circle-icon d-flex justify-content-end flex-shrink-0"><i class="fa-solid fa-circle"></i></span>
+                                            <span class="flex-grow-1">الإعدادات الأساسية للنظام</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </aside>
+            <div class="sidebar-overlay position-fixed top-0 start-0 w-100 h-100 d-xl-none"></div>
+            <!-- sidebar ebd -->
+            <!-- dashboard main start -->
+            <div class="dashboard-main w-100 overflow-hidden">
+                <!-- dashboard header start -->
+                <header class="dashboard-header px-sm-3 px-lg-4 pt-sm-3">
+                    <div class="dashboard-header-wrapper d-flex align-items-center justify-content-between gap-4 rounded bg-white">
+                        <div class="searchbar position-relative">
+                            <input type="search" class="searchbar-input w-100 border-0" placeholder="ابحث هنا">
+                            <button type="button" class="searchbar-btn d-flex align-items-center justify-content-center position-absolute top-50 translate-middle-y start-0 ms-2"><img src="~/imgs/icons/search-3.svg" alt="search"></button>
+                        </div>
+                        <div class="dashboard-header-action d-flex align-items-center">
+                            <button type="button" class="header-action-btn position-relative visually-hidden">
+                                <img src="~/imgs/img/user-avatar.jpg" alt="user avatar" class="w-100 h-100 object-fit-cover rounded-circle">
+                                <span class="action-btn-status status-green d-block rounded-circle position-absolute bottom-0 end-0"></span>
+                            </button>
+                            <button type="button" class="header-action-btn notification-btn d-flex align-items-center justify-content-center position-relative visually-hidden">
+                                <img src="~/imgs/icons/bell.svg" alt="bell">
+                                <span class="action-btn-status status-red d-block rounded-circle position-absolute top-0 end-0 mt-1 mt-md-2 me-1 me-md-2"></span>
+                            </button>
+                            <button type="button" class="header-action-btn d-flex align-items-center justify-content-center visually-hidden">
+                                <img src="~/imgs/icons/grid.svg" alt="grid">
+                            </button>
+                            <button type="button" class="header-action-btn d-flex align-items-center justify-content-center visually-hidden">
+                                <img src="~/imgs/icons/moon.svg" alt="moon">
+                            </button>
+                            <div class="dropdown">
+                                <button class="header-action-btn d-flex align-items-center justify-content-center dropdown-toggle"
+                                        type="button"
+                                        id="langDropdown"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    <img src="~/imgs/icons/globe.svg" alt="globe">
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end text-end" aria-labelledby="langDropdown">
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2"
+                                           href="/Culture/SetLanguage?culture=@otherLang">
+                                            <img src="@(otherLang == "ar" ? Url.Content("~/imgs/img/saudi.png") : Url.Content("~/imgs/img/uk.jpg"))" alt="flag" width="20">
+                                            <span>@otherLangName</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <button type="button" title="sidebar toggle" class="header-action-btn sidebar-toggle d-xl-none d-flex align-items-center justify-content-center fs-5">
+                                <i class="fa-regular fa-bars"></i>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+                <!-- dashboard header end -->
+                <!-- dashboard body start -->
+                <div class="dashboard-body">
+                    @RenderBody()
+                </div>
+                <!-- dashboard body end -->
+                <!-- dashboard footer start -->
+                <footer class="dashboard-footer p-3 ps-4">
+                    <p class="copyright-text text-center mb-0"> صنع بإتقان و ❤️ بواسطة <a href="#">MAQRAT © 2025</a></p>
+                </footer>
+                <!-- dashboard footer end -->
+            </div>
+            <!-- dashboard main end -->
+        </section>
+    </main>
+
+
+
+    <!-- Scroll to Back Button -->
+    <button type="button" title="scroll to top" class="scrollToTopBtn"><i class="fa-light fa-angle-up"></i></button>
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    @if (lang == "AR")
+    {
+        <script src="~/lib/jquery-validation/dist/localization/messages_ar.min.js"></script>
+    }
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
+    <script>
+        // هنا نُعرّف الـconfig قبل السكربت الرئيسي
+        window.logoutConfirmation = {
+          title:            '@(isRtl ? "تأكيد" : "Confirmation")',
+                  text: @Html.Raw(isRtl
+          ? "\"هل أنت متأكد أنك تريد تسجيل الخروج؟\""
+          : "\"Are you sure you want to logout?\""
+        ),
+          confirmButtonText:'@(isRtl ? "تسجيل الخروج" : "Logout")',
+          cancelButtonText: '@(isRtl ? "إلغاء" : "Cancel")',
+          reverseButtons:   @(isRtl.ToString().ToLower())
+        };
+    </script>
+    <script src="~/lib/daterangepicker/moment.min.js"></script>
+    <script src="~/lib/daterangepicker/daterangepicker.js"></script>
+    <script src="~/js/chart.umd.min.js"></script>
+    <script src="~/js/logout-confirm.js"></script>
+    <!-- daterangepicker -->
+    <script>
+        $(document).ready(function () {
+
+           $(function () {
+              $(".date-input-field").daterangepicker({
+                 singleDatePicker: true,
+                 showDropdowns: true,
+                 minYear: 1901,
+                 autoApply: true, // Automatically applies selection
+                 locale: {
+                    cancelLabel: '', // Optional: hide cancel label text
+                    applyLabel: '',  // Optional: hide apply label text
+                 }
+              });
+           });
+        })
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // عند تحميل الصفحة، كل الأسهم للأسفل
+            document.querySelectorAll(".angle-icon i").forEach(icon => {
+                icon.classList.remove("fa-angle-up");
+                icon.classList.add("fa-angle-down");
+            });
+
+            // عند فتح collapse (فتح القائمة)
+            document.querySelectorAll('.collapse').forEach(function (collapseEl) {
+                collapseEl.addEventListener('shown.bs.collapse', function () {
+                    // ابحث عن الزر المرتبط بهذا العنصر
+                    var btn = document.querySelector('[data-bs-target="#' + collapseEl.id + '"]');
+                    if (btn) {
+                        var icon = btn.querySelector(".angle-icon i");
+                        if (icon) {
+                            icon.classList.remove("fa-angle-down");
+                            icon.classList.add("fa-angle-up");
+                        }
+                    }
+                });
+
+                // عند غلق collapse (غلق القائمة)
+                collapseEl.addEventListener('hidden.bs.collapse', function () {
+                    var btn = document.querySelector('[data-bs-target="#' + collapseEl.id + '"]');
+                    if (btn) {
+                        var icon = btn.querySelector(".angle-icon i");
+                        if (icon) {
+                            icon.classList.remove("fa-angle-up");
+                            icon.classList.add("fa-angle-down");
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const path = window.location.pathname.toLowerCase();
+
+            const sidebarLinks = document.querySelectorAll(".sidebar-nav-menu-link[href]");
+
+            sidebarLinks.forEach(link => {
+                const href = link.getAttribute("href").toLowerCase();
+
+                if ((path === href || path.startsWith(href + "/")) && href !== "#") {
+                    const li = link.closest(".sidebar-nav-menu-item");
+                    if (li) li.classList.add("sidebar-nav-highlighted");
+
+                    const collapseDiv = link.closest(".collapse");
+                    if (collapseDiv) {
+                        const bsCollapse = new bootstrap.Collapse(collapseDiv, { toggle: false });
+                        bsCollapse.show();
+
+                        const toggleBtn = document.querySelector(`[data-bs-target="#${collapseDiv.id}"] .fa-angle-down`);
+                        if (toggleBtn) {
+                            toggleBtn.classList.remove("fa-angle-down");
+                            toggleBtn.classList.add("fa-angle-up");
+                        }
+                    }
+                }
+            });
+        });
+
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const sidebarToggleBtn = document.querySelector(".sidebar-toggle");
+            const sidebarCloseBtn = document.querySelector(".sidebar-close");
+            const sidebar = document.querySelector(".sidebar");
+            const overlay = document.querySelector(".sidebar-overlay");
+
+            function closeSidebar() {
+                sidebar.classList.remove("active");
+                overlay.classList.remove("active");
+            }
+
+            sidebarToggleBtn?.addEventListener("click", () => {
+                sidebar.classList.toggle("active");
+                overlay.classList.toggle("active");
+            });
+
+            overlay?.addEventListener("click", () => {
+                closeSidebar();
+            });
+
+            sidebarCloseBtn?.addEventListener("click", () => {
+                closeSidebar();
+            });
+        });
+    </script>
+
+
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

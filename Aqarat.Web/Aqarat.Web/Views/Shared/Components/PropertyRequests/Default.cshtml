@@ -1,0 +1,126 @@
+﻿@model List<Aqarat.Web.DTOs.PropertyRequestSummaryDto>
+@{
+    var isArabic = System.Globalization.CultureInfo.InvariantCulture.TwoLetterISOLanguageName == "ar";
+    var _meter = isArabic ? "م" : "m";
+}
+<div class="col-lg-12 wow fadeInUp" data-wow-delay="300ms">
+    <div class="tab-content" id="pills-tabContent">
+        <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="dots_none nav_none slider-dib-sm slider-4-grid3 vam_nav_style owl-theme owl-carousel">
+                        @foreach (var p in Model.Where(c => c.Purpose == 1))
+                        {
+                            <div class="item">
+                                <div class="listing-style1">
+                                    <div class="list-thumb">
+                                        <img src="~/imgs/findproperity.png" class="w-100" />
+                                        <div class="list-tag fz12"><span class="flaticon-electricity me-2"></span>@Localizer["Featured"]</div>
+                                        <div class="list-price">
+                                            @if (p.MinMonthlyRent.GetValueOrDefault() > 0m || p.MaxMonthlyRent.GetValueOrDefault() > 0m)
+                                            {
+                                                @if (p.MinMonthlyRent.HasValue)
+                                                {
+                                                    @p.MinMonthlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                                }
+                                                @if (p.MinMonthlyRent.HasValue && p.MaxMonthlyRent.HasValue)
+                                                {
+                                                    <span>-</span>
+                                                }
+                                                @if (p.MaxMonthlyRent.HasValue)
+                                                {
+                                                    @p.MaxMonthlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                                }
+                                                <span>شهريًا</span>
+                                            }
+
+                                            @if (p.MinYearlyRent.GetValueOrDefault() > 0m || p.MaxYearlyRent.GetValueOrDefault() > 0m)
+                                            {
+                                                @if (p.MinYearlyRent.HasValue)
+                                                {
+                                                    @p.MinYearlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                                }
+                                                @if (p.MinYearlyRent.HasValue && p.MaxYearlyRent.HasValue)
+                                                {
+                                                    <span>-</span>
+                                                }
+                                                @if (p.MaxYearlyRent.GetValueOrDefault() > 0m)
+                                                {
+                                                    @p.MaxYearlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                                }
+                                                <span>سنويًا</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="list-content pb-2">
+                                        <h6 class="list-title"><a href="@Url.Action("Details", "PropertyRequest", new { id = p.Id })">@p.Title</a></h6>
+                                        <p class="list-text">@p.Address</p>
+                                        <a class="me-2" href=""><span class="flaticon-expand"></span>@((p.Area ?? 0)) @(_meter)<sup>2</sup> </a>
+                                        <hr class="mt-2 mb-2">
+                                        <div class="list-meta2 d-flex justify-content-between align-items-center">
+                                            <div class="icons d-flex align-items-center">
+                                                <a href=""><span class="flaticon-fullscreen"></span></a>
+                                                <a href=""><span class="flaticon-new-tab"></span></a>
+                                                <a href=""><span class="flaticon-like"></span></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="dots_none nav_none slider-dib-sm slider-4-grid3 vam_nav_style owl-theme owl-carousel">
+                        @foreach (var r in Model.Where(c => c.Purpose == 2))
+                        {
+                            <div class="item">
+                                <div class="listing-style1">
+                                    <div class="list-thumb">
+                                        <img src="~/imgs/findproperity.png" class="w-100" />
+                                        <div class="list-tag fz12"><span class="flaticon-electricity me-2"></span>@Localizer["Featured"]</div>
+                                        <div class="list-price">
+                                            @if (r.MinPurchasePrice.GetValueOrDefault() > 0m || r.MaxPurchasePrice.GetValueOrDefault() > 0m)
+                                            {
+                                                @if (r.MinPurchasePrice.HasValue)
+                                                {
+                                                    @r.MinPurchasePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                                }
+                                                @if (r.MinPurchasePrice.HasValue && r.MaxPurchasePrice.HasValue)
+                                                {
+                                                    <span>-</span>
+                                                }
+                                                @if (r.MaxPurchasePrice.HasValue)
+                                                {
+                                                    @r.MaxPurchasePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                                }
+                                                <span>السعر المطلوب</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="list-content pb-2">
+                                        <h6 class="list-title"><a href="@Url.Action("Details", "PropertyRequest", new { id = r.Id })">@r.Title</a></h6>
+                                        <p class="list-text">@r.Address</p>
+                                        <a class="me-2" href=""><span class="flaticon-expand"></span>@((r.Area ?? 0)) @(_meter)<sup>2</sup> </a>
+                                        <hr class="mt-2 mb-2">
+                                        <div class="list-meta2 d-flex justify-content-between align-items-center">
+                                            <div class="icons d-flex align-items-center">
+                                                <a href=""><span class="flaticon-fullscreen"></span></a>
+                                                <a href=""><span class="flaticon-new-tab"></span></a>
+                                                <a href=""><span class="flaticon-like"></span></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

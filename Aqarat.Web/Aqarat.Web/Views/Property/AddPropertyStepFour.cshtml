@@ -1,0 +1,133 @@
+﻿@model Aqarat.Web.DTOs.AddPropertyStepFourDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@section Styles {
+
+    <style>
+        /* إخفاء الـ checkbox الأصلي */
+        .checkbox-button-input {
+            opacity: 0;
+            position: absolute;
+        }
+
+        /* تصميم المربع الكبير كزر */
+        .checkbox-button-box {
+            width: 48px;
+            height: 48px;
+            background-color: #b3b7be;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+            /* إخفاء العلامة في الحالة العادية */
+            .checkbox-button-box::before {
+                content: "";
+            }
+
+        /* عند التفعيل */
+        .checkbox-button-input:checked ~ .checkbox-button-box {
+            background-color: #554a35;
+        }
+
+
+        /* علامة ✓ تظهر فقط عند التحديد */
+        .checkbox-button-input:not(:checked) + .checkbox-button-box {
+            color: transparent;
+        }
+
+        /* label يحتوي على checkbox-button يجب أن يكون نسبي */
+        .checkbox-button {
+            position: relative;
+        }
+    </style>
+
+
+}
+
+<form asp-action="AddPropertyStepFour" method="post" class="add-aqar-form">
+    <input type="hidden" name="PropertyId" value="@Model.PropertyId" />
+    <input type="hidden" name="PropertyCategoryId" id="PropertyCategoryId" value="@ViewBag.PropertyCategoryId" />
+    <input type="hidden" name="PropertyTypeId" id="PropertyTypeId" value="@ViewBag.PropertyTypeId" />
+
+    <div id="feature-container" class="row g-4">
+        <!-- سيتم توليد الخصائص هنا باستخدام JS -->
+    </div>
+
+    <div class="form-btn-wrap d-flex gap-3 mt-5">
+        <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo">
+            التالي
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+
+    <script>
+               document.addEventListener("DOMContentLoaded", async function () {
+            const propertyCategoryId = document.getElementById("PropertyCategoryId").value;
+            const propertyTypeId = document.getElementById("PropertyTypeId").value;
+
+            const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]';
+
+            const res = await fetch(`${apiBaseUrl}api/properties/property-features/by-type?propertyCategoryId=${propertyCategoryId}&propertyTypeId=${propertyTypeId}`, {
+                headers: {
+                    'Accept-Language': 'ar'
+                }
+            });
+
+            const result = await res.json();
+            const features = result.data;
+            const container = document.getElementById("feature-container");
+            container.innerHTML = '';
+
+            features.forEach((feature, index) => {
+                const div = document.createElement("div");
+                div.className = "col-12 col-md-6";
+
+                const label = document.createElement("label");
+                label.className = "checkbox-button d-flex align-items-center gap-3 mt-3";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.className = "checkbox-button-input";
+                checkbox.name = `PropertyFeatures[${index}].Value`;
+                checkbox.value = "true";
+
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = `PropertyFeatures[${index}].PropertyFeatureId`;
+                hiddenInput.value = feature.propertyFeatureId;
+
+                const boxSpan = document.createElement("span");
+                boxSpan.className = "checkbox-button-box";
+                boxSpan.textContent = "✓";
+
+                const textSpan = document.createElement("span");
+                textSpan.textContent = feature.propertyFeatureName;
+
+                // ✅ تحقق من النقر على الـ checkbox
+                checkbox.addEventListener("change", function () {
+                    console.log(`📋 Checkbox [${feature.propertyFeatureName}] checked:`, this.checked);
+                });
+
+                label.appendChild(checkbox);
+                label.appendChild(hiddenInput);
+                label.appendChild(boxSpan);
+                label.appendChild(textSpan);
+
+                div.appendChild(label);
+                container.appendChild(div);
+            });
+        });
+
+    </script>
+
+
+}

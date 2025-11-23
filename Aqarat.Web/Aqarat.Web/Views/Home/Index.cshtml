@@ -1,0 +1,356 @@
+﻿@{
+    ViewData["Title"] = Localizer["Home"];
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+}
+
+@section Styles {
+
+
+
+}
+<section class="home-banner-style1 p0">
+    <div class="home-style1">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-11 mx-auto">
+                    <div class="inner-banner-style1 text-center">
+                        <h6 class="hero-sub-title animate-up-1">THE BEST WAY TO</h6>
+                        <h2 class="hero-title animate-up-2">Find Your Dream Home</h2>
+                        <p class="hero-text fz15 animate-up-3">We’ve more than 745,000 apartments, place & plot.</p>
+                        <div class="advance-search-tab mt70 mt30-md mx-auto animate-up-3">
+                            <ul class="nav nav-tabs p-0 m-0" id="myTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" data-type="2" aria-selected="true">@Localizer["ForSale"]</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="profile" data-type="1" aria-selected="false">@Localizer["ForRent"]</button>
+                                </li>
+                            </ul>
+                            <div class="tab-content" id="myTabContent">
+                                <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+                                    <div class="advance-content-style1">
+                                        <form action="@Url.Action("Index", "Map")" method="get" class="form-search position-relative" accept-charset="utf-8">
+                                            <input type="hidden" id="Purpose" name="Purpose" value="2" />
+                                            <input type="hidden" id="CityId" name="CityId" value="" />
+                                            <input type="hidden" id="DistrictId" name="DistrictId" value="" />
+                                            <div class="row">
+                                                <div class="col-md-8 col-lg-9">
+                                                    <div class="advance-search-field position-relative text-start">
+                                                        <div class="box-search">
+                                                            <span class="icon flaticon-home-1"></span>
+                                                            <input class="form-control bgc-f7 bdrs12" type="text" id="Search" placeholder="@Localizer["SearchPlaceholder"]">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 col-lg-3">
+                                                    <div class="d-flex align-items-center justify-content-start justify-content-md-center mt-3 mt-md-0">
+                                                        <button class="advance-search-btn" type="button" data-bs-toggle="modal" data-bs-target="#exampleModal"><span class="flaticon-settings"></span> @Localizer["Advanced"]</button>
+                                                        <button class="advance-search-icon ud-btn btn-thm ms-4" type="submit"><span class="flaticon-search"></span></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="#explore-property">
+            <div class="mouse_scroll animate-up-4">
+                <img src="~/NewDesigan/images/about/home-scroll.png" alt="">
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- Explore Ads -->
+@await Component.InvokeAsync("TopAdvertisements")
+
+<!-- Explore Apartment -->
+<section class="bgc-f7">
+    <div class="container">
+        <div class="row align-items-center wow fadeInUp" data-wow-delay="00ms">
+            <div class="col-lg-9">
+                <div class="main-title2">
+                    <h2 class="title">@Localizer["FeatureedList"]</h2>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="text-start text-lg-end mb-3">
+                    <a class="ud-btn2" href="">@Localizer["SeeAllProperties"]<i class="fal fa-arrow-right-long"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12 wow fadeInUp" data-wow-delay="300ms">
+                @await Component.InvokeAsync("FeaturedProperties")
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Property -->
+<section class="bgc-dark">
+    <div class="container">
+        <div class="row wow fadeInUp" data-wow-delay="00ms">
+            <div class="col-lg-9">
+                <div class="main-title2">
+                    <h2 class="title text-white">@Localizer["DemandProperties"]</h2>
+                    <p class="paragraph text-white">@Localizer["DemandDescription"]</p>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="dark-light-navtab text-start text-lg-end mt-0 mt-lg-4 mb-4">
+                    <ul class="nav nav-pills justify-content-start justify-content-lg-end" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home" aria-selected="true">@Localizer["ForRent"]</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link me-0" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="false">@Localizer["ForSale"]</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @await Component.InvokeAsync("PropertyRequests")
+          @*   <div class="d-grid d-md-block text-center mt30 mt0-md">
+                <a href="page-grid-default-v1.html" class="ud-btn btn-thm">@Localizer["SeeAllProperties"]<i class="fal fa-arrow-right-long"></i></a>
+            </div> *@
+        </div>
+    </div>
+</section>
+
+<!-- Explore Ads -->
+@await Component.InvokeAsync("BottomAdvertisements")
+<!-- Our Partners -->
+<section class="our-partners pt0">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 wow fadeInUp">
+                <div class="main-title text-center">
+                    <h6>@Localizer["OurPartners"]</h6>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                @await Component.InvokeAsync("FeaturedPartners")
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our CTA -->
+<section class="our-cta pt0">
+    <div class="cta-banner bgc-f7 mx-auto maxw1600 pt120 pt60-md pb120 pb60-md bdrs12 position-relative mx20-lg">
+        <div class="img-box-5">
+            <img class="img-1 spin-right" src="~/NewDesigan/images/about/element-1.png" alt="">
+        </div>
+        <div class="img-box-6">
+            <img class="img-1 spin-left" src="~/NewDesigan/images/about/element-1.png" alt="">
+        </div>
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 col-xl-6 wow fadeInLeft">
+                    <div class="cta-style1">
+                        <h2 class="cta-title">@Localizer["NeedHelp"]</h2>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-xl-6 wow fadeInRight" data-wow-delay="300ms">
+                    <div class="cta-btns-style1 d-block d-sm-flex align-items-center justify-content-lg-end">
+                        <a href="https://support.maqrat.com" class="ud-btn btn-transparent @(isArabic ? "ml30" : "mr30") mr0-xs">@Localizer["ContactUs"]<i class="fal fa-arrow-right-long"></i></a>
+                        <a href="" https: //support.maqrat.com" class="ud-btn btn-dark"><span class="flaticon-call vam pe-2"></span>920 851 9087</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="advance-feature-modal">
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form action="@Url.Action("Index","Map")" method="get">
+                    <div class="modal-header pl30 pr30">
+                        <h5 class="modal-title" id="exampleModalLabel">@Localizer["AdvanceSearch"]</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pb-0">
+
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["Purpose"]</h6>
+                                    <div class="form-style2 input-group">
+                                        <select name="purpose" class="selectpicker">
+                                            <option value="-1">@Localizer["Select"]</option>
+                                            <option value="1">@Localizer["ForRent"]</option>
+                                            <option value="2">@Localizer["ForSale"]</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["PropertyClassification"]</h6>
+                                    <div class="form-style2">
+                                        <select name="categoryId" id="categorySelect" asp-items="ViewBag.categoryt" class="selectpicker">
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["PropertyType"]</h6>
+                                    <div class="form-style2 input-group">
+                                        <select name="propertyTypeId" id="propertyTypeSelect" class="selectpicker">
+                                            <option value="">@Localizer["Select"]</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["Bedrooms"]</h6>
+                                    <div class="d-flex">
+                                        <div class="selection">
+                                            <input id="xany" name="xbeds" type="radio" checked>
+                                            <label for="xany">@Localizer["All"]</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="xoneplus" name="Bedrooms" value="1" type="radio">
+                                            <label for="xoneplus">1+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="xtwoplus" name="Bedrooms" value="2" type="radio">
+                                            <label for="xtwoplus">2+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="xthreeplus" name="Bedrooms" value="3" type="radio">
+                                            <label for="xthreeplus">3+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="xfourplus" name="Bedrooms" value="4" type="radio">
+                                            <label for="xfourplus">4+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="xfiveplus" name="Bedrooms" value="5" type="radio">
+                                            <label for="xfiveplus">5+</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["Bathrooms"]</h6>
+                                    <div class="d-flex">
+                                        <div class="selection">
+                                            <input id="yany" name="Bathrooms" value="-1" type="radio" checked>
+                                            <label for="xany">@Localizer["All"]</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="yoneplus" name="Bathrooms" value="1" type="radio">
+                                            <label for="yoneplus">1+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="ytwoplus" name="Bathrooms" value="2" type="radio">
+                                            <label for="ytwoplus">2+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="ythreeplus" name="Bathrooms" value="3" type="radio">
+                                            <label for="ythreeplus">3+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="yfourplus" name="Bathrooms" value="4" type="radio">
+                                            <label for="yfourplus">4+</label>
+                                        </div>
+                                        <div class="selection">
+                                            <input id="yfiveplus" name="Bathrooms" value="5" type="radio">
+                                            <label for="yfiveplus">5+</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["City"]</h6>
+                                    <div class="form-style2 input-group">
+                                        <select class="selectpicker" name="CityId" data-live-search="true" data-width="100%" asp-items="ViewBag.Cities">
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["District"]</h6>
+                                    <select class="selectpicker" name="DistrictId" data-live-search="true" data-width="100%" asp-items="ViewBag.Districts">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["PriceRange"]</h6>
+                                    <div class="space-area">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="form-style1">
+                                                <input type="number" class="form-control" placeholder="@Localizer["Min"]">
+                                            </div>
+                                            <span class="dark-color">-</span>
+                                            <div class="form-style1">
+                                                <input type="number" class="form-control" placeholder="@Localizer["Max"]">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="widget-wrapper">
+                                    <h6 class="list-title">@Localizer["Area"] M<sup>2</sup></h6>
+                                    <div class="space-area">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="form-style1">
+                                                <input type="text" class="form-control" placeholder="@Localizer["Min"]">
+                                            </div>
+                                            <span class="dark-color">-</span>
+                                            <div class="form-style1">
+                                                <input type="text" class="form-control" placeholder="@Localizer["Max"]">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <a class="reset-button" href="#"><span class="flaticon-turn-back"></span><u>@Localizer["ResetAll"]</u></a>
+                        <div class="btn-area">
+                            <button class="ud-btn btn-thm"><span class="flaticon-search align-text-top @(isArabic ? "pl10" : "pr10")"></span>@Localizer["Search"]</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/pages/homeindex.js"></script>
+    <script>
+        const apiBaseUrl= '@apiBaseUrl'
+         HomeIndex.init();
+    </script>
+
+}

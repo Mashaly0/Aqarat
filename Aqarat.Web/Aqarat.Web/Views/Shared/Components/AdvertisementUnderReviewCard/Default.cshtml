@@ -1,0 +1,74 @@
+﻿@model List<Aqarat.Web.DTOs.AdvertisementStatusDto>
+@{
+    var baseUrl = ViewData["ApiBaseUrl"] as string ?? "";
+    string GetFullUrl(string url) =>
+        (url?.StartsWith("http://") == true || url?.StartsWith("https://") == true)
+            ? url
+            : (!string.IsNullOrWhiteSpace(url) ? $"https://{url}" : "#");
+}
+@using Aqarat.Web.Helpers
+
+<div class="row">
+    @foreach (var ad in Model)
+    {
+        <div class="col-md-6 mb-4">
+            <div class="company-card inr-auctions-card pb-0 border-0 shadow-sm h-100 d-flex flex-column">
+                <div class="company-card-thumb position-relative">
+                    <img class="card-image w-100"
+                         src="@($"{baseUrl}/uploads/advertisements/{ad.ImageFileName}")"
+                         alt="ad image"
+                         style="height:200px;object-fit:cover;">
+
+                    <ul class="slider__social__list gap-2 d-flex">
+                        @if (!string.IsNullOrEmpty(ad.ClickUrl))
+                        {
+                            <li>
+                                <a title="visit link" href="@GetFullUrl(ad.ClickUrl)"
+                                   class="whatsapp__link" target="_blank">
+                                    <i class="fa-solid fa-link"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="company-card-content-wrap d-flex flex-column flex-grow-1">
+                    <div class="company-card-content auctions-content-div border-0 flex-grow-1">
+                        <div class="company-card-content-top d-flex align-items-start justify-content-between gap-3 mb-2">
+                            <h5 class="mb-0 fw-bold">
+                                @(string.IsNullOrEmpty(ad.PositionName) ? "إعلان" : ad.PositionName)
+                            </h5>
+                        </div>
+
+                        <p class="location__text d-flex align-items-center gap-2 fw-normal mb-1">
+                            <i class="fa-solid fa-calendar"></i>
+                            <span>من: @ad.StartDate.ToSaudiTime().ToString("yyyy-MM-dd")</span>
+                        </p>
+                        <p class="location__text d-flex align-items-center gap-2 fw-normal mb-3">
+                            <i class="fa-solid fa-calendar"></i>
+                            <span>إلى: @ad.EndDate.ToSaudiTime().ToString("yyyy-MM-dd")</span>
+                        </p>
+                    </div>
+
+                    <!-- أزرار العمليات -->
+                    <div class="card-action-btn-wrap d-flex gap-2 mt-auto">
+                        @if (!string.IsNullOrEmpty(ad.ClickUrl))
+                        {
+                            <a href="@GetFullUrl(ad.ClickUrl)"
+                               class="btn btn-sm btn-primary flex-fill d-flex align-items-center justify-content-center"
+                               target="_blank">
+                                <i class="fa-solid fa-link me-1"></i> زيارة الرابط
+                            </a>
+                        }
+                        <a asp-controller="Advertisement"
+                           asp-action="Details"
+                           asp-route-id="@ad.Id"
+                           class="btn btn-sm btn-outline-secondary flex-fill d-flex align-items-center justify-content-center">
+                            <i class="fa-solid fa-circle-info me-1"></i> تفاصيل الإعلان
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

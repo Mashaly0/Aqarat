@@ -1,0 +1,28 @@
+﻿@model Aqarat.Web.ViewModels.MessageViewModel
+
+@{
+    Layout = "~/Views/Shared/_OnlyTopBarLayout.cshtml";
+}
+
+
+<main>
+    <!-- sign up section start -->
+    <section class="signup nafaz d-grid">
+        <form action="#" class="signup-form d-flex align-items-center justify-content-center">
+            <div class="form-wrapper d-flex flex-column">
+                <div class="form-title text-center">
+                    <img src="/imgs/icons/search-document.svg" alt="search-document" class="search-document-icon">
+                    <h2 class="title-1 fw-semibold mb-3">@Model.Title</h2>
+                    <p class="mb-0 text-2xl">@Model.Message</p>
+                </div>
+                <a href="@Url.Action("Index", "Home")" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-semibold rounded-3 w-100">
+                    @Localizer["Home"]
+                </a>
+            </div>
+        </form>
+        <div class="signup-thumb d-none d-md-flex align-items-center justify-content-center">
+            <img src="/imgs/img/hand-giving-key-real-estate-agent.png" alt="signup-thumb" class="w-100">
+        </div>
+    </section>
+    <!-- sign up section end -->
+</main>

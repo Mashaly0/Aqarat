@@ -1,0 +1,72 @@
+﻿@model Aqarat.Web.ViewModels.OtpVerifyViewModel
+@inject Aqarat.Web.Services.Sessions.RegistrationSessionManager regSession
+@{
+    Layout = "~/Views/Shared/_OnlyTopBarLayout.cshtml";
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var isArabic = culture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = Localizer["VerifyOTP"];
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+}
+
+@section Styles {
+    <style>
+        .otp-input.is-invalid {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220,53,69,.25);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/pages/otp.js"></script>
+    <script>
+        $(function(){
+            OTP.init();
+        });
+    </script>
+}
+
+<section class="our-compare pt60 pb60">
+    <img src="~/imgs/img/hand-giving-key-real-estate-agent.png" alt="" class="login-bg-icon wow fadeInLeft" data-wow-delay="300ms" style="visibility: visible; animation-delay: 300ms; animation-name: fadeInLeft;height:100%;position:fixed;">
+    <div class="container">
+        <div class="row wow fadeInRight" data-wow-delay="300ms" style="visibility: visible; animation-delay: 300ms; animation-name: fadeInRight;">
+            <div class="col-lg-6">
+                <div class="log-reg-form signup-modal form-style1 bgc-white p50 p30-sm default-box-shadow2 bdrs12">
+                    <div class="text-center mb40">
+                        <a href="@Url.Action("index", "Home")"><img class="mb25" src="~/imgs/logo.png" alt="" style="height:75px"></a>
+                        <h2>@ViewData["Title"]</h2>
+                        <p class="text">
+                            @(string.Format(Localizer["OTPDecription"].Value, Model.PhoneNumber))
+                        </p>
+                    </div>
+                    <form asp-action="Otp" method="post">
+                        <input type="hidden" id="PhoneNumber" name="PhoneNumber" value="@Model.PhoneNumber" />
+                        @Html.AntiForgeryToken()
+                        <div class="alert alert-danger text-start" style="display:none">  
+                        </div>
+                        <div class="row mb25" style="direction:ltr">
+                            <div class=" col-md-3">
+                                <input type="text" name="OtpDigit1" class="form-control otp-input text-center" maxlength="1" autocomplete="one-time-code">
+                            </div>
+                            <div class="col-md-3"> <input type="text" name="OtpDigit2" class="form-control otp-input text-center" maxlength="1" autocomplete="one-time-code"></div>
+                            <div class="col-md-3"> <input type="text" name="OtpDigit3" class="form-control otp-input text-center" maxlength="1" autocomplete="one-time-code"> </div>
+                            <div class="col-md-3"> <input type="text" name="OtpDigit4" class="form-control otp-input text-center" maxlength="1" autocomplete="one-time-code"> </div>
+                        </div>
+                        <div class="d-grid mb20">
+                            <button class="ud-btn btn-thm" id="verifyBtn" type="button" data-target="@Url.Action("login")"> @(isArabic ? "تأكيد الرمز" : "Verify Code") <i class="fal fa-arrow-right-long"></i></button>
+                        </div>
+                        <div class="dark-color text-center mb0 mt10">
+                            @Localizer["NoOtp"]
+                            <span id="resendWrapper" class="d-inline-block">
+                                <span id="resendText" localization-key="ResendAfter">
+                                </span>
+                                <a href="#" id="resendLink" localization-key="Resend" class="text-decoration-underline d-none" data-target="@apiBaseUrl/api/auth/generate-otp">
+                                </a>
+                            </span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

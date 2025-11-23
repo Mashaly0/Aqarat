@@ -1,0 +1,84 @@
+﻿@model List<Aqarat.Web.DTOs.PropertyLiteDto>
+@foreach (var p in Model)
+{
+    <div class="col-md-6">
+        <div class="company-card inr-auctions-card pb-0 border-0">
+            <div class="company-card-thumb position-relative">
+                <img class="card-image w-100" src="@p.MainImage" alt="card thumb">
+                <ul class="slider__social__list gap-2 d-flex">
+                    <li>
+                        <a title="whatsapp" href="#" class="whatsapp__link"><i class="fa-brands fa-whatsapp"></i></a>
+                    </li>
+                    <li>
+                        <a title="add to wishlist" href="#" class="wishlist-btn"><i class="fa-light fa-heart"></i></a>
+                    </li>
+                    <li>
+                        <a title="share" href="#"><i class="fa-light fa-share-nodes"></i></a>
+                    </li>
+                </ul>
+            </div>
+            <div class="company-card-content-wrap">
+                <div class="company-card-content auctions-content-div border-0">
+                    <div class="company-card-content-top d-flex align-items-start align-items-lg-center justify-content-between gap-3 mb-1">
+                        <h4 class="mb-0">@p.PropertyTypeName</h4>
+                        @if (p.IsFeatured)
+                        {
+                            <button type="button" class="featured__btn mb-0">عقار مميز</button>
+                        }
+                    </div>
+                    <p class="location__text d-flex align-items-center gap-3 fw-normal">
+                        <i class="fa-classic fa-solid fa-location-dot"></i> @p.City
+                    </p>
+                    <ul class="property__list">
+                        <li class="text-2xl">
+                            <span><img src="/imgs/icons/bed.svg" alt="icon"></span>
+                            <p><span>@p.NumberOfRooms</span> غرف</p>
+                        </li>
+                        <li class="text-2xl">
+                            <span><img src="/imgs/icons/shower.svg" alt="icon"></span>
+                            <p><span>@p.NumberOfBathrooms</span> حمام</p>
+                        </li>
+                    </ul>
+
+
+                    @if (p.RentMonthlyPrice.HasValue)
+                    {
+                        <h3 class="amount__text">
+                            سعر الإيجار الشهري =
+                            @p.RentMonthlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                        </h3>
+                    }
+
+                    @if (p.RentYearlyPrice.HasValue)
+                    {
+                        <h3 class="amount__text">
+                            سعر الإيجار السنوي =
+                            @p.RentYearlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                        </h3>
+                    }
+
+                    @if (p.SalePrice.HasValue)
+                    {
+                        <h3 class="amount__text">
+                            سعر البيع =
+                            @p.SalePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                        </h3>
+                    }
+
+
+                </div>
+                <div class="card-action-btn-wrap d-flex align-items-center">
+                    <a href="/Property/Edit/@p.Id" type="button" class="edit-btn flex-grow-1 d-flex align-items-center justify-content-center">
+                        <img src="/imgs/icons/edit.svg" alt="edit">تعديل
+                    </a>
+                    <button data-id="@p.Id" type="button" class="delete-btn d-flex align-items-center justify-content-center">
+                        <img src="/imgs/icons/trash.svg" alt="trash">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

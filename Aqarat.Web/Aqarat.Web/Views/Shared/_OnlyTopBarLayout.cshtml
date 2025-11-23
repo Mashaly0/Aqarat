@@ -1,0 +1,65 @@
+﻿@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var isRtl = culture.TextInfo.IsRightToLeft;
+    var lang = culture.TwoLetterISOLanguageName;
+    var dir = isRtl ? "rtl" : "ltr";
+}
+
+<!DOCTYPE html>
+<html lang="@lang" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+
+    <title>@(ViewData["Title"]) - @(lang == "ar" ? "MAQRAT" : "MAQRAT")</title>
+    <!-- Bootstrap RTL/LTR -->
+    <link rel="stylesheet" href="~/NewDesigan/css/bootstrap@(isRtl ? ".rtl" : "").min.css">
+    <link rel="stylesheet" href="~/NewDesigan/css/jquery-ui.min.css">
+    <link rel="stylesheet" href="~/NewDesigan/css/ace-responsive-menu.css">
+    <link rel="stylesheet" href="~/NewDesigan/css/menu.css">
+    <link rel="stylesheet" href="~/NewDesigan/css/fontawesome.css">
+    <link rel="stylesheet" href="~/NewDesigan/css/flaticon.css">
+    <link rel="stylesheet" href="~/NewDesigan/css/bootstrap-select.min.css">
+    <link rel="stylesheet" href="~/NewDesigan/css/ud-custom-spacing@(isRtl ? "-rtl" : "").css">
+    <link rel="stylesheet" href="~/NewDesigan/css/style@(isRtl ? "-rtl" : "").css">
+    <link rel="stylesheet" href="~/NewDesigan/css/animate.css">
+    <link href="~/plugins/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <!-- Responsive stylesheet -->
+    <link rel="shortcut icon" href="~/imgs/favicon/favicon.ico" type="image/x-icon" />
+    <!-- Title -->
+    <title>Homez - Real Estate HTML Template</title>
+
+    <script>
+        window.loadingMessage = '@Localizer["LoadingMessage"]';
+    </script>
+    <!-- Custom Styles -->
+    @RenderSection("Styles", required: false)
+   
+</head>
+<body class="bgc-f7">
+    <div class="wrapper ovh">
+        <div class="preloader"></div>
+        <div class="body_content">
+            <!-- Our Compare Area -->
+            @RenderBody()
+            <a class="scrollToHome" href="#"><i class="fas fa-angle-up"></i></a>
+        </div>
+    </div>
+    <!-- Scripts -->
+    <script src="~/NewDesigan/js/jquery-3.6.4.min.js"></script>
+    <script src="~/NewDesigan/js/jquery-migrate-3.0.0.min.js"></script>
+    <script src="~/NewDesigan/js/popper.min.js"></script>
+    <script src="~/NewDesigan/js/bootstrap.min.js"></script>
+    <script src="~/NewDesigan/js/jquery-scrolltofixed-min.js"></script>
+    <script src="~/NewDesigan/js/wow.min.js"></script>
+    <script src="~/plugins/sweetalert2/sweetalert2.min.js"></script>
+    <script src="~/js/jslocalizer.js"></script>
+    <!-- Custom script for all pages -->
+    <script src="~/NewDesigan/js/script.js"></script>
+   
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

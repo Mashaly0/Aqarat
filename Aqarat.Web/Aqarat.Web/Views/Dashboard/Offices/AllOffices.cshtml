@@ -1,0 +1,298 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@using Aqarat.Web.Helpers
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["Offices"];
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var token = Context.Session.GetString("Token") ?? "";
+
+}
+
+
+
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<style>
+    .sidebar-nav-highlighted::after {
+        content: "";
+        width: 4px;
+        height: 100%;
+        background-color: #cab07d;
+        position: absolute;
+        top: 0;
+        right: 0;
+        border-radius: 0 4px 4px 0;
+        opacity: 1;
+        transition: all 0.3s;
+    }
+</style>
+
+<style>
+    .dataTables_filter input,
+    .dataTables_length select {
+        position: relative;
+        z-index: 10;
+    }
+</style>
+
+}
+
+
+<h1 class="display-6 p-4">@Localizer["AllOffices"]</h1>
+
+<div class="dashboard-wrapper">
+    <div class="row">
+        <!-- 🔥 رسائل الخطأ والنجاح -->
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        <div class="container mt-4">
+            <table id="usersTable" class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>الاسم الأول</th>
+                        <th>اسم العائلة</th>
+                        <th>الهاتف</th>
+                        <th>اسم المستخدم</th>
+                        <th>تم التحقق من الهاتف؟</th>
+                        <th>النوع</th>
+                        <th>تم التحقق من أبشر؟</th>
+                        <th>المدينة</th>
+                        <th>الحي</th>
+                        <th>الرقم المميز</th>
+                        <th>السجل التجاري</th>
+                        <th>📋 العمليات</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const token = '@token';
+            const apiBaseUrl = '@apiBaseUrl';
+
+            const requiredType = "AllOffices"; // "" | "AllOffices" | "SubOffices" | "PendingOffices"
+
+            // 🔧 دالة طلب عام
+            async function apiCall(url, method, body) {
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                        'Accept-Language': 'ar'
+                    },
+                    body: body ? JSON.stringify(body) : undefined
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || json.isSuccess === false) {
+                    const msg = json?.message || `HTTP ${res.status}`;
+                    throw new Error(msg);
+                }
+                return json;
+            }
+
+            // ✅ جلب حالة الحظر
+            async function getLockStatusByPhone(phone) {
+                return await apiCall(`${apiBaseUrl}/api/auth/lock-status`, 'POST', { phoneNumber: phone });
+            }
+
+            // 🎛️ تحديث مظهر الزر بناءً على الحالة
+            function setToggleBtnState($btn, isBlocked) {
+                if (isBlocked) {
+                    // محظور إداريًا
+                    $btn.removeClass('btn-secondary btn-danger').addClass('btn-success')
+                        .text('🔓 فكّ الحظر')
+                        .attr('data-blocked', '1');
+                } else {
+                    // غير محظور
+                    $btn.removeClass('btn-secondary btn-success').addClass('btn-danger')
+                        .text('⛔ حظر المستخدم')
+                        .attr('data-blocked', '0');
+                }
+            }
+
+            function setBtnLoading($btn, loading) {
+                $btn.attr('data-loading', loading ? '1' : '0');
+                if (loading) {
+                    $btn.prop('disabled', true).append(' <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+                } else {
+                    $btn.prop('disabled', false).find('.spinner-border').remove();
+                }
+            }
+
+            const table = $('#usersTable').DataTable({
+                serverSide: false,
+                processing: true,
+                ajax: {
+                    url: `${apiBaseUrl}/api/web-dashboard/get-all-users-details-for-admin`,
+                    type: 'GET',
+                    dataSrc: 'data',
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+                        xhr.setRequestHeader('Accept-Language', 'ar');
+                        if (requiredType) {
+                            xhr.setRequestHeader('Required-Type', requiredType || '');
+                        }
+                    }
+                },
+                columns: [
+                    { data: 'user.userId' },
+                    { data: 'user.firstName' },
+                    { data: 'user.lastName' },
+                    { data: 'user.phoneNumber' },
+                    { data: 'user.userName' },
+                    {
+                        data: 'user.isPhoneVerified',
+                        render: function (data) {
+                            return data ? '<span class="badge bg-success">✔️ نعم</span>' : '<span class="badge bg-danger">❌ لا</span>';
+                        }
+                    },
+                    { data: 'user.userTypeName' },
+                    {
+                        data: 'user.isVerifiedByAbsher',
+                        render: function (data) {
+                            return data ? '<span class="badge bg-success">✔️ نعم</span>' : '<span class="badge bg-danger">❌ لا</span>';
+                        }
+                    },
+                    { data: 'user.cityName', defaultContent: '-' },
+                    { data: 'user.districtName', defaultContent: '-' },
+                    { data: 'user.aqaratUniqueId', defaultContent: '-' },
+                    { data: 'user.commercialRegistrationNumber', defaultContent: '-' },
+                    {
+                        data: 'user',
+                        render: function (user) {
+                            const userId = user.userId;
+                            const phone = user.phoneNumber || user.userName || '';
+                            return `
+                                <a href="/Dashboard/EditUser?userId=${userId}" class="btn btn-sm btn-warning">📝 تعديل</a>
+                                <button class="btn btn-sm btn-secondary toggle-block"
+                                        data-phone="${phone}"
+                                        data-loading="0">
+                                    ⏳ جاري التحميل...
+                                </button>
+                            `;
+                        }
+                    }
+                ],
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/ar.json'
+                },
+                // ⬇️ بعد كل رسم للجدول، حدّث أزرار التبديل وفق حالة كل مستخدم
+                drawCallback: function () {
+                    $('#usersTable .toggle-block').each(async function () {
+                        const $btn = $(this);
+                        const phone = $btn.data('phone');
+                        if (!phone) {
+                            $btn.removeClass('btn-secondary').addClass('btn-danger').text('⛔ حظر (رقم مفقود)');
+                            return;
+                        }
+
+                        try {
+                            setBtnLoading($btn, true);
+                            const status = await getLockStatusByPhone(phone);
+                            // نقرأ IsAdminBlocked الراجعة من الباك
+                            const isBlocked = status?.data?.isAdminBlocked === true || status?.data?.isBlocked === true;
+                            setToggleBtnState($btn, !!isBlocked);
+                        } catch (e) {
+                            // عند الفشل، نترك الزر على وضع الحظر الافتراضي
+                            $btn.removeClass('btn-secondary btn-success').addClass('btn-danger').text('⛔ حظر المستخدم');
+                        } finally {
+                            setBtnLoading($btn, false);
+                        }
+                    });
+                }
+            });
+
+            // (موجود سابقًا) حدث حذف—بقيته كما هو عندك، حتى لو ما فيه زر حذف الآن
+            $('#usersTable').on('click', '.delete-user', function () {
+                const userId = $(this).data('id');
+
+                Swal.fire({
+                    title: 'تأكيد الحذف',
+                    text: 'هل أنت متأكد أنك تريد حذف هذا المستخدم؟',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'نعم، احذف',
+                    cancelButtonText: 'إلغاء'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        console.log(`🗑 حذف المستخدم: ${userId}`);
+                        // هنا يمكنك كتابة كود الحذف (استدعاء API)
+                        Swal.fire('✅', 'تم الحذف (وهمية)', 'success');
+                    }
+                });
+            });
+
+            // تبديل الحظر عند النقر
+            $('#usersTable').on('click', '.toggle-block', async function () {
+                const $btn = $(this);
+                if ($btn.attr('data-loading') === '1') return;
+
+                const phone = $btn.data('phone');
+                const currentlyBlocked = $btn.attr('data-blocked') === '1';
+
+                if (!phone) {
+                    Swal.fire('خطأ', 'رقم الهاتف غير متوفر.', 'error');
+                    return;
+                }
+
+                const confirmText = currentlyBlocked ? 'هل تريد فكّ الحظر عن هذا المستخدم؟' : 'هل تريد حظر هذا المستخدم؟';
+                const confirmBtn = currentlyBlocked ? 'نعم، فكّ الحظر' : 'نعم، حظر';
+                const icon = currentlyBlocked ? 'question' : 'warning';
+
+                const res = await Swal.fire({
+                    title: 'تأكيد العملية',
+                    text: confirmText,
+                    icon,
+                    showCancelButton: true,
+                    confirmButtonText: confirmBtn,
+                    cancelButtonText: 'إلغاء'
+                });
+
+                if (!res.isConfirmed) return;
+
+                try {
+                    setBtnLoading($btn, true);
+
+                    if (currentlyBlocked) {
+                        // فكّ الحظر
+                        await apiCall(`${apiBaseUrl}/api/auth/unblock-user`, 'POST', { phoneNumber: phone });
+                        Swal.fire('تم', 'تم فكّ الحظر بنجاح.', 'success');
+                        setToggleBtnState($btn, false);
+                    } else {
+                        // حظر (تستطيع تمرير سبب إن رغبت)
+                        await apiCall(`${apiBaseUrl}/api/auth/block-user`, 'POST', { phoneNumber: phone, reason: '' });
+                        Swal.fire('تم', 'تم حظر المستخدم بنجاح.', 'success');
+                        setToggleBtnState($btn, true);
+                    }
+                } catch (e) {
+                    Swal.fire('خطأ', e.message || 'فشلت العملية.', 'error');
+                } finally {
+                    setBtnLoading($btn, false);
+                }
+            });
+        });
+    </script>
+}

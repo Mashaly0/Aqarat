@@ -1,0 +1,384 @@
+﻿@model Aqarat.Web.DTOs.PropertyDetailsDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var baseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    ViewData["Title"] = @Model.PropertyTypeName + " " + @Model.CategoryName + " في " + @Model.CityName + " | رخصة فال " + @Model.FALLicenseNumber;
+
+}
+@section Styles {
+
+
+
+}
+<section class="pt60 pb90 bgc-f7">
+    <div class="container">
+        <div class="row wow fadeInUp" data-wow-delay="100ms" style="visibility: visible; animation-delay: 100ms; animation-name: fadeInUp;">
+            <div class="col-lg-8">
+                <div class="single-property-content mb30-md">
+                    <h2 class="sp-lg-title">@Model.PropertyTypeName @Localizer["For"]@Model.PurposeText</h2>
+                    <div class="pd-meta mb15 d-md-flex align-items-center">
+                        <p class="text fz15 mb-0 bdrr1 pr10 bdrrn-sm">@Model.PropertyTypeName  @Model.CategoryName @Localizer["In"] @Model.CityName</p>
+                        <a class="ff-heading text-thm fz15 bdrr1 pr10 ml0-sm ml10 bdrrn-sm" href=""><i class="fas fa-circle fz10 pe-2"></i>@Model.PurposeText</a>
+                        <a class="ff-heading bdrr1 fz15 pr10 ml10 ml0-sm bdrrn-sm" href=""><i class="far fa-clock pe-2"></i>@Model.CreatedAt.ToString("MM/yyyy")</a>
+                        <a class="ff-heading ml10 ml0-sm fz15" href="">
+                            <img src="~/imgs/fal.png" style="width:60px" /> @Model.FALLicenseNumber
+                        </a>
+                    </div>
+                    <div class="property-meta d-flex align-items-center">
+                        <a class="text fz15" href=""><i class="flaticon-bed pe-2 align-text-top"></i>@Model.NumberOfRooms @Localizer["Bed"]</a>
+                        <a class="text ml20 fz15" href=""><i class="flaticon-shower pe-2 align-text-top"></i>@Model.NumberOfBathrooms @Localizer["Bath"]</a>
+                        <a class="text ml20 fz15" href=""><i class="flaticon-expand pe-2 align-text-top"></i>@Model.PropertyArea @Localizer["SQFT"]</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="single-property-content">
+                    <div class="property-action text-lg-end">
+                        <div class="d-flex mb20 mb10-md align-items-center justify-content-lg-end">
+                            <a class="icon mr10" href=""><span class="flaticon-like"></span></a>
+                        </div>
+                        <h3 class="price mb-0">
+                            <img src="~/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;margin-bottom:20px">
+                            @Model.PropertyPrice
+                        </h3>
+                        <p class="text space fz15">@Model.PriceType</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mb30 mt30 wow fadeInUp" data-wow-delay="300ms" style="visibility: visible; animation-delay: 300ms; animation-name: fadeInUp;">
+            <div class="col-sm-6">
+                <div class="sp-img-content mb15-md">
+                    @if (Model.Media != null && Model.Media.Any())
+                    {
+                        <a class="popup-img preview-img-1 sp-img" href="@($"{baseUrl}/uploads/properties/{Model.Media.First(x => x.IsMain == true).FileName}")">
+                            <img class="w-100" style="width:610px;height:510px" src="@($"{baseUrl}/uploads/properties/{Model.Media.First(x => x.IsMain == true).FileName}")" alt="aqar">
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="popup-img preview-img-1 sp-img" href="~/NewDesigan/images/listings/listing-single-3.jpg">
+                            <img class="w-100" src="~/NewDesigan/images/listings/listing-single-3.jpg" alt="aqar">
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="row">
+
+                    @if (Model.Media != null && Model.Media.Any())
+                    {
+                        var loop = 0;
+                        var media = Model.Media.Where(x=>x.IsMain==false)?.Take(4) ?? [];
+                        foreach (var img in media)
+                        {
+                            loop++;
+                            <div class="col-6 ps-sm-0">
+                                <div class="sp-img-content">
+                                    <a class="popup-img preview-img-2 sp-img mb10" href="@($"{baseUrl}/uploads/properties/{img.FileName}")">
+                                        <img class="w-100" style="width:250px;height:250px" src="@($"{baseUrl}/uploads/properties/{img.FileName}")"
+                                             alt="aqar image">
+                                    </a>
+                                    @if (loop == 4)
+                                    {
+                                        <a href="@($"{baseUrl}/uploads/properties/{img.FileName}")" class="all-tag popup-img">@Localizer["SeeAll"] @Model.Media.Count() @Localizer["Photos"]</a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-6 ps-sm-0">
+                            <div class="sp-img-content">
+                                <a class="popup-img preview-img-3 sp-img mb10" href="~/NewDesigan/images/listings/listing-single-3.jpg">
+                                    <img class="w-100" src="~/NewDesigan/images/listings/listing-single-3.jpg" alt="3.jpg">
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row wrap wow fadeInUp" data-wow-delay="500ms" style="visibility: visible; animation-delay: 500ms; animation-name: fadeInUp;">
+            <div class="col-lg-8">
+                <div class="ps-widget bgc-white bdrs12 default-box-shadow2 p30 mb30 overflow-hidden position-relative">
+                    <h4 class="title fz17 mb30">Overview</h4>
+                    <div class="row">
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="overview-element mb25 d-flex align-items-center">
+                                <span class="icon flaticon-bed"></span>
+                                <div class="ml15">
+                                    <h6 class="mb-0">@Localizer["Bed"]</h6>
+                                    <p class="text mb-0 fz15">@Model.NumberOfRooms</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="overview-element mb25 d-flex align-items-center">
+                                <span class="icon flaticon-shower"></span>
+                                <div class="ml15">
+                                    <h6 class="mb-0">@Localizer["Bath"]</h6>
+                                    <p class="text mb-0 fz15">@Model.NumberOfBathrooms</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="overview-element mb25-xs d-flex align-items-center">
+                                <span class="icon flaticon-expand"></span>
+                                <div class="ml15">
+                                    <h6 class="mb-0">@Localizer["Area"]</h6>
+                                    <p class="text mb-0 fz15">@Model.PropertyArea @Localizer["SQFT"]</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="overview-element d-flex align-items-center">
+                                <span class="icon flaticon-home-1"></span>
+                                <div class="ml15">
+                                    <h6 class="mb-0">@Localizer["PropertyType"]</h6>
+                                    <p class="text mb-0 fz15">@Model.PropertyTypeName</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ps-widget bgc-white bdrs12 default-box-shadow2 p30 mb30 overflow-hidden position-relative">
+                    <h4 class="title fz17 mb30">@Localizer["PropertyDescription"]</h4>
+                    <p class="text mb10">
+                        @Model.AdditionalDetails
+                    </p>
+                    <h4 class="title fz17 mb30 mt50">@Localizer["PropertyDetails"]</h4>
+                    <div class="row">
+                        <div class="col-md-6 col-xl-4">
+                            <div class="d-flex justify-content-between">
+                                <div class="pd-list">
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["FALLicenseNumber2"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["Price"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["PropertySize"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["Bath"]</p>
+                                    <p class="fw600 mb-0 ff-heading dark-color">@Localizer["Bed"]</p>
+                                </div>
+                                <div class="pd-list">
+                                    <p class="text mb10">@Model.FALLicenseNumber</p>
+                                    <p class="text mb10">
+                                        @Model.PropertyPrice
+                                        <img src="~/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 10px; height: 10px;margin-bottom:20px">
+
+                                    </p>
+                                    <p class="text mb10">@Model.PropertyArea @Localizer["SQFT"]</p>
+                                    <p class="text mb10">@Model.NumberOfBathrooms</p>
+                                    <p class="text mb-0">@Model.NumberOfRooms</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4 offset-xl-2">
+                            <div class="d-flex justify-content-between">
+                                <div class="pd-list">
+                                    @foreach (var feat in Model.Features)
+                                    {
+                                        <p class="fw600 mb10 ff-heading dark-color">@feat.PropertyFeatureName</p>
+                                        @if (!string.IsNullOrEmpty(feat.PropertyFeatureUnit))
+                                        {
+                                            <span class="small">(@feat.PropertyFeatureUnit)</span>
+                                        }
+                                    }
+                                </div>
+                                <div class="pd-list">
+                                    @foreach (var feat in Model.Features)
+                                    {
+                                        <p class="text mb10">@feat.Value</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ps-widget bgc-white bdrs12 default-box-shadow2 p30 mb30 overflow-hidden position-relative">
+                    <h4 class="title fz17 mb30 mt30">@Localizer["Address"]</h4>
+                    <div class="row">
+                        <div class="col-md-6 col-xl-4">
+                            <div class="d-flex justify-content-between">
+                                <div class="pd-list">
+                                    <p class="fw600 mb-0 ff-heading dark-color">@Localizer["County"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["City"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["District"]</p>
+                                </div>
+                                <div class="pd-list">
+                                    <p class="text mb-0">@Localizer["Saudi"]</p>
+                                    <p class="text mb10">@Model.CityName</p>
+                                    <p class="text mb10">@Model.DistrictName</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="map-container">
+                                <div id="map" style="width:100%;height:400px;border-radius:8px;"></div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                @{
+                    bool hasNorth = Model.NorthBoundaryType.HasValue && !string.IsNullOrWhiteSpace(Model.NorthBoundaryValue);
+                    bool hasSouth = Model.SouthBoundaryType.HasValue && !string.IsNullOrWhiteSpace(Model.SouthBoundaryValue);
+                    bool hasEast = Model.EastBoundaryType.HasValue && !string.IsNullOrWhiteSpace(Model.EastBoundaryValue);
+                    bool hasWest = Model.WestBoundaryType.HasValue && !string.IsNullOrWhiteSpace(Model.WestBoundaryValue);
+                    bool hasAnyBoundary = hasNorth || hasSouth || hasEast || hasWest;
+
+                    string RenderBoundary(byte? type, string? value)
+                    {
+                        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+
+                        // 1 = Street, 2 = Plot
+                        if (type == 1)
+                        {
+                            // "شارع {0} م" / "Street {0} m"
+                            return string.Format(Localizer["StreetWithMeters"].Value, value);
+                        }
+                        if (type == 2)
+                        {
+                            // "قطعة رقم {0}" / "Plot No. {0}"
+                            return string.Format(Localizer["PlotNumberWithValue"].Value, value);
+                        }
+                        return string.Empty;
+                    }
+                }
+                <div hidden="@(!hasAnyBoundary)" class="ps-widget bgc-white bdrs12 default-box-shadow2 p30 mb30 overflow-hidden position-relative">
+
+                    <h4 class="title fz17 mb30">@Localizer["PropertyBoundaries"]</h4>
+                    <div class="row">
+                        <div class="col-md-6 col-xl-12">
+                            <div class="d-flex justify-content-between">
+                                <div class="pd-list">
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["NorthBoundary"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["SouthBoundary"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["EastBoundary"]</p>
+                                    <p class="fw600 mb10 ff-heading dark-color">@Localizer["WestBoundary"]</p>
+                                </div>
+                                <div class="pd-list">
+                                    <p class="text mb10">@RenderBoundary(Model.NorthBoundaryType, Model.NorthBoundaryValue)</p>
+                                    <p class="text mb10">@RenderBoundary(Model.SouthBoundaryType, Model.SouthBoundaryValue)</p>
+                                    <p class="text mb10">@RenderBoundary(Model.EastBoundaryType, Model.EastBoundaryValue)</p>
+                                    <p class="text mb10">@RenderBoundary(Model.WestBoundaryType, Model.WestBoundaryValue)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-lg-4">
+                <div class="column" style="position: relative; height: 1102.39px;">
+                    <div class="scrollbalance-inner" style="width: 386px; padding: 0px; position: absolute; top: 0px; left: 0px;">
+                        <div class="agen-personal-info position-relative bgc-white default-box-shadow1 bdrs12 p30">
+                            <div class="widget-wrapper mb-0">
+                                <h6 class="title fz17 mb30">@Localizer["MoreInformation"]</h6>
+                                <div class="agent-single d-sm-flex align-items-center pb25">
+                                    @if (!string.IsNullOrEmpty(Model.BusinessOwnerWhatsApp))
+                                    {
+                                        <div class="single-img mb30-sm">
+                                            <img class="w90" src="@($"{baseUrl}/uploads/businesslogo/{Model.BusinessOwnerLogo}")" alt="">
+                                        </div>
+                                        <div class="single-contant ml20 ml0-xs">
+                                            <h6 class="title mb-1">@Model.BusinessOwnerName</h6>
+                                            <div class="agent-meta mb10 d-md-flex align-items-center">
+                                                <a class="text fz15" href="https://wa.me/@Model.BusinessOwnerWhatsApp" target="_blank"><i class="flaticon-call pe-1"></i>@Model.BusinessOwnerWhatsApp</a>
+                                            </div>
+                                            <a href="@Url.Action("GetProperties", "Property", new { UserId = Model.UserId })" class="text-decoration-underline fw600">View Listings</a>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="d-grid">
+                                    @if (!string.IsNullOrEmpty(Model.BusinessOwnerPhone))
+                                    {
+                                        <a href="#" id="contact-owner" data-phone="@Model.BusinessOwnerPhone" class="ud-btn btn-white2">Contact Agent <i class="fal fa-arrow-right-long"></i></a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+@section Scripts {
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA4YXbqe2GvTk1wuM3r5PwC0eWavJYA1TY&callback=initMap" async defer></script>
+
+    <script>
+        window.initMap = function () {
+            const geocoder = new google.maps.Geocoder();
+
+            const modelLat = parseFloat('@(Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")');
+            const modelLng = parseFloat('@(Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")');
+            const city = "@(Model.CityName ?? "Jeddah")";
+            const district = "@(Model.DistrictName ?? "")";
+            const country = "Saudi Arabia";
+
+            console.log("📍 Model coordinates:", modelLat, modelLng);
+
+            let initialLocation;
+
+            if (modelLat !== 0 && modelLng !== 0) {
+                initialLocation = { lat: modelLat, lng: modelLng };
+                renderMap(initialLocation);
+            } else {
+                // fallback: geocode city & district
+                const address = district ? `${district}, ${city}, ${country}` : `${city}, ${country}`;
+                geocoder.geocode({ address }, (results, status) => {
+                    if (status === "OK" && results[0]) {
+                        initialLocation = results[0].geometry.location.toJSON();
+                        renderMap(initialLocation);
+                    } else {
+                        alert("⚠️ تعذر تحميل الموقع الافتراضي للخريطة.");
+                    }
+                });
+            }
+
+            function renderMap(location) {
+                const map = new google.maps.Map(document.getElementById("map"), {
+                    center: location,
+                    zoom: 13,
+                    gestureHandling: "greedy",
+                });
+
+                const marker = new google.maps.Marker({
+                    position: location,
+                    map: map
+                });
+
+                if (!marker) {
+                    console.warn("⚠️ Marker not created.");
+                }
+
+            }
+        };
+    </script>
+
+    <script>
+        $(document).on("click", "#contact-owner", function (e) {
+            e.preventDefault();
+
+            const phone = $(this).data("phone");
+
+            Swal.fire({
+                title: '📞 تواصل مع المالك',
+                html: `<strong>${phone}</strong>`,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'اتصل الآن',
+                cancelButtonText: 'إغلاق'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `tel:${phone}`;
+                }
+            });
+        });
+    </script>
+
+
+}

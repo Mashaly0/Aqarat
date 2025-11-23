@@ -1,0 +1,207 @@
+﻿@model RegisterViewModel
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+
+
+@{
+    Layout = "~/Views/Shared/_OnlyTopBarLayout.cshtml";
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var isArabic = culture.TwoLetterISOLanguageName == "ar";
+    var lang = culture.TwoLetterISOLanguageName;
+    ViewData["Title"] = Localizer["Register"];
+}
+
+@section Styles {
+
+    <style>
+        /* استايلات البطاقة الأصلية */
+        .form-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: inherit;
+            gap: 1rem;
+            padding: 1rem;
+            border: 2px solid transparent;
+            border-radius: 0.5rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        /* عند اختيار البطاقة: حدود ذهبية وظل خفيف */
+        .btn-check:checked + .form-card {
+            border-color: #cbb07c;
+            box-shadow: 0 0 10px rgba(203,176,124,0.4);
+        }
+    </style>
+
+}
+
+<section class="our-compare pt60 pb60">
+    <img src="~/imgs/img/hand-giving-key-real-estate-agent.png" alt="" class="login-bg-icon wow fadeInLeft" data-wow-delay="300ms" style="visibility: visible; animation-delay: 300ms; animation-name: fadeInLeft;height:100%;position:fixed;">
+    <div class="container">
+        <div class="row wow fadeInRight" data-wow-delay="300ms" style="visibility: visible; animation-delay: 300ms; animation-name: fadeInRight;">
+            <div class="col-lg-6">
+                <div class="log-reg-form signup-modal form-style1 bgc-white p50 p30-sm default-box-shadow2 bdrs12">
+                    <div class="text-center mb40">
+                        <a href="@Url.Action("index", "Home")"><img class="mb25" src="~/imgs/logo.png" alt="" style="height:75px"></a>
+                        <h2>@Localizer["Register"]</h2>
+                        <p class="text">@Localizer["CreateYourAccount"]</p>
+                    </div>
+                    <form asp-action="Register" method="post" id="RegistrationForm">
+                        @Html.AntiForgeryToken()
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger">
+                                @foreach (var state in ViewData.ModelState.Values)
+                                {
+                                    foreach (var error in state.Errors)
+                                    {
+                                        <div>@error.ErrorMessage</div>
+                                    }
+                                }
+                            </div>
+                        }
+                        <div class="row mb25">
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["FirstName"]</label>
+                                <input asp-for="FirstName" class="form-control" placeholder="@Localizer["EnterFirstName"]" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["LastName"]</label>
+                                <input asp-for="LastName" class="form-control" placeholder="@Localizer["EnterLastName"]" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="row mb25">
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["PhoneNumber"]</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="text" name="PhoneNumber" id="PhoneNumber" maxlength="10" placeholder="05xxxxxxxx" class="form-control input-field w-100" />
+                                    <button type="button" class="btn border-0 bg-transparent px-2">
+                                        <img src="~/imgs/img/saudi.png" alt="saudi flag" class="" style="height: 15px;margin: 0px;">
+                                    </button>
+                                </div>
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["Email"]</label>
+                                <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="row mb25">
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["Password"]</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="password" name="password" id="password" class="form-control" placeholder="@Localizer["EnterPassword"]" />
+                                    <button type="button" id="togglePassword" class="btn border-0 bg-transparent px-2">
+                                        <img src="~/imgs/icons/eye-off.svg" alt="toggle" style="height: 18px;" />
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["ConfirmPassword"]</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="password" name="ConfirmPassword" id="ConfirmPassword" class="form-control" placeholder="@Localizer["ConfirmYourPassword"]" />
+                                    <button type="button" id="toggleConfirmPassword" class="btn border-0 bg-transparent px-2">
+                                        <img src="~/imgs/icons/eye-off.svg" alt="toggle" style="height: 18px;" />
+                                    </button>
+                                </div>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="row mb25">
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["MembershipType"]</label>
+                                <select class="form-control" name="MembershipType" id="MembershipType">
+                                    <option value="" selected">@Localizer["Select"]</option>
+                                    <option value="Seeker">@Localizer["Seeker"]</option>
+                                    <option value="broker">@Localizer["Broker"]</option>
+                                </select>
+                                <span asp-validation-for="MembershipType" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="row mb25" style="display:@(Model.MembershipType == "broker" ? "" : "none")" id="brokerTypeSection">
+                            <div class="col-lg-6 col-sm-12 form-group">
+                                <label class="form-label fw-medium">@Localizer["BrokerType"]</label>
+                                <select class="form-control" name="BrokerSubtype">
+                                    <option value="" selected">@Localizer["Select"]</option>
+                                    <option value="individual">@Localizer["IndividualBroker"]</option>
+                                    <option value="Business">@Localizer["CorporateBrocker"]</option>
+                                </select>
+                                <span asp-validation-for="BrokerSubtype" class="text-danger small"></span>
+                            </div>
+                            <div class="col-lg-6 col-sm-12">
+                                <label class="form-label fw-medium">@Localizer["InvitationCode"]</label>
+                                <input asp-for="ReferrerAqaratUniqueId" class="form-control" placeholder="@Localizer["EnterInvitationCode"]" />
+                            </div>
+                        </div>
+                        <div class="mb25">
+                            <label class="custom_checkbox">
+                                @Localizer["IAgreeTo"]
+                                <a href="@Url.Action("Terms", "Policy")" target="_blank">@Localizer["TermsAndConditions"]</a>
+                                @Localizer["And"]
+                                <a href="@Url.Action("Privacy", "Policy")" target="_blank">@Localizer["PrivacyPolicy"]</a>
+                                <input type="checkbox" type="checkbox" value="true" id="TermsAccepted" name="TermsAccepted" required>
+                                <span class="checkmark"></span>
+                            </label>
+                            <span asp-validation-for="TermsAccepted" class="text-danger small"></span>
+                        </div>
+                        <div class="d-grid mb20">
+                            <button class="ud-btn btn-thm" type="submit">@Localizer["Register"] <i class="fal fa-arrow-right-long"></i></button>
+                        </div>
+                    </form>
+                    <div class="dark-color text-center mb0 mt10">
+                        <p class="mb-2">
+                            @Localizer["AlreadyHaveAccount"]
+                            <a href="@Url.Action("Login", "Account")" class="fw-bold">@Localizer["Login"]</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    
+    <script src="~/plugins/jquery-validation/js/jquery.validate.js"></script>
+    <script src="~/plugins/jquery-validation/js/additional-methods.js"></script>
+    @if (isArabic)
+    {
+        <script src="~/plugins/jquery-validation/js/localization/messages_ar.js"></script>
+    }
+    <script src="~/pages/registration.js"></script>
+    <script src="~/plugins/jquery-validation/js/customemethods.js"></script>
+
+    <script>
+        $(function(){
+            Registration.init();
+        });
+        document.getElementById("togglePassword").addEventListener("click", function () {
+            const passwordInput = document.getElementById("password");
+            const type = passwordInput.type === "password" ? "text" : "password";
+            passwordInput.type = type;
+        });
+
+        document.getElementById("toggleConfirmPassword").addEventListener("click", function () {
+            const passwordInput = document.getElementById("confirmPassword");
+            const type = passwordInput.type === "password" ? "text" : "password";
+            passwordInput.type = type;
+        });
+    </script>
+
+    <script>
+        $(function(){
+            $("#MembershipType").on("change",function(){
+                $("#brokerTypeSection").hide();
+                if($(this).val()=="broker")
+                    $("#brokerTypeSection").show();
+            })
+        })
+    </script>
+
+
+}

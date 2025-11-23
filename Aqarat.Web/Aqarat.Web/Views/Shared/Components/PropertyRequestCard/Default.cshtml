@@ -1,0 +1,98 @@
+﻿@model List<Aqarat.Web.DTOs.PropertyRequestSummaryDto>
+
+<div class="row g-3">
+    @foreach (var r in Model)
+    {
+        <div class="col-12 col-md-6" data-aos="zoom-in">
+            <div class="inr-auctions-card" style="min-height: 305px;align-content: center;">
+                <div class="auctions-content-div p-3" style="min-height: 252px;align-content: center;">
+                    <h4>@r.Title</h4>
+
+                    @if (!string.IsNullOrWhiteSpace(r.PaymentType))
+                    {
+                        <button type="button" class="featured__btn">@r.PaymentType</button>
+                    }
+                    <p class="location__text"><i class="fa-solid fa-location-dot"></i> @r.Address</p>
+                    <ul class="property__list">
+                        <li>
+                            <img src="~/imgs/icons/room.svg" alt="area" class="aqar-detail-card-icon mb-2" />
+                            <p class="d-inline">@((r.Area ?? 0))</p><span>متر</span>
+                        </li>
+                    </ul>
+
+
+                    @if (r.MinMonthlyRent.GetValueOrDefault() > 0m || r.MaxMonthlyRent.GetValueOrDefault() > 0m)
+                    {
+                        <h3 class="amount__text" style="display: flex; gap: 4px;">
+                            @if (r.MinMonthlyRent.HasValue)
+                            {
+                                @r.MinMonthlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            }
+                            @if (r.MinMonthlyRent.HasValue && r.MaxMonthlyRent.HasValue)
+                            {
+                                <span>-</span>
+                            }
+                            @if (r.MaxMonthlyRent.HasValue)
+                            {
+                                @r.MaxMonthlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            }
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                            <span>شهريًا</span>
+                        </h3>
+                    }
+
+                    @if (r.MinYearlyRent.GetValueOrDefault() > 0m || r.MaxYearlyRent.GetValueOrDefault() > 0m)
+                    {
+                        <h3 class="amount__text" style="display: flex; gap: 4px;">
+                            @if (r.MinYearlyRent.HasValue)
+                            {
+                                @r.MinYearlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            }
+                            @if (r.MinYearlyRent.HasValue && r.MaxYearlyRent.HasValue)
+                            {
+                                <span>-</span>
+                            }
+                            @if (r.MaxYearlyRent.GetValueOrDefault() > 0m)
+                            {
+                                @r.MaxYearlyRent.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            }
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                            <span>سنويًا</span>
+                        </h3>
+                    }
+
+                    @if (r.MinPurchasePrice.HasValue || r.MaxPurchasePrice.HasValue)
+                    {
+                        <h3 class="amount__text" style="display: flex; gap: 4px;align-items: anchor-center;">
+                            <span>السعر المطلوب</span>
+                            @if (r.MinPurchasePrice.HasValue)
+                            {
+                                @r.MinPurchasePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            }
+                            @if (r.MinPurchasePrice.HasValue && r.MaxPurchasePrice.HasValue)
+                            {
+                                <span>-</span>
+                            }
+                            @if (r.MaxPurchasePrice.HasValue)
+                            {
+                                @r.MaxPurchasePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            }
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                        </h3>
+                    }
+
+
+                    <!-- زر التفاصيل -->
+                    <div class="text-center mt-3">
+                        <a href="@Url.Action("Details", "PropertyRequest", new { id = r.Id })"
+                           class="btn btn-primary"
+                           target="_blank"
+                           style="background-color: #cbb07c; border: none; color: #fff; padding: 6px 16px; border-radius: 4px; font-size: 0.95rem;">
+                            <i class="fa fa-eye"></i> اضغط للتفاصيل
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

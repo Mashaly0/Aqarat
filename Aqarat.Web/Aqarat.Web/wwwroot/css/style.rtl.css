@@ -1,0 +1,207 @@
+body {
+   direction: rtl;
+}
+.scrollToTopBtn {
+   left: 20px;
+   right: auto;
+}
+.auctions-slider .item,
+.partners-slider .item,
+.properties-slider .item {
+   direction: rtl;
+}
+.see__more i {
+   transform: rotate(180deg);
+}
+.breadcrumb-item + .breadcrumb-item::before {
+   padding-right: 0;
+   margin-left: 12px;
+   margin-right: 0;
+   transform: rotate(180deg);
+}
+.breadcrumb-item + .breadcrumb-item {
+   padding-right: 0;
+}
+.search-input {
+   padding: 10px 60px 10px 20px;
+}
+.search-icon {
+   left: auto;
+   right: 20px;
+}
+.filter-bar {
+   padding-right: 0;
+   padding-left: 48px;
+}
+.map-action-btn {
+   left: auto;
+   right: 28px;
+}
+.auction-cta-input-wrap input:last-child {
+   text-align: left;
+}
+.form-input.has-icon .input-field {
+   padding-right: 12px;
+   padding-left: 36px;
+}
+.input-icon {
+   right: auto;
+   left: 12px;
+}
+.add-aqar-form .input-icon {
+   right: auto;
+   left: 20px;
+}
+.nice-select.input-field {
+   padding-left: 48px;
+   padding-right: 24px;
+}
+.nice-select.input-field::after {
+   right: auto;
+   left: 24px;
+}
+.toggle-switch::after {
+   left: auto;
+   right: 8px;
+}
+.form-condition input:checked ~ .form-condition-wrap .toggle-switch::after {
+   right: calc(100% - 20px);
+   left: auto;
+}
+.slider__social__list {
+   right: auto;
+   left: 20px;
+}
+
+.modal-shape.two {
+   transform: unset;
+}
+.modal-shape.one {
+   transform: rotate(90deg);
+}
+.modal-shape.four {
+   transform: unset;
+}
+.modal-shape.three {
+   transform: rotate(-90deg);
+}
+.nice-select .option {
+   text-align: right;
+}
+.sidebar-nav-menu-link .angle-icon .fa-angle-right {
+   transform: rotate(180deg);
+}
+.sidebar-nav-menu-link .angle-icon .fa-angle-right {
+   transform: rotate(180deg);
+}
+
+.sidebar-nav-menu-item::after {
+    left: 0 !important;
+    right: auto !important;        /* هذه مهمة جداً */
+    border-radius: 4px 0 0 4px !important;
+}
+
+.search-pagination .page-link i {
+   transform: rotate(180deg);
+}
+.selectable-btn:first-child {
+   border-radius: 4px;
+   border-top-left-radius: 0;
+   border-bottom-left-radius: 0;
+}
+
+.selectable-btn.active + .selectable-btn {
+   border-left: 1px solid #a7a6ab;
+}
+
+.selectable-btn:last-child {
+   border-radius: 4px;
+   border-top-right-radius: 0;
+   border-bottom-right-radius: 0;
+   border-right: 0;
+}
+.filter-dropdown-tabs .nav-link:last-child {
+   border-radius: 4px;
+   border-top-right-radius: 0;
+   border-bottom-right-radius: 0;
+}
+.filter-dropdown-tabs .nav-link:last-child:not(.active) {
+   border-right: 0 !important;
+   border-left: 1px solid #a7a6ab !important;
+}
+
+.filter-dropdown-tabs .nav-link:first-child {
+   border-radius: 4px;
+   border-top-left-radius: 0;
+   border-bottom-left-radius: 0;
+}
+.filter-dropdown-tabs .nav-link:first-child:not(.active) {
+   border-left: 0 !important;
+   border-right: 1px solid #a7a6ab !important;
+}
+.nav-action-btn-icon .fa-angle-left {
+   transform: rotate(180deg);
+}
+.slider-nav.style-2 .slider-nav-btn {
+    transform: rotate(180deg);
+}
+/* responsive css */
+@media (max-width: 1399px) {
+   .scrollToTopBtn {
+      left: 16px;
+   }
+}
+@media (max-width: 991px) {
+   .map-action-btn {
+      left: auto;
+      right: 20px;
+   }
+   .nice-select.input-field {
+      padding-left: 40px;
+      padding-right: 16px;
+   }
+   .nice-select.input-field::after {
+      right: auto;
+      left: 20px;
+   }
+}
+@media (max-width: 767px) {
+   .search-input {
+      padding: 10px 48px 10px 16px;
+   }
+   .search-icon {
+      left: auto;
+      right: 16px;
+   }
+   .map-action-btn {
+      left: auto;
+      right: 20px;
+   }
+   .nice-select.input-field {
+      padding-left: 40px;
+      padding-right: 16px;
+   }
+   .nice-select.input-field::after {
+      right: auto;
+      left: 20px;
+   }
+	.slider-fluid .owl-stage-outer {
+	  margin-right: 0;
+	  margin-left: -350px;
+	}
+   .add-aqar-form .input-icon {
+      left: 16px;
+   }
+}
+
+@media (max-width: 576px) {
+   .daterangepicker .calendar-table .next span {
+      -webkit-transform: rotate(135deg);
+      transform: rotate(135deg);
+   }
+
+   .daterangepicker .calendar-table .prev span {
+      -webkit-transform: rotate(-45deg);
+      transform: rotate(-45deg);
+   }
+}

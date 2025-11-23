@@ -1,0 +1,147 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@using Aqarat.Web.Helpers
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["AllPropertyRequests"];
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var token = Context.Session.GetString("Token") ?? "";
+    var backTo = (Context.Request.Path + Context.Request.QueryString).ToString();
+    var encodedReturnUrl = Uri.EscapeDataString(backTo);
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+    <style>
+        .sidebar-nav-highlighted::after {
+            content: "";
+            width: 4px;
+            height: 100%;
+            background-color: #cab07d;
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-radius: 0 4px 4px 0;
+            opacity: 1;
+            transition: all 0.3s;
+        }
+    </style>
+
+    <style>
+        .dataTables_filter input,
+        .dataTables_length select {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+}
+
+<h1 class="display-6 p-4">@Localizer["PendingPropertyRequests"]</h1>
+
+<div class="dashboard-wrapper">
+    <div class="row">
+        <div class="container mt-4">
+            <table id="requestsTable" class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>الغرض</th>
+                        <th>النطاق السعري</th>
+                        <th>نوع الدفع</th>
+                        <th>المساحة المطلوبة</th>
+                        <th>التصنيف</th>
+                        <th>النوع</th>
+                        <th>المدينة</th>
+                        <th>الأحياء</th>
+                        <th>رقم الهاتف</th>
+                        <th>رقم الواتساب</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const token = '@token';
+            const apiBaseUrl = '@apiBaseUrl';
+            const encodedReturnUrl = '@encodedReturnUrl';
+
+            $.fn.dataTable.ext.errMode = 'none';
+
+
+                    const table = $('#requestsTable').DataTable({
+          serverSide: false,
+          processing: true,
+          ajax: function (_data, callback, _settings) {
+            $.ajax({
+              url: `${apiBaseUrl}/api/web-dashboard/get-all-property-requests-simple`,
+              type: 'GET',
+              beforeSend: function (xhr) {
+                xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+                xhr.setRequestHeader('Accept-Language', 'ar');
+                xhr.setRequestHeader('Required-Type', 'PendingPropertyRequests');
+              },
+              success: function (resp) {
+                const rows = (resp && Array.isArray(resp.data)) ? resp.data : [];
+                callback({ data: rows }); // ✅ يوقف السبينر حتى لو فاضي
+              },
+              error: function () {
+                callback({ data: [] });   // ✅ دايمًا ننادي callback عند الفشل
+              },
+              timeout: 15000               // (اختياري) لا تنتظر للأبد
+            });
+          },
+        columns: [
+          { data: 'id' },
+          { data: 'purpose', render: d => d === 1 ? 'شراء' : d === 2 ? 'استئجار' : '-' },
+          {
+            data: null,
+            render: d => `
+              شهري: ${d?.minMonthlyRent ?? '-'} - ${d?.maxMonthlyRent ?? '-'}<br>
+              سنوي: ${d?.minYearlyRent ?? '-'} - ${d?.maxYearlyRent ?? '-'}<br>
+              شراء: ${d?.minPurchasePrice ?? '-'} - ${d?.maxPurchasePrice ?? '-'}`
+          },
+          { data: 'purchasePaymentType', render: d => d === 1 ? 'نقدي' : d === 2 ? 'أقساط' : d === 3 ? 'نقدي + أقساط' : '-' },
+          { data: 'requiredArea', defaultContent: '-' },
+          { data: 'propertyCategoryName', defaultContent: '-' },
+          { data: 'propertyTypeName', defaultContent: '-' },
+          { data: 'cityName', defaultContent: '-' },
+          { data: 'districtNames', render: d => (d && d.length > 0) ? d.join(', ') : '-' },
+          { data: 'contactPhoneNumber', defaultContent: '-' },
+          { data: 'whatsAppNumber', defaultContent: '-' },
+
+          // ✅ عمود "الإجراءات"
+          {
+            data: null,
+            orderable: false,
+            searchable: false,
+            render: function (_data, _type, row) {
+              return `
+                <a href="/PropertyRequest/Review/${row.id}?returnUrl=${encodedReturnUrl}"
+                   class="btn btn-info btn-sm">🔍 فحص</a>`;
+            }
+          }
+        ],
+
+          language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/ar.json',
+            emptyTable: 'لا توجد طلبات',
+            zeroRecords: 'لا توجد طلبات مطابقة'
+          }
+        });
+
+
+
+
+        });
+    </script>
+}

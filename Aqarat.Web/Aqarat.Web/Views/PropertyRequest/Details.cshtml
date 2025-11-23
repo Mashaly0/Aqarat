@@ -1,0 +1,186 @@
+﻿@model Aqarat.Web.DTOs.PropertyRequestDto
+
+@{
+    ViewData["Title"] = "تفاصيل الطلب العقاري";
+}
+
+<main>
+    <section class="aqar-detail overflow-hidden">
+        <div class="container">
+
+            <!-- العنوان والـbreadcrumb -->
+            <div class="section-top py-3">
+                <div class="container">
+                    <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                        <h2 class="section-title fw-semibold mb-0">تفاصيل الطلب العقاري</h2>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item">الرئيسية</li>
+                                <li class="breadcrumb-item">طلبات</li>
+                                <li class="breadcrumb-item active" aria-current="page">تفاصيل الطلب</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div class="aqar-detail-main">
+                <div class="container">
+
+                    <div class="aqar-detail-block-wrapper d-flex flex-column gap-4">
+
+                        <div class="detail-block">
+                            <h2 class="detail-block-title">مواصفات الطلب</h2>
+                            <div class="detail-block-rows">
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">الغرض</h3>
+                                    <p class="text-2xl mb-0">@(Model.Purpose == 1 ? "شراء" : "إيجار")</p>
+                                </div>
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">الفئة</h3>
+                                    <p class="text-2xl mb-0">@Model.PropertyCategoryName</p>
+                                </div>
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">النوع</h3>
+                                    <p class="text-2xl mb-0">@Model.PropertyTypeName</p>
+                                </div>
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">المدينة</h3>
+                                    <p class="text-2xl mb-0">@Model.CityName</p>
+                                </div>
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">الأحياء</h3>
+                                    <p class="text-2xl mb-0">@string.Join(", ", Model.DistrictNames)</p>
+                                </div>
+                                @if (Model.RequiredArea.HasValue)
+                                {
+                                    <div class="detail-block-row d-flex justify-content-between">
+                                        <h3 class="fw-normal mb-0">المساحة المطلوبة</h3>
+                                        <p class="text-2xl mb-0">@Model.RequiredArea.Value م²</p>
+                                    </div>
+                                }
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">طلب مميز</h3>
+                                    <p class="text-2xl mb-0">@(Model.IsFeatured ? "✅ نعم" : "❌ لا")</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-block">
+                            <h2 class="detail-block-title">الأسعار</h2>
+                            <div class="detail-block-rows">
+                                @if (Model.MinPurchasePrice.GetValueOrDefault() > 0m || Model.MaxPurchasePrice.GetValueOrDefault() > 0m)
+                                {
+                                    <div class="detail-block-row d-flex justify-content-between">
+                                        <h3 class="fw-normal mb-0">سعر الشراء</h3>
+                                        <p class="text-2xl mb-0">@((Model.MinPurchasePrice ?? 0).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)) - @((Model.MaxPurchasePrice ?? 0).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)) ر.س</p>
+                                    </div>
+                                }
+                                @if (Model.MinMonthlyRent.GetValueOrDefault() > 0m || Model.MaxMonthlyRent.GetValueOrDefault() > 0m)
+                                {
+                                    <div class="detail-block-row d-flex justify-content-between">
+                                        <h3 class="fw-normal mb-0">الإيجار الشهري</h3>
+                                        <p class="text-2xl mb-0">@((Model.MinMonthlyRent ?? 0).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)) - @((Model.MaxMonthlyRent ?? 0).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)) ر.س</p>
+                                    </div>
+                                }
+                                @if (Model.MinYearlyRent.GetValueOrDefault() > 0m || Model.MaxYearlyRent.GetValueOrDefault() > 0m)
+                                {
+                                    <div class="detail-block-row d-flex justify-content-between">
+                                        <h3 class="fw-normal mb-0">الإيجار السنوي</h3>
+                                        <p class="text-2xl mb-0">@((Model.MinYearlyRent ?? 0).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)) - @((Model.MaxYearlyRent ?? 0).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)) ر.س</p>
+                                    </div>
+                                }
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">نوع الدفع</h3>
+                                    <p class="text-2xl mb-0">
+                                        @{
+                                            var paymentType = Model.PurchasePaymentType switch
+                                            {
+                                                1 => "نقدي",
+                                                2 => "تمويل عقاري",
+                                                3 => "نقدي + تمويل",
+                                                _ => "غير محدد"
+                                            };
+                                        }
+                                        @paymentType
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.AdditionalDetails))
+                        {
+                            <div class="detail-block">
+                                <h2 class="detail-block-title">تفاصيل إضافية</h2>
+                                <div class="detail-block-rows">
+                                    <div class="detail-block-row">
+                                        <p>@Model.AdditionalDetails</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="detail-block">
+                            <h2 class="detail-block-title">التواصل</h2>
+                            <div class="owner-detail d-flex justify-content-between align-items-center">
+                                <div class="profile d-flex align-items-center gap-3">
+                                    <div class="profile-img rounded-circle overflow-hidden">
+                                        <img src="~/imgs/MAQRATLogoCircle.png" alt="مالك الطلب"
+                                             class="w-100 h-100 object-fit-cover rounded-circle" />
+                                    </div>
+                                    <span class="profile-name fw-medium">@Model.FirstName @Model.LastName</span>
+                                </div>
+                                <div class="detail-block-action d-flex gap-3">
+                                    @if (!string.IsNullOrEmpty(Model.ContactPhoneNumber))
+                                    {
+                                        <a href="#" id="contact-owner" data-phone="@Model.ContactPhoneNumber"
+                                           class="detail-action-btn call-btn d-flex align-items-center justify-content-center">
+                                            <img src="~/imgs/icons/phone.svg" alt="phone" />تواصل معنا
+                                        </a>
+                                    }
+                                    @if (!string.IsNullOrEmpty(Model.WhatsAppNumber))
+                                    {
+                                        <a href="https://wa.me/@Model.WhatsAppNumber" target="_blank"
+                                           class="detail-action-btn whatsapp-btn d-flex align-items-center justify-content-center">
+                                            <i class="fa-brands fa-whatsapp"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+
+    <script>
+        $(document).on("click", "#contact-owner", function (e) {
+            e.preventDefault();
+
+            const phone = $(this).data("phone");
+
+            Swal.fire({
+                title: '📞 تواصل مع المالك',
+                html: `<strong>${phone}</strong>`,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'اتصل الآن',
+                cancelButtonText: 'إغلاق'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `tel:${phone}`;
+                }
+            });
+        });
+    </script>
+
+
+}

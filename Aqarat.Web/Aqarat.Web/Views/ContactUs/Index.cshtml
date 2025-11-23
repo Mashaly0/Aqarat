@@ -1,0 +1,127 @@
+﻿@model Aqarat.Web.DTOs.ContactUsDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    ViewData["ApiBaseUrl"] = apiBaseUrl;
+}
+<div class="container">
+    <form id="contactForm" method="post" class="p-4 border rounded bg-white shadow-sm" style="border-color: #cbb07c;">
+        <input type="hidden" name="UserId" value="@Model.UserId" />
+
+        <div class="mb-3">
+            <label class="form-label fw-bold text-dark">الاسم الأول</label>
+            <input name="FirstName" class="form-control border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;" placeholder="أدخل اسمك الأول" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold text-dark">اسم العائلة</label>
+            <input name="LastName" class="form-control border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;" placeholder="أدخل اسم العائلة" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold text-dark">رقم الجوال</label>
+            <input name="ContactPhoneNumber" class="form-control border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;" placeholder="مثال: 05XXXXXXXX" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold text-dark">نوع الرسالة</label>
+            <select name="MessageType" class="form-select border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;">
+                <option value="1">شكوى</option>
+                <option value="2">استفسار</option>
+                <option value="3">أخرى</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold text-dark">نص الرسالة</label>
+            <textarea name="MessageBody" rows="4" class="form-control border rounded shadow-sm" style="border-color: #cbb07c;" placeholder="اكتب رسالتك هنا..."></textarea>
+        </div>
+
+        <input type="hidden" name="UserId" value="@Model.UserId" />
+
+        <button type="submit" id="submitBtn" class="btn w-100" style="background-color: #cbb07c; color: #fff; font-weight: bold;">
+            <i class="bi bi-send"></i> إرسال الرسالة
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        console.log("📋 Contact Form Script Ready");
+
+        $(function () {
+            const apiBaseUrl = '@apiBaseUrl';
+            $('#contactForm').on('submit', function (e) {
+                e.preventDefault();
+
+                const $btn = $('#submitBtn');
+                const originalText = $btn.html();
+
+                const firstName = $('input[name="FirstName"]').val().trim();
+                const lastName = $('input[name="LastName"]').val().trim();
+                const phone = $('input[name="ContactPhoneNumber"]').val().trim();
+                const messageType = parseInt($('select[name="MessageType"]').val());
+                const messageBody = $('textarea[name="MessageBody"]').val().trim();
+                const userId = $('input[name="UserId"]').val();
+
+                console.log("📝 البيانات المُدخلة:", { firstName, lastName, phone, messageType, messageBody, userId });
+
+                if (!firstName || !lastName || !phone || !messageBody) {
+                    Swal.fire({ icon: 'warning', text: 'جميع الحقول مطلوبة!', confirmButtonText: 'موافق' });
+                    return;
+                }
+
+                const phoneRegex = /^05\d{7,8}$/;
+                if (!phoneRegex.test(phone)) {
+                    Swal.fire({ icon: 'warning', text: 'رقم الجوال غير صحيح. مثال صحيح: 05XXXXXXXX', confirmButtonText: 'موافق' });
+                    return;
+                }
+
+                let messageTypeText = '';
+                switch (messageType) {
+                    case 1: messageTypeText = 'Complain'; break;
+                    case 2: messageTypeText = 'Inquiry'; break;
+                    case 3: messageTypeText = 'Others'; break;
+                    default: messageTypeText = 'Unknown';
+                }
+                console.log(`📌 نوع التذكرة: ${messageTypeText} (${messageType})`);
+
+                const data = {
+                    firstName,
+                    lastName,
+                    contactPhoneNumber: phone,
+                    messageType,
+                    messageBody,
+                    userId
+                };
+
+                console.log("🚀 إرسال إلى:", `${apiBaseUrl}/api/contact`);
+                console.log("📦 البيانات:", data);
+
+                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> جارٍ الإرسال...');
+
+                $.ajax({
+                    url: `${apiBaseUrl}/api/contact`,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    headers: { 'Accept-Language': $('html').attr('lang') || 'ar' },
+                    data: JSON.stringify(data),
+                    success: function (res) {
+                        console.log("✅ النجاح:", res);
+                        Swal.fire({ icon: 'success', text: res.message || 'تم إستلام رسالتك بنجاح. وسيتم التواصل معكم خلال مدة أقصاها 48 ساعة.', confirmButtonText: 'موافق' });
+                        $('#contactForm')[0].reset();
+                    },
+                    error: function (err) {
+                        console.error("❌ خطأ:", err);
+                        Swal.fire({ icon: 'error', text: 'فشل في إرسال الرسالة. حاول لاحقًا.', confirmButtonText: 'موافق' });
+                    },
+                    complete: function () {
+                        $btn.prop('disabled', false).html(originalText);
+                        console.log("ℹ️ الطلب انتهى.");
+                    }
+                });
+            });
+        });
+    </script>
+}

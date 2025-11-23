@@ -1,0 +1,1093 @@
+﻿
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["Settings"];
+}
+@inject IConfiguration _config
+@using Aqarat.Web.Helpers
+@using static Aqarat.Web.DTOs.Dashboard.SettingsGeneralDTOs
+@{
+    var residential = ViewBag.Residential as CategoryWithTypesDto;
+    var commercial = ViewBag.Commercial as CategoryWithTypesDto;
+    var allAttributes = ViewBag.AllAttributes as List<DashboardPropertyAttributeDto>;
+    var allFeatures = ViewBag.AllFeatures as List<DashboardPropertyFeatureDto>;
+
+}
+
+@section Styles {
+
+    <style>
+        .sidebar-nav-highlighted::after {
+            content: "";
+            width: 4px;
+            height: 100%;
+            background-color: #cab07d;
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-radius: 0 4px 4px 0;
+            opacity: 1;
+            transition: all 0.3s;
+        }
+    </style>
+
+    <style>
+        .widget-table th,
+        .widget-table td {
+            font-size: 0.9rem !important;
+        }
+
+        .widget-table .badge {
+            font-size: 0.9rem !important;
+            padding: 0.5em 0.75em;
+        }
+    </style>
+
+
+}
+
+
+<h1 class="display-6 p-4">@Localizer["SettingsGeneral"]</h1>
+
+<div class="dashboard-wrapper">
+
+
+    <div class="row">
+
+        <div class="col-md-12 col-xxl-12">
+            <div class="dashboard-widget bg-white rounded h-100">
+                <div class="widget-header widget-tab nav nav-tabs" id="property-tabs" role="tablist">
+                    <button class="nav-link border-0 rounded fw-medium active" id="residential-tab" data-bs-toggle="tab" data-bs-target="#residential" type="button" role="tab" aria-controls="residential" aria-selected="true">
+                        سكني
+                    </button>
+                    <button class="nav-link border-0 rounded fw-medium" id="commercial-tab" data-bs-toggle="tab" data-bs-target="#commercial" type="button" role="tab" aria-controls="commercial" aria-selected="false">
+                        تجاري
+                    </button>
+                </div>
+                <div class="tab-content p-3" id="property-tabs-content">
+                    <!-- سكني -->
+                    <div class="tab-pane fade show active" id="residential" role="tabpanel" aria-labelledby="residential-tab">
+                        <div class="widget-header d-flex align-items-center justify-content-between gap-3">
+                            <h6 class="widget-title mb-0">أنواع العقار السكني وخصائصها</h6>
+                            <button class="btn btn-sm btn-success" onclick="openAddTypeModal('residential')">+ إضافة نوع</button>
+                        </div>
+                        <div class="widget-table-container table-responsive">
+                            <table class="widget-table w-100 fs-5">
+                                <thead>
+                                    <tr>
+                                        <th class="fw-medium">نوع العقار</th>
+                                        <th class="fw-medium text-center">الخصائص</th>
+                                        <th class="fw-medium text-center">الميزات</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                        @foreach (var type in residential?.Types ?? new List<PropertyTypeDashboardDto>())
+                                    {
+
+                                        <tr>
+                                            <td class="fw-semibold position-relative">
+                                                @type.TypeNameAr
+                                                <span class="remove-type-btn position-absolute top-0 end-0 badge rounded-pill bg-danger text-white"
+                                                      style="font-size: 0.6rem; cursor: pointer;"
+                                                      data-type-id="@type.TypeId">
+                                                    ×
+                                                </span>
+                                                <span class="edit-type-btn position-absolute top-0 end-0 me-4 badge rounded-pill bg-warning text-dark"
+                                                      style="font-size: 0.6rem; cursor: pointer;"
+                                                      data-type-id="@type.TypeId"
+                                                      data-category-id="@type.CategoryId"
+                                                      data-name-ar="@type.TypeNameAr"
+                                                      data-name-en="@type.TypeNameEn"
+                                                      data-sort-order="@type.SortOrder">
+                                                    ✎
+                                                </span>
+                                            </td>
+
+                                            <!-- مثال عمود الخصائص لسكني -->
+                                            <td class="text-center">
+                                                @if (type.Attributes != null && type.Attributes.Any())
+                                                {
+                                                    foreach (var attr in type.Attributes)
+                                                    {
+                                                        <span class="badge bg-secondary position-relative me-1 pe-4">
+                                                            @attr.NameAr
+                                                            <span class="remove-badge-btn position-absolute top-0 badge rounded-pill bg-danger text-white"
+                                                                  style="font-size: 0.6rem; cursor: pointer;"
+                                                                  data-mapping-id="@attr.MappingId"
+                                                                  data-mapping-type="attribute">
+                                                                ×
+                                                            </span>
+                                                        </span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">لا يوجد</span>
+                                                }
+
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-outline-primary add-attribute-btn"
+                                                            data-type-id="@type.TypeId"
+                                                            data-category-id="@type.CategoryId">
+                                                        + إضافة خاصية
+                                                    </button>
+                                                </div>
+
+                                            </td>
+                                            <td class="text-center">
+                                                @if (type.Features != null && type.Features.Any())
+                                                {
+                                                    foreach (var feat in type.Features)
+                                                    {
+                                                        <span class="badge bg-warning text-dark position-relative me-1 pe-4">
+                                                            @feat.NameAr
+                                                            <span class="remove-badge-btn position-absolute top-0 badge rounded-pill bg-danger text-white"
+                                                                  style="font-size: 0.6rem; cursor: pointer;"
+                                                                  data-mapping-id="@feat.MappingId"
+                                                                  data-mapping-type="feature">
+                                                                ×
+                                                            </span>
+                                                        </span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">لا يوجد</span>
+                                                }
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-outline-primary add-feature-btn"
+                                                            data-type-id="@type.TypeId"
+                                                            data-category-id="@type.CategoryId">
+                                                        + إضافة ميزة
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- تجاري -->
+                    <div class="tab-pane fade" id="commercial" role="tabpanel" aria-labelledby="commercial-tab">
+                        <div class="widget-header d-flex align-items-center justify-content-between gap-3">
+                            <h6 class="widget-title mb-0">أنواع العقار التجاري وخصائصها</h6>
+                            <button class="btn btn-sm btn-success" onclick="openAddTypeModal('commercial')">+ إضافة نوع</button>
+                        </div>
+                        <div class="widget-table-container table-responsive">
+                            <table class="widget-table w-100 fs-5">
+                                <thead>
+                                    <tr>
+                                        <th class="fw-medium">نوع العقار</th>
+                                        <th class="fw-medium text-center">الخصائص</th>
+                                        <th class="fw-medium text-center">الميزات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var type in commercial?.Types ?? new List<PropertyTypeDashboardDto>())
+                                    {
+
+                                        <tr>
+                                            <td class="fw-semibold position-relative">
+                                                @type.TypeNameAr
+                                                <span class="remove-type-btn position-absolute top-0 end-0 badge rounded-pill bg-danger text-white"
+                                                      style="font-size: 0.6rem; cursor: pointer;"
+                                                      data-type-id="@type.TypeId">
+                                                    ×
+                                                </span>
+                                                <span class="edit-type-btn position-absolute top-0 end-0 me-4 badge rounded-pill bg-warning text-dark"
+                                                      style="font-size: 0.6rem; cursor: pointer;"
+                                                      data-type-id="@type.TypeId"
+                                                      data-category-id="@type.CategoryId"
+                                                      data-name-ar="@type.TypeNameAr"
+                                                      data-name-en="@type.TypeNameEn"
+                                                      data-sort-order="@type.SortOrder">
+                                                    ✎
+                                                </span>
+                                            </td>
+                                            <!-- مثال عمود الخصائص لسكني -->
+                                            <td class="text-center">
+                                                @if (type.Attributes != null && type.Attributes.Any())
+                                                {
+                                                    foreach (var attr in type.Attributes)
+                                                    {
+                                                        <span class="badge bg-secondary position-relative me-1 pe-4">
+                                                            @attr.NameAr
+                                                            <span class="remove-badge-btn position-absolute top-0 badge rounded-pill bg-danger text-white"
+                                                                  style="font-size: 0.6rem; cursor: pointer;"
+                                                                  data-mapping-id="@attr.MappingId"
+                                                                  data-mapping-type="attribute">
+                                                                ×
+                                                            </span>
+                                                        </span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">لا يوجد</span>
+                                                }
+
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-outline-primary add-attribute-btn"
+                                                            data-type-id="@type.TypeId"
+                                                            data-category-id="@type.CategoryId">
+                                                        + إضافة خاصية
+                                                    </button>
+                                                </div>
+
+                                            </td>
+                                            <td class="text-center">
+                                                @if (type.Features != null && type.Features.Any())
+                                                {
+                                                    foreach (var feat in type.Features)
+                                                    {
+                                                        <span class="badge bg-warning text-dark position-relative me-1 pe-4">
+                                                            @feat.NameAr
+                                                            <span class="remove-badge-btn position-absolute top-0 badge rounded-pill bg-danger text-white"
+                                                                  style="font-size: 0.6rem; cursor: pointer;"
+                                                                  data-mapping-id="@feat.MappingId"
+                                                                  data-mapping-type="feature">
+                                                                ×
+                                                            </span>
+                                                        </span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">لا يوجد</span>
+                                                }
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-outline-primary add-feature-btn"
+                                                            data-type-id="@type.TypeId"
+                                                            data-category-id="@type.CategoryId">
+                                                        + إضافة ميزة
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xxl-6">
+            <div class="dashboard-widget bg-white rounded h-100 p-3">
+                <h6 class="widget-title mb-3 d-flex justify-content-between align-items-center">
+                    <span>تفاصيل الخصائص</span>
+                    <button class="btn btn-sm btn-outline-primary" id="addAttributeBtn">+ إضافة</button>
+                </h6>
+                <div class="widget-table-container table-responsive">
+                    <table class="widget-table w-100 fs-5">
+                        <thead>
+                            <tr>
+                                <th class="fw-medium">اسم الخاصية</th>
+                                <th class="fw-medium text-center">نوع البيانات</th>
+                                <th class="fw-medium text-center">الوحدة</th>
+                                <th class="fw-medium text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                             @foreach (var attr in allAttributes ?? new())
+                            {
+                            <tr>
+                                    <td class="fw-semibold">@attr.NameAr</td>
+                                    <td class="text-center">
+                                        @Html.RenderAttributeTypeBadge(attr.Type)
+                                    </td>
+                                    <td class="text-center">@attr.UnitAr</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-outline-warning me-1 edit-attribute-btn" data-id="@attr.Id">تعديل</button>
+                                        <button class="btn btn-sm btn-outline-danger delete-attribute-btn" data-id="@attr.Id">حذف</button>
+                                    </td>
+                            </tr>                                
+                            }
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xxl-6">
+            <div class="dashboard-widget bg-white rounded h-100 p-3">
+                <h6 class="widget-title mb-3 d-flex justify-content-between align-items-center">
+                    <span>تفاصيل الميزات</span>
+                    <button class="btn btn-sm btn-outline-primary" id="addFeatureBtn">+ إضافة</button>
+                </h6>
+                <div class="widget-table-container table-responsive">
+                    <table class="widget-table w-100 fs-5">
+                        <thead>
+                            <tr>
+                                <th class="fw-medium">اسم الميزة</th>
+                                <th class="fw-medium text-center">نوع البيانات</th>
+                                <th class="fw-medium text-center">الوحدة</th>
+                                <th class="fw-medium text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            @foreach (var feat in allFeatures ?? new())
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@feat.NameAr</td>
+                                    <td class="text-center">
+                                        @Html.RenderAttributeTypeBadge(feat.Type)
+                                    </td>
+                                    <td class="text-center">@feat.UnitAr</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-outline-warning me-1 edit-feature-btn" data-id="@feat.Id">تعديل</button>
+                                        <button class="btn btn-sm btn-outline-danger delete-feature-btn" data-id="@feat.Id">حذف</button>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+ </div>
+
+
+<!-- مودال إضافة خصائص/ميزة الموحد -->
+<div class="modal fade" id="addMappingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mappingModalTitle">إضافة</h5>
+            </div>
+            <div class="modal-body">
+                <select class="form-select" id="mappingSelector"></select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="confirmAddMapping">إضافة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال إضافة نوع جديد الموحد -->
+<div class="modal fade" id="addTypeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="typeModalTitle">إضافة نوع عقار جديد</h5>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="selectedCategoryId" />
+                <div class="mb-2">
+                    <label>الاسم بالعربية</label>
+                    <input class="form-control" id="typeNameAr" />
+                </div>
+                <div class="mb-2">
+                    <label>الاسم بالإنجليزية</label>
+                    <input class="form-control" id="typeNameEn" />
+                </div>
+                <div class="mb-2">
+                    <label>الترتيب (اختياري)</label>
+                    <input class="form-control" id="typeSortOrder" type="number" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="confirmAddType">حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال موحد للخصائص والميزات -->
+<div class="modal fade" id="attributeFeatureModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="attributeFeatureModalTitle">إضافة عنصر</h5>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="attrFeatMode" /> <!-- add | edit -->
+                <input type="hidden" id="attrFeatId" />    <!-- عند التعديل -->
+                <input type="hidden" id="attrFeatType" />  <!-- attribute | feature -->
+
+                <div class="mb-2">
+                    <label>الاسم بالعربية</label>
+                    <input class="form-control" id="attrFeatNameAr" />
+                </div>
+                <div class="mb-2">
+                    <label>الاسم بالإنجليزية</label>
+                    <input class="form-control" id="attrFeatNameEn" />
+                </div>
+                <div class="mb-2">
+                    <label>الوحدة بالعربية</label>
+                    <input class="form-control" id="attrFeatUnitAr" />
+                </div>
+                <div class="mb-2">
+                    <label>الوحدة بالإنجليزية</label>
+                    <input class="form-control" id="attrFeatUnitEn" />
+                </div>
+                <div class="mb-2">
+                    <label>نوع البيانات</label>
+                    <select class="form-select" id="attrFeatDataType">
+                        <option value="1">Number</option>
+                        <option value="2">Boolean</option>
+                        <option value="3">Select</option>
+                        <option value="4">SelectAndString</option>
+                        <option value="5">SelectAndNumber</option>
+                        <option value="6">MultiSelect</option>
+                        <option value="7">MultiSelectAndString</option>
+                        <option value="8">MultiSelectAndNumber</option>
+                        <option value="9">BooleanButtonWithIcon</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label>الترتيب (اختياري)</label>
+                    <input class="form-control" id="attrFeatSortOrder" type="number" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="confirmSaveAttrFeat">حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        window.AqaratToken = '@Context.Session.GetString("Token")';
+    </script>
+
+    <!-- Collapse and highlight the menu and item -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".edit-type-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const typeId = this.dataset.typeId;
+                    const categoryId = this.dataset.categoryId;
+                    const nameAr = this.dataset.nameAr;
+                    const nameEn = this.dataset.nameEn;
+                    const sortOrder = this.dataset.sortOrder;
+
+                    document.getElementById("selectedCategoryId").value = categoryId;
+                    document.getElementById("typeNameAr").value = nameAr;
+                    document.getElementById("typeNameEn").value = nameEn;
+                    document.getElementById("typeSortOrder").value = sortOrder;
+
+                    document.getElementById("confirmAddType").setAttribute("data-mode", "edit");
+                    document.getElementById("confirmAddType").setAttribute("data-type-id", typeId);
+
+                    document.getElementById("typeModalTitle").textContent = "تعديل نوع عقار";
+
+                    new bootstrap.Modal(document.getElementById("addTypeModal")).show();
+                });
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".edit-attribute-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    console.log("تعديل خاصية برقم:", id);
+                });
+            });
+
+            document.querySelectorAll(".delete-attribute-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    console.log("حذف خاصية برقم:", id);
+                });
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".edit-feature-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    console.log("تعديل ميزة برقم:", id);
+                });
+            });
+
+            document.querySelectorAll(".delete-feature-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    console.log("حذف ميزة برقم:", id);
+                });
+            });
+        });
+    </script>
+
+    <script>
+        let currentTypeId = null;
+        let currentCategoryId = null;
+        let currentMappingType = null;
+
+        const apiBaseUrl = '@_config["ApiSettings:BaseUrl"]'.replace(/\/+$/, '');
+        const allAttributes = @Html.Raw(Json.Serialize(allAttributes ?? new List<DashboardPropertyAttributeDto>()));
+        const allFeatures = @Html.Raw(Json.Serialize(allFeatures ?? new List<DashboardPropertyFeatureDto>()));
+
+        document.querySelectorAll(".add-attribute-btn, .add-feature-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                currentTypeId = this.dataset.typeId;
+                currentCategoryId = this.dataset.categoryId;
+                currentMappingType = this.classList.contains("add-attribute-btn") ? "attribute" : "feature";
+
+                document.getElementById("mappingModalTitle").textContent = currentMappingType === "attribute"
+                    ? "إضافة خاصية"
+                    : "إضافة ميزة";
+
+                const selector = document.getElementById("mappingSelector");
+                selector.innerHTML = "";
+
+                const list = currentMappingType === "attribute" ? allAttributes : allFeatures;
+
+                list.forEach(item => {
+                    const option = document.createElement("option");
+                    option.value = item.id;
+                    option.textContent = item.nameAr;
+                    selector.appendChild(option);
+                });
+
+                new bootstrap.Modal(document.getElementById("addMappingModal")).show();
+            });
+        });
+
+        document.getElementById("confirmAddMapping").addEventListener("click", function () {
+            const selectedId = document.getElementById("mappingSelector").value;
+            const apiEndpoint = currentMappingType === "attribute"
+                ? "/api/web-dashboard/map-attribute"
+                : "/api/web-dashboard/map-feature";
+
+            const body = {
+                propertyTypeId: currentTypeId,
+                propertyCategoryId: currentCategoryId
+            };
+
+            if (currentMappingType === "attribute") {
+                body.propertyAttributeId = selectedId;
+            } else {
+                body.propertyFeatureId = selectedId;
+            }
+
+            const fullUrl = apiBaseUrl + apiEndpoint;
+
+            fetch(fullUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + window.AqaratToken
+                },
+                body: JSON.stringify(body)
+            }).then(async res => {
+                try {
+                    const result = await res.json();
+                    if (res.ok && result.isSuccess) {
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'تمت الإضافة',
+                            text: result.message || 'تمت الإضافة بنجاح',
+                            confirmButtonText: 'موافق'
+                        });
+                        location.reload();
+                    } else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'فشل في الإضافة',
+                            text: result.message || 'حدث خطأ أثناء العملية',
+                            confirmButtonText: 'موافق'
+                        });
+                    }
+                } catch (e) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ في التنسيق',
+                        text: 'لم نستطع قراءة الرد من الخادم.',
+                        confirmButtonText: 'موافق'
+                    });
+                    console.error("Response parse error:", e);
+                }
+            }).catch(err => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'فشل الاتصال',
+                    text: 'حدث خطأ أثناء الاتصال بالخادم.',
+                    confirmButtonText: 'موافق'
+                });
+                console.error(err);
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const apiBaseUrl = '@_config["ApiSettings:BaseUrl"]'.replace(/\/+$/, '');
+
+            document.querySelectorAll(".remove-badge-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const mappingId = this.dataset.mappingId;
+                    const mappingType = this.dataset.mappingType;
+
+                    const apiEndpoint = mappingType === "attribute"
+                        ? "/api/web-dashboard/unmap-attribute"
+                        : "/api/web-dashboard/unmap-feature";
+
+                    Swal.fire({
+                        title: 'هل أنت متأكد؟',
+                        text: 'لن تتمكن من التراجع بعد الحذف!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'نعم، احذف',
+                        cancelButtonText: 'إلغاء'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            fetch(apiBaseUrl + apiEndpoint, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': 'Bearer ' + window.AqaratToken
+                                },
+                                body: JSON.stringify({ id: parseInt(mappingId) })
+                            }).then(async res => {
+                                try {
+                                    const result = await res.json();
+                                    if (res.ok && result.isSuccess) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'تم الحذف',
+                                            text: result.message || 'تم الحذف بنجاح',
+                                            confirmButtonText: 'موافق'
+                                        }).then(() => {
+                                            location.reload();
+                                        });
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'فشل الحذف',
+                                            text: result.message || 'حدث خطأ أثناء الحذف',
+                                            confirmButtonText: 'موافق'
+                                        });
+                                    }
+                                } catch (e) {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'خطأ في تنسيق الرد',
+                                        text: 'لم نستطع قراءة الرد من الخادم.',
+                                        confirmButtonText: 'موافق'
+                                    });
+                                    console.error("Response parse error:", e);
+                                }
+                            }).catch(err => {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'فشل الاتصال',
+                                    text: 'تعذر الاتصال بالخادم',
+                                    confirmButtonText: 'موافق'
+                                });
+                                console.error(err);
+                            });
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+
+    <script>
+        function openAddTypeModal(category) {
+            // تأكد من أن المودال ليس في وضع تعديل
+            document.getElementById("confirmAddType").removeAttribute("data-mode");
+            document.getElementById("confirmAddType").removeAttribute("data-type-id");
+            document.getElementById("typeModalTitle").textContent = "إضافة نوع عقار جديد";
+
+            const categoryId = category === "residential"
+                ? "10000000-0000-0000-0000-000000000001"
+                : "10000000-0000-0000-0000-000000000002";
+
+            document.getElementById("selectedCategoryId").value = categoryId;
+            document.getElementById("typeNameAr").value = "";
+            document.getElementById("typeNameEn").value = "";
+            document.getElementById("typeSortOrder").value = "";
+
+            new bootstrap.Modal(document.getElementById("addTypeModal")).show();
+        }
+
+
+        document.getElementById("confirmAddType").addEventListener("click", function () {
+            const mode = this.getAttribute("data-mode") || "add";
+            const categoryId = document.getElementById("selectedCategoryId").value;
+            const nameAr = document.getElementById("typeNameAr").value;
+            const nameEn = document.getElementById("typeNameEn").value;
+            const sortOrder = parseInt(document.getElementById("typeSortOrder").value) || 0;
+
+            const apiBaseUrl = '@_config["ApiSettings:BaseUrl"]'.replace(/\/+$/, '');
+            const headers = { 'Content-Type': 'application/json', 'Accept-Language': 'ar' };
+
+            if (mode === "edit") {
+                const typeId = this.getAttribute("data-type-id");
+                fetch(`${apiBaseUrl}/api/properties/property-types/${typeId}`, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify({
+                        nameAr,
+                        nameEn,
+                        sortOrder
+                    })
+                }).then(async res => {
+                    try {
+                        const result = await res.json();
+                        if (res.ok && result.isSuccess) {
+                            Swal.fire({ icon: 'success', title: 'تم التحديث', text: result.message || 'تم التحديث بنجاح' })
+                                .then(() => location.reload());
+                        } else {
+                            Swal.fire({ icon: 'error', title: 'فشل التحديث', text: result.message || 'حدث خطأ' });
+                        }
+                    } catch {
+                        Swal.fire({ icon: 'error', title: 'خطأ', text: 'فشل قراءة الرد من الخادم' });
+                    }
+                });
+            } else {
+                    fetch(apiBaseUrl + "/api/properties/property-types", {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        categoryId: categoryId,
+                        nameAr: nameAr,
+                        nameEn: nameEn,
+                        sortOrder: sortOrder
+                    })
+                }).then(async res => {
+                    try {
+                        const result = await res.json();
+                        if (res.ok && result.isSuccess) {
+                            Swal.fire({ icon: 'success', title: 'تمت الإضافة', text: result.message || 'تمت الإضافة بنجاح' })
+                                .then(() => location.reload());
+                        } else {
+                            Swal.fire({ icon: 'error', title: 'فشل الإضافة', text: result.message || 'حدث خطأ' });
+                        }
+                    } catch {
+                        Swal.fire({ icon: 'error', title: 'خطأ', text: 'فشل قراءة الرد من الخادم' });
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".remove-type-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const typeId = this.dataset.typeId;
+                    const apiBaseUrl = '@_config["ApiSettings:BaseUrl"]'.replace(/\/+$/, '');
+
+                    Swal.fire({
+                        title: 'هل أنت متأكد؟',
+                        text: 'سيتم حذف نوع العقار والربط معه!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'نعم، احذف',
+                        cancelButtonText: 'إلغاء'
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            fetch(`${apiBaseUrl}/api/properties/property-types/${typeId}`, {
+                                method: 'DELETE',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept-Language': 'ar',
+                                    'Authorization': 'Bearer ' + window.AqaratToken
+                                }
+                            }).then(async res => {
+                                try {
+                                    const result = await res.json();
+                                    if (res.ok && result.isSuccess) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'تم الحذف',
+                                            text: result.message || 'تم حذف النوع بنجاح',
+                                            confirmButtonText: 'موافق'
+                                        }).then(() => location.reload());
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'فشل الحذف',
+                                            text: result.message || 'حدث خطأ أثناء الحذف',
+                                            confirmButtonText: 'موافق'
+                                        });
+                                    }
+                                } catch (e) {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'خطأ في تنسيق الرد',
+                                        text: 'لم نستطع قراءة الرد من الخادم.',
+                                        confirmButtonText: 'موافق'
+                                    });
+                                    console.error("Response parse error:", e);
+                                }
+                            }).catch(err => {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'فشل الاتصال',
+                                    text: 'تعذر الاتصال بالخادم',
+                                    confirmButtonText: 'موافق'
+                                });
+                                console.error(err);
+                            });
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+
+    <script>
+        document.getElementById("addTypeModal").addEventListener("hidden.bs.modal", function () {
+            document.getElementById("confirmAddType").removeAttribute("data-mode");
+            document.getElementById("confirmAddType").removeAttribute("data-type-id");
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const apiBaseUrl = '@_config["ApiSettings:BaseUrl"]'.replace(/\/+$/, '');
+
+            // تعديل خاصية
+            document.querySelectorAll(".edit-attribute-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    const attr = allAttributes.find(x => x.id == id);
+                    if (attr) {
+                        openEditAttrFeatModal(id, "attribute", {
+                            nameAr: attr.nameAr,
+                            nameEn: attr.nameEn,
+                            unitAr: attr.unitAr,
+                            unitEn: attr.unitEn,
+                            type: attr.type,
+                            sortOrder: attr.sortOrder || 0
+                        });
+                    }
+                });
+            });
+
+            // حذف خاصية
+            document.querySelectorAll(".delete-attribute-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    Swal.fire({
+                        title: 'هل أنت متأكد؟',
+                        text: 'سيتم حذف هذه الخاصية!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'نعم، احذف',
+                        cancelButtonText: 'إلغاء'
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            fetch(`${apiBaseUrl}/api/properties/Attributes/${id}?lang=ar`, {
+                                method: 'DELETE'
+                            }).then(async res => {
+                                const result = await res.json();
+                                if (res.ok && result.isSuccess) {
+                                    Swal.fire({ icon: 'success', title: 'تم الحذف', text: result.message || 'تم حذف الخاصية بنجاح' })
+                                        .then(() => location.reload());
+                                } else {
+                                    Swal.fire({ icon: 'error', title: 'فشل الحذف', text: result.message || 'حدث خطأ' });
+                                }
+                            }).catch(err => {
+                                Swal.fire({ icon: 'error', title: 'فشل الاتصال', text: 'تعذر الاتصال بالخادم' });
+                                console.error(err);
+                            });
+                        }
+                    });
+                });
+            });
+
+            // تعديل ميزة
+            document.querySelectorAll(".edit-feature-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    const feat = allFeatures.find(x => x.id == id);
+                    if (feat) {
+                        openEditAttrFeatModal(id, "feature", {
+                            nameAr: feat.nameAr,
+                            nameEn: feat.nameEn,
+                            unitAr: feat.unitAr,
+                            unitEn: feat.unitEn,
+                            type: feat.type,
+                            sortOrder: feat.sortOrder || 0
+                        });
+                    }
+                });
+            });
+
+            // حذف ميزة
+            document.querySelectorAll(".delete-feature-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    Swal.fire({
+                        title: 'هل أنت متأكد؟',
+                        text: 'سيتم حذف هذه الميزة!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'نعم، احذف',
+                        cancelButtonText: 'إلغاء'
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            fetch(`${apiBaseUrl}/api/properties/Features/${id}?lang=ar`, {
+                                method: 'DELETE'
+                            }).then(async res => {
+                                const result = await res.json();
+                                if (res.ok && result.isSuccess) {
+                                    Swal.fire({ icon: 'success', title: 'تم الحذف', text: result.message || 'تم حذف الميزة بنجاح' })
+                                        .then(() => location.reload());
+                                } else {
+                                    Swal.fire({ icon: 'error', title: 'فشل الحذف', text: result.message || 'حدث خطأ' });
+                                }
+                            }).catch(err => {
+                                Swal.fire({ icon: 'error', title: 'فشل الاتصال', text: 'تعذر الاتصال بالخادم' });
+                                console.error(err);
+                            });
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+
+    <script>
+        function openEditAttrFeatModal(id, type, data) {
+            document.getElementById("attrFeatMode").value = "edit";
+            document.getElementById("attrFeatId").value = id;
+            document.getElementById("attrFeatType").value = type;
+
+            document.getElementById("attrFeatNameAr").value = data.nameAr || "";
+            document.getElementById("attrFeatNameEn").value = data.nameEn || "";
+            document.getElementById("attrFeatUnitAr").value = data.unitAr || "";
+            document.getElementById("attrFeatUnitEn").value = data.unitEn || "";
+            document.getElementById("attrFeatDataType").value = data.type || 1;
+            document.getElementById("attrFeatSortOrder").value = data.sortOrder || 0;
+
+            const title = type === "attribute" ? "تعديل خاصية" : "تعديل ميزة";
+            document.getElementById("attributeFeatureModalTitle").textContent = title;
+
+            new bootstrap.Modal(document.getElementById("attributeFeatureModal")).show();
+        }
+    </script>
+
+    <script>
+        document.getElementById("confirmSaveAttrFeat").addEventListener("click", function () {
+            const mode = document.getElementById("attrFeatMode").value;
+            const id = document.getElementById("attrFeatId").value;
+            const type = document.getElementById("attrFeatType").value;
+
+            const nameAr = document.getElementById("attrFeatNameAr").value;
+            const nameEn = document.getElementById("attrFeatNameEn").value;
+            const unitAr = document.getElementById("attrFeatUnitAr").value;
+            const unitEn = document.getElementById("attrFeatUnitEn").value;
+            const dataType = parseInt(document.getElementById("attrFeatDataType").value);
+            const sortOrder = parseInt(document.getElementById("attrFeatSortOrder").value) || 0;
+
+            const apiBaseUrl = '@_config["ApiSettings:BaseUrl"]'.replace(/\/+$/, '');
+            const headers = { 'Content-Type': 'application/json', 'Accept-Language': 'ar' };
+
+            const endpoint = type === "attribute"
+                ? "/api/properties/Attributes"
+                : "/api/properties/Features";
+
+            const body = JSON.stringify({
+                nameAr,
+                nameEn,
+                unitAr,
+                unitEn,
+                optionsAr: "",
+                optionsEn: "",
+                descriptionsAr: "",
+                descriptionsEn: "",
+                [type === "attribute" ? "propertyAttributeType" : "propertyFeatureType"]: dataType,
+                sortOrder
+            });
+
+            const method = mode === "edit" ? 'PUT' : 'POST';
+            const url = mode === "edit"
+                ? `${apiBaseUrl}${endpoint}/${id}?lang=ar`
+                : `${apiBaseUrl}${endpoint}?lang=ar`;
+
+            fetch(url, {
+                method,
+                headers,
+                body
+            }).then(async res => {
+                const result = await res.json();
+                if (res.ok && result.isSuccess) {
+                    Swal.fire({ icon: 'success', title: 'تم الحفظ', text: result.message || 'تم بنجاح' })
+                        .then(() => location.reload());
+                } else {
+                    Swal.fire({ icon: 'error', title: 'فشل العملية', text: result.message || 'حدث خطأ أثناء المعالجة' });
+                }
+            }).catch(err => {
+                console.error(err);
+                Swal.fire({ icon: 'error', title: 'فشل الاتصال', text: 'تعذر الاتصال بالخادم' });
+            });
+        });
+    </script>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const modal = new bootstrap.Modal(document.getElementById("attributeFeatureModal"));
+
+            // زر إضافة خاصية
+            document.getElementById("addAttributeBtn").addEventListener("click", function () {
+                document.getElementById("attrFeatMode").value = "add";
+                document.getElementById("attrFeatType").value = "attribute";
+                document.getElementById("attrFeatId").value = "";
+
+                document.getElementById("attrFeatNameAr").value = "";
+                document.getElementById("attrFeatNameEn").value = "";
+                document.getElementById("attrFeatUnitAr").value = "";
+                document.getElementById("attrFeatUnitEn").value = "";
+                document.getElementById("attrFeatDataType").value = "1";
+                document.getElementById("attrFeatSortOrder").value = "0";
+
+                document.getElementById("attributeFeatureModalTitle").textContent = "إضافة خاصية جديدة";
+                modal.show();
+            });
+
+            // زر إضافة ميزة
+            document.getElementById("addFeatureBtn").addEventListener("click", function () {
+                document.getElementById("attrFeatMode").value = "add";
+                document.getElementById("attrFeatType").value = "feature";
+                document.getElementById("attrFeatId").value = "";
+
+                document.getElementById("attrFeatNameAr").value = "";
+                document.getElementById("attrFeatNameEn").value = "";
+                document.getElementById("attrFeatUnitAr").value = "";
+                document.getElementById("attrFeatUnitEn").value = "";
+                document.getElementById("attrFeatDataType").value = "1";
+                document.getElementById("attrFeatSortOrder").value = "0";
+
+                document.getElementById("attributeFeatureModalTitle").textContent = "إضافة ميزة جديدة";
+                modal.show();
+            });
+        });
+    </script>
+
+
+
+}

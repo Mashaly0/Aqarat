@@ -1,0 +1,408 @@
+﻿@model CreatePropertyStepOneViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    ViewData["Title"] = "إضافة عقار - الخطوة الأولى";
+}
+
+@section Styles {
+
+    <style>
+        /* إخفاء الـ checkbox الأصلي */
+        .checkbox-button-input {
+            opacity: 0;
+            position: absolute;
+        }
+
+        /* تصميم المربع الكبير كزر */
+        .checkbox-button-box {
+            width: 48px;
+            height: 48px;
+            background-color: #b3b7be;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+            /* إخفاء العلامة في الحالة العادية */
+            .checkbox-button-box::before {
+                content: "";
+            }
+
+        /* عند التفعيل */
+        .checkbox-button-input:checked + .checkbox-button-box {
+            background-color: #554a35;
+        }
+
+        /* علامة ✓ تظهر فقط عند التحديد */
+        .checkbox-button-input:not(:checked) + .checkbox-button-box {
+            color: transparent;
+        }
+
+    </style>
+
+}
+
+<main>
+    <section class="add-aqar overflow-hidden">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">إضافة عقار</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">الرئيسية</li>
+                            <li class="breadcrumb-item">إضافة عقار</li>
+                            <li class="breadcrumb-item active" aria-current="page">الخطوة الأولى</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-aqar-main">
+            <div class="container">
+                <div class="section-title">
+                    <h2 class="title-1 fw-semibold">إضافة عقار</h2>
+                    <p class="text-2xl mb-0">أدخل البيانات المطلوبة لنشر عقارك</p>
+                </div>
+
+                <form asp-action="AddPropertyStepOne" method="post" class="add-aqar-form">
+                    @Html.AntiForgeryToken()
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            @Html.ValidationSummary()
+                        </div>
+                    }
+                    <input asp-for="CityName" type="hidden" id="CityName" />
+                    <input asp-for="DistrictName" type="hidden" id="DistrictName" />
+
+                    <div class="form-wrapper d-flex flex-column">
+                        <div class="form-block">
+                            <h3 class="form-block-title">المعلومات الأساسية</h3>
+
+                            <!-- سبب عرض العقار -->
+                            <div class="form-block-inner">
+                                <label class="input-label fw-medium">عرض العقار</label>
+                                <div class="form-input-list form-condition-wrap d-flex">
+                                    <label class="form-condition w-100 position-relative">
+                                        <input asp-for="Purpose" type="radio" value="2" class="visually-hidden" />
+                                        <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">للبيع</span>
+                                    </label>
+                                    <label class="form-condition w-100 position-relative">
+                                        <input asp-for="Purpose" type="radio" value="1" class="visually-hidden" />
+                                        <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">للإيجار</span>
+                                    </label>
+                                </div>
+                            </div>
+
+
+                            <!-- نوع البيع -->
+                            <div class="form-block-inner" id="sale-type-block" style="display:none;">
+                                <label class="input-label fw-medium">نوع البيع</label>
+                                <div class="form-input-list form-condition-wrap d-flex">
+                                    <label class="form-condition w-50 position-relative">
+                                        <input asp-for="SaleType" type="radio" value="1" class="visually-hidden" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">سعر ثابت</span>
+                                    </label>
+                                    <label class="form-condition w-50 position-relative">
+                                        <input asp-for="SaleType" type="radio" value="2" class="visually-hidden" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">مزاد</span>
+                                    </label>
+                                </div>
+                            </div>
+
+
+                            <!-- طريقة الدفع -->
+                            <div id="fixed-sale-details" class="form-block-inner mt-3" style="display:none;">
+                                <label class="input-label fw-medium">طريقة الدفع</label>
+                                <div class="form-input-list form-condition-wrap d-flex flex-wrap">
+                                    <label class="form-condition position-relative">
+                                        <input asp-for="PurchasePaymentType" type="radio" value="1" class="visually-hidden" />
+                                        <span class="input-field">نقداً</span>
+                                    </label>
+                                    <label class="form-condition position-relative">
+                                        <input asp-for="PurchasePaymentType" type="radio" value="2" class="visually-hidden" />
+                                        <span class="input-field">تمويل عقاري</span>
+                                    </label>
+                                    <label class="form-condition position-relative">
+                                        <input asp-for="PurchasePaymentType" type="radio" value="3" class="visually-hidden" />
+                                        <span class="input-field">نقداً + تمويل</span>
+                                    </label>
+
+                                </div>
+
+                                <div class="form-input-container mt-3">
+                                    <label class="input-label fw-medium">سعر البيع</label>
+                                    <div class="input-field rounded-3 d-flex">
+                                        <input asp-for="SalePrice" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل السعر" />
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+
+                                    <label class="checkbox-button d-flex align-items-center gap-3 mt-3">
+                                        <input asp-for="IsNegotiable" type="checkbox" class="checkbox-button-input" id="is-negotiable">
+                                        <span class="checkbox-button-box">✓</span>
+                                        <span>السعر قابل للتفاوض</span>
+                                    </label>
+
+
+
+                                </div>
+                            </div>
+
+                            <!-- نوع الإيجار -->
+                            <div id="rent-options" class="form-block-inner mt-3" style="display:none;">
+                                <label class="input-label fw-medium">نوع الإيجار</label>
+                                <div class="form-input-list form-condition-wrap d-flex gap-3 flex-wrap">
+                                    <label class="form-condition position-relative">
+                                        <input type="checkbox" id="rentMonthlyCheckbox" class="visually-hidden rent-type-checkbox" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded">شهري</span>
+                                    </label>
+                                    <label class="form-condition position-relative">
+                                        <input type="checkbox" id="rentYearlyCheckbox" class="visually-hidden rent-type-checkbox" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded">سنوي</span>
+                                    </label>
+                                </div>
+
+                                <input type="hidden" name="RentType" id="RentType" value="" />
+
+                                <div class="form-input-container mt-3" id="monthly-amount" style="display:none;">
+                                    <label class="input-label fw-medium">مبلغ الإيجار الشهري</label>
+                                    <div class="input-field rounded-3 d-flex">
+                                        <input asp-for="RentMonthlyPrice" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل المبلغ الشهري" />
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-input-container mt-3" id="yearly-amount" style="display:none;">
+                                    <label class="input-label fw-medium">مبلغ الإيجار السنوي</label>
+                                    <div class="input-field rounded-3 d-flex">
+                                        <input asp-for="RentYearlyPrice" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل المبلغ السنوي" />
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- الموقع (بشكل بسيط في هذه الخطوة) -->
+                        
+                            <div class="form-block-inner mt-4">
+                                <h4 class="form-block-inner-title" localization-key="location">تحديد موقع العقار</h4>
+                                <div class="form-input w-100">
+                                    <label asp-for="CityId" class="input-label fw-medium">المدينة</label>
+                                    <select asp-for="CityId" class="input-field w-100">
+                                        <option value="">اختر المدينة</option>
+                                        @* لا تضع أي خيارات ثابتة هنا *@
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-input-list d-flex flex-column flex-sm-row gap-3">
+                                <div class="form-input w-100">
+                                    <label asp-for="DistrictId" class="input-label fw-medium">الحي</label>
+                                    <select asp-for="DistrictId" class="input-field w-100" disabled>
+                                        <option value="">اختر الحي</option>
+                                        @* لا تضع أي خيارات ثابتة هنا *@
+                                    </select>
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                        <div class="form-btn-wrap d-flex gap-3 mt-4">
+                            <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo">التالي</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // عناصر الغرض من العقار (البيع أو الإيجار)
+            const purposeRadios = document.querySelectorAll("input[name='Purpose']");
+            const saleTypeBlock = document.getElementById("sale-type-block");
+            const fixedSaleDetails = document.getElementById("fixed-sale-details");
+            const rentOptions = document.getElementById("rent-options");
+
+            // عند تغيير غرض العقار
+            purposeRadios.forEach(radio => {
+                radio.addEventListener("change", () => {
+                    if (radio.value === "2") { // البيع
+                        saleTypeBlock.style.display = "block";
+                        rentOptions.style.display = "none";
+                    } else if (radio.value === "1") { // الإيجار
+                        saleTypeBlock.style.display = "none";
+                        fixedSaleDetails.style.display = "none";
+                        rentOptions.style.display = "block";
+                    }
+                });
+            });
+
+            // نوع البيع (ثابت أو مزاد)
+        const saleTypeRadios = document.querySelectorAll("input[name='SaleType']");
+        saleTypeRadios.forEach(radio => {
+            radio.addEventListener("change", (event) => {
+                const selected = event.target.value;
+                fixedSaleDetails.style.display = selected === "1" ? "block" : "none";
+            });
+        });
+
+            // عناصر الإيجار الشهري والسنوي
+            const rentMonthly = document.getElementById("rentMonthlyCheckbox");
+            const rentYearly = document.getElementById("rentYearlyCheckbox");
+            const rentTypeHidden = document.getElementById("RentType");
+
+            function updateRentType() {
+                const monthly = rentMonthly.checked;
+                const yearly = rentYearly.checked;
+
+                if (monthly && yearly) {
+                    rentTypeHidden.value = "3";
+                } else if (monthly) {
+                    rentTypeHidden.value = "1";
+                } else if (yearly) {
+                    rentTypeHidden.value = "2";
+                } else {
+                    rentTypeHidden.value = "";
+                }
+
+                document.getElementById("monthly-amount").style.display = monthly ? "block" : "none";
+                document.getElementById("yearly-amount").style.display = yearly ? "block" : "none";
+            }
+
+            rentMonthly.addEventListener("change", updateRentType);
+            rentYearly.addEventListener("change", updateRentType);
+
+            // تحديث أولي عند تحميل الصفحة إذا كانت checkboxes محددة مسبقًا
+            updateRentType();
+
+        //const negotiableCheckbox = document.getElementById("negotiableCheckbox");
+        //const negotiableToggle = document.getElementById("negotiableToggle");
+
+        negotiableToggle.addEventListener("click", () => {
+            negotiableCheckbox.checked = !negotiableCheckbox.checked;
+            negotiableToggle.classList.toggle("active-toggle"); // إن رغبت بتغيير شكل toggle
+        });
+
+
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]';
+            const citySelect = document.getElementById("CityId");
+            const districtSelect = document.getElementById("DistrictId");
+            const cityNameInput = document.getElementById("CityName");
+            const districtNameInput = document.getElementById("DistrictName");
+
+
+
+            districtSelect.disabled = true;
+
+            fetchCities();
+
+            function fetchCities() {
+                const url = `${apiBaseUrl}api/properties/get-cities`;
+
+                fetch(url, {
+                    headers: {
+                        "Accept-Language": "ar"
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error("خطأ في الاتصال بالخادم");
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.isSuccess && Array.isArray(data.data)) {
+                        citySelect.innerHTML = '<option value="">اختر المدينة</option>';
+                        data.data.forEach(city => {
+                            const option = document.createElement("option");
+                            option.value = city.Id;
+                            option.textContent = city.Name;
+                            citySelect.appendChild(option);
+                        });
+                    } else {
+                        alert("تعذر تحميل المدن: " + (data.message || "خطأ غير معروف"));
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                    alert("حدث خطأ أثناء جلب المدن");
+                });
+            }
+
+            citySelect.addEventListener("change", function () {
+                const cityId = citySelect.value;
+                 // خزّن اسم المدينة المختار
+                 cityNameInput.value = citySelect.options[citySelect.selectedIndex]?.text || "";
+                 // عند تغيير المدينة، امسح اسم الحي حتى يختاره المستخدم
+                 districtNameInput.value = "";
+
+                if (!cityId) {
+                    districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+                    districtSelect.disabled = true;
+                    return;
+                }
+
+                fetchDistricts(cityId);
+            });
+
+            function fetchDistricts(cityId) {
+                const url = `${apiBaseUrl}api/properties/districts/by-city?cityId=${encodeURIComponent(cityId)}`;
+
+                districtSelect.disabled = true;
+                districtSelect.innerHTML = '<option value="">تحميل...</option>';
+
+                fetch(url, {
+                    headers: {
+                        "Accept-Language": "ar"
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error("خطأ في الاتصال بالخادم");
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.isSuccess && Array.isArray(data.data)) {
+                        districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+                        data.data.forEach(district => {
+                            const option = document.createElement("option");
+                            option.value = district.Id;
+                            option.textContent = district.Name;
+                            districtSelect.appendChild(option);
+                        });
+                        districtSelect.disabled = false;
+                    } else {
+                        alert("تعذر تحميل الأحياء: " + (data.message || "خطأ غير معروف"));
+                        districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                    alert("حدث خطأ أثناء جلب الأحياء");
+                    districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+                });
+            }
+                    // خزّن اسم الحي عند تغييره
+                    districtSelect.addEventListener("change", function () {
+                         districtNameInput.value = districtSelect.options[districtSelect.selectedIndex]?.text || "";
+                    });
+
+
+        });
+    </script>
+
+}

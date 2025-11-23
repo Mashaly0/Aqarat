@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = @Localizer["PlatformPoliciesHeader"] + " - " + @Localizer["IntellectualPropertyPolicy"];
+}
+<div class="policy-content">
+    <div class="container my-4">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#0d192e;">
+                <h4 class="mb-0">
+                    <i class="bi bi-file-earmark-text"></i> @ViewData["Title"]
+                </h4>
+            </div>
+            <div class="card-body policy-content" style="line-height: 1.8; font-size: 1.05rem;">
+                @Html.Raw(ViewBag.Content)
+            </div>
+        </div>
+    </div>
+</div>

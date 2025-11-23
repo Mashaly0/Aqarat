@@ -1,0 +1,318 @@
+﻿@{
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    ViewData["ApiBaseUrl"] = apiBaseUrl;
+    ViewData["Title"] = Localizer["NafathAuthentication"];
+    Layout = "~/Views/Shared/_OnlyTopBarLayout.cshtml";
+}
+
+<style>
+    /* سبينر صغير داخل الأزرار */
+    .btn-spinner {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: .15rem solid rgba(0,0,0,.15);
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: spin .6s linear infinite;
+        vertical-align: -2px;
+        margin-inline-start: .5rem;
+    }
+
+    /* سبينر متوسط داخل أقسام الانتظار */
+    .inline-spinner {
+        display: inline-block;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: .2rem solid rgba(0,0,0,.15);
+        border-top-color: #001751;
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+        vertical-align: middle;
+        margin-inline: .5rem;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .disabled {
+        opacity: .65;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+</style>
+
+<section class="our-compare pt60 pb60">
+    <img src="~/imgs/img/hand-giving-key-real-estate-agent.png" alt="" class="login-bg-icon wow fadeInLeft" data-wow-delay="300ms" style="visibility: visible; animation-delay: 300ms; animation-name: fadeInLeft;height:100%">
+    <div class="container">
+        <div class="row wow fadeInRight" data-wow-delay="300ms" style="visibility: visible; animation-delay: 300ms; animation-name: fadeInRight;">
+            <div class="col-lg-6">
+                <div class="log-reg-form signup-modal form-style1 bgc-white p50 p30-sm default-box-shadow2 bdrs12">
+                    <div class="text-center mb40">
+                        <div class="row">
+                            <div class="col-md-6"><a href="@Url.Action("index", "Home")"><img class="mb25" src="~/imgs/logo.png" alt="" style="height:100px"></a></div>
+                            <div class="col-md-6"><img src="~/imgs/logo/unnamed.png" style="height:100px" /></div>
+                        </div>
+                        <h2>@ViewData["Title"]</h2>
+                        <p class="text">@Localizer["Nafath"]</p>
+                    </div>
+                    <div id="stepInput">
+                        <div class="mb25">
+                            <label class="form-label fw600 dark-color">@Localizer["Identity"]</label>
+                            <input type="text" id="nationalId" class="form-control mb-3" placeholder="@Localizer["Identity"]" />
+                        </div>
+                        <div class="d-grid mb20">
+                            <button id="btnSend" class="ud-btn btn-thm" type="button">@Localizer["Submit"] <i class="fal fa-arrow-right-long"></i></button>
+                        </div>
+                        <div class="d-grid mb20">
+                            <a href="@Url.Action("Index", "Home")" class="ud-btn btn-white">
+                                @Localizer["RemindMe"] <i class="fal fa-arrow-right-long"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div id="stepWaiting" class="d-none text-center">
+                        <h4 class="mb-3">جاري التحقق من الطلب عبر تطبيق نفاذ...</h4>
+                        <p>
+                            أدخل الرقم الظاهر في تطبيق نفاذ:
+                            <span id="nafathRandom" class="text-success fw-bold fs-4"></span>
+                        </p>
+                        <p>الرجاء الموافقة من خلال تطبيق نفاذ خلال <span id="timer">60</span> ثانية</p>
+                        <div id="waitingStatus" class="mt-3 text-info fw-bold" style="color:#001751!important;">
+                            ⏳ في انتظار الموافقة...
+                            <span class="inline-spinner" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    <div id="stepSuccess" class="d-none text-center">
+                        <h2 class="text-success mb-3">✅ تم التوثيق بنجاح عبر أبشر</h2>
+                        <form id="logoutForm" method="post" action="/Account/Logout">
+                            @Html.AntiForgeryToken()
+                        </form>
+                        <button id="btnLogout" class="btn btn-primary">متابعة</button>
+                    </div>
+                    <!-- الفشل -->
+                    <div id="stepFailed" class="d-none text-center">
+                        <h2 class="text-danger mb-3">❌ فشل التوثيق</h2>
+                        <p id="failMessage"></p>
+                        <button onclick="location.reload()" class="btn btn-warning">إعادة المحاولة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Toast بسيط باستخدام SweetAlert2
+        const Toast = Swal.mixin({
+          toast: true,
+          position: 'top',
+          showConfirmButton: false,
+          timer: 3500,
+          timerProgressBar: true,
+          didOpen: (t) => {
+            t.addEventListener('mouseenter', Swal.stopTimer);
+            t.addEventListener('mouseleave', Swal.resumeTimer);
+          }
+        });
+
+        // إظهار/إخفاء سبينر داخل زر
+        function toggleButtonLoading($btn, isLoading, loadingText) {
+          const $text = $btn.find(".btn-text");
+          const $spin = $btn.find(".btn-spinner");
+          if (isLoading) {
+            $btn.addClass("disabled");
+            if (loadingText) $text.data("orig", $text.text()).text(loadingText);
+            $spin.removeClass("d-none");
+          } else {
+            $btn.removeClass("disabled");
+            if ($text.data("orig")) $text.text($text.data("orig"));
+            $spin.addClass("d-none");
+          }
+        }
+    </script>
+
+    <script>
+        $(function () {
+            const apiBaseUrl = '@apiBaseUrl';
+            const token = '@Context.Session.GetString("Token")';
+            let intervalId = null;          // عداد الثواني
+            let pollingIntervalId = null;   // الاستعلام الدوري
+            let countdown = 60;
+            let inFlight = false;           // منع الإرسال المكرر
+            let pollingAttempts = 0;
+            const MAX_POLL_ATTEMPTS = 12;   // 12 محاولة × 5 ثواني = دقيقة
+
+            function setSendingState(isSending) {
+                toggleButtonLoading($("#btnSend"), isSending,  "جاري الإرسال...");
+                $("#nationalId").prop("disabled", isSending);
+            }
+
+            function showInlineInfo(msg) {
+                $("#waitingStatus").text(msg).show();
+            }
+
+            function startCountdown(seconds) {
+                countdown = seconds;
+                $("#timer").text(countdown);
+                intervalId = setInterval(() => {
+                    countdown--;
+                    $("#timer").text(countdown);
+                    if (countdown <= 0) clearInterval(intervalId);
+                }, 1000);
+            }
+
+            function stopPolling() {
+                if (pollingIntervalId) { clearInterval(pollingIntervalId); pollingIntervalId = null; }
+                if (intervalId) { clearInterval(intervalId); intervalId = null; }
+            }
+            // فتح شاشة الإدخال
+            // إرسال طلب الإنشاء
+            $("#btnSend").click(function () {
+                if (inFlight) { Toast.fire({ icon: 'info', title: 'جاري معالجة طلب سابق…' }); return; }
+
+                const nationalId = $("#nationalId").val().trim();
+                if (!nationalId) {
+                    Swal.fire({ icon: 'warning', text: 'يرجى إدخال رقم الهوية / الإقامة' });
+                    return;
+                }
+
+                inFlight = true;
+                setSendingState(true);
+
+                $.ajax({
+                    url: `${apiBaseUrl}/api/nafath/create-request`,
+                    method: "POST",
+                    headers: {
+                        "Accept-Language": $("html").attr("lang") || "ar",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    timeout: 15000, // 15 ثانية
+                    contentType: "application/json",
+                    data: JSON.stringify({ nationalId }),
+                    success: function (res) {
+                        // تحقق دفاعي
+                        if (!res || !res.data || !res.data.transId || !res.data.random) {
+                            setSendingState(false);
+                            inFlight = false;
+                            Swal.fire({ icon: 'error', text: 'استجابة غير متوقعة من الخادم.' });
+                            return;
+                        }
+
+                        const data = res.data;
+
+                        // انتقال لشاشة الانتظار
+                        $("#stepInput").addClass("d-none");
+                        $("#stepWaiting").removeClass("d-none");
+
+                        $("#nafathRandom").text(data.random);
+                        Toast.fire({ icon: 'info', title: 'تم إرسال الطلب إلى نفاذ. بانتظار الموافقة…' });
+                        showInlineInfo("⏳ في انتظار الموافقة من تطبيق نفاذ...");
+                        startCountdown(60);
+
+                        // بدء الاستعلام الدوري
+                        pollingAttempts = 0;
+                        startStatusCheck(nationalId, data.transId, data.random);
+                    },
+                    error: function (xhr, status) {
+                        setSendingState(false);
+                        inFlight = false;
+
+                        if (status === "timeout") {
+                            Toast.fire({ icon: 'error', title: 'انتهت مهلة الاتصال. تحقق من الشبكة.' });
+                        } else {
+                            const msg = xhr?.responseJSON?.message || 'فشل في بدء التوثيق.';
+                            Toast.fire({ icon: 'error', title: msg });
+                        }
+                    }
+                });
+            });
+
+            function startStatusCheck(nationalId, transId, random) {
+                pollingIntervalId = setInterval(() => {
+                    pollingAttempts++;
+
+                    $.ajax({
+                        url: `${apiBaseUrl}/api/nafath/check-status`,
+                        method: "POST",
+                        headers: {
+                            "Accept-Language": $("html").attr("lang") || "ar",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        timeout: 15000,
+                        contentType: "application/json",
+                        data: JSON.stringify({ nationalId, transId, random }),
+                        success: function (res) {
+                            const status = res?.data?.status;
+                            if (!status) return; // ننتظر محاولة قادمة
+
+                            if (status === "COMPLETED") {
+                                stopPolling();
+                                $("#stepWaiting").addClass("d-none");
+                                $("#stepSuccess").removeClass("d-none");
+
+                                // عرض رسالة نجاح بخاصية SweetAlert2
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'تم التوثيق بنجاح ✅',
+                                    text: 'سيتم تسجيل خروجك الآن لتفعيل الإعدادات الجديدة.',
+                                    showConfirmButton: false,
+                                    timer: 3000,
+                                    timerProgressBar: true
+                                });
+
+                                // تسجيل الخروج تلقائيًا بعد 3 ثواني
+                                setTimeout(() => {
+                                    const logoutToken = $('#logoutForm input[name="__RequestVerificationToken"]').val();
+                                    $.ajax({
+                                        url: "/Account/Logout",
+                                        method: "POST",
+                                        data: { __RequestVerificationToken: logoutToken },
+                                        success: function () {
+                                            window.location.href = "/"; // أو "/Account/Login"
+                                        },
+                                        error: function () {
+                                            console.error("❌ Logout failed");
+                                        }
+                                    });
+                                }, 3000);
+
+
+
+                            } else if (status === "REJECTED" || status === "EXPIRED") {
+                                stopPolling();
+                                $("#stepWaiting").addClass("d-none");
+                                $("#failMessage").text("تم رفض التوثيق أو انتهت صلاحيته.");
+                                $("#stepFailed").removeClass("d-none");
+                                inFlight = false;
+                                setSendingState(false);
+                                Toast.fire({ icon: 'warning', title: 'تم رفض التوثيق أو انتهت صلاحيته.' });
+                            } else {
+                                // لا يزال قيد الانتظار
+                                showInlineInfo("⏳ لا يزال الطلب قيد الانتظار...");
+                            }
+                        },
+                        error: function (xhr, status) {
+                            // نتابع المحاولات، ونكتفي بالتسجيل
+                            console.error("❌ Nafath Status Error:", status, xhr?.responseText);
+                        }
+                    });
+
+                    // حد أقصى للمحاولات
+                    if (pollingAttempts >= MAX_POLL_ATTEMPTS) {
+                        stopPolling();
+                        $("#stepWaiting").addClass("d-none");
+                        $("#failMessage").text("انتهى الوقت دون استجابة. يرجى المحاولة لاحقًا.");
+                        $("#stepFailed").removeClass("d-none");
+                        inFlight = false;
+                        setSendingState(false);
+                        Toast.fire({ icon: 'warning', title: 'انتهى الوقت دون استجابة. حاول لاحقًا.' });
+                    }
+                }, 5000); // كل 5 ثواني
+            }
+        });
+    </script>
+}

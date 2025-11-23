@@ -1,0 +1,160 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    ViewData["ApiBaseUrl"] = apiBaseUrl;
+}
+<main>
+    <section class="settings-area pt-4">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">إدارة الحساب</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a>الرئيسية</a></li>
+                            <li class="breadcrumb-item"><a>إدارة الحساب</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">إدارة الفواتير</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="settings-wrapper d-grid">
+                @Html.Partial("_ProfileSidebar")
+
+                <div class="settings-main">
+                    <div class="favorite-tab m-0">
+                        <div class="container">
+                            <div class="favorite-tab-wrapper nav nav-tabs border-0" id="property-manage-tab" role="tablist">
+                                <button class="nav-link d-inline-flex align-items-center fw-medium border-0 rounded-0 bg-transparent active"
+                                        id="accepted-tab" data-bs-toggle="tab" data-bs-target="#accepted"
+                                        type="button" role="tab" aria-controls="accepted" aria-selected="true">
+                                    <img src="/imgs/icons/house.png" alt="house"> إرسال تذكرة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-main-wrapper">
+                        <div class="favorite-tab-content tab-content" id="property-manage-tabContent">
+
+                            <!-- المقبولة -->
+                            <div class="tab-pane fade show active" id="accepted" role="tabpanel" aria-labelledby="accepted-tab" tabindex="0">
+                                <div class="property-manage-card-wrapper company-card-wrapper">
+                                    <div class="row">
+                                        @await Component.InvokeAsync("ContactUs")
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div> <!-- settings-main -->
+            </div> <!-- settings-wrapper -->
+        </div> <!-- container -->
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        console.log("📋 Contact Form Script Ready");
+
+        $(function () {
+            const apiBaseUrl = '@apiBaseUrl';
+            $('#contactForm').on('submit', function (e) {
+                e.preventDefault();
+
+                const $btn = $('#submitBtn');
+                const originalText = $btn.html();
+
+                const firstName = $('input[name="FirstName"]').val().trim();
+                const lastName = $('input[name="LastName"]').val().trim();
+                const phone = $('input[name="ContactPhoneNumber"]').val().trim();
+                const messageType = parseInt($('select[name="MessageType"]').val());
+                const messageBody = $('textarea[name="MessageBody"]').val().trim();
+                const userId = $('input[name="UserId"]').val();
+
+                console.log("📝 البيانات المُدخلة:", { firstName, lastName, phone, messageType, messageBody, userId });
+
+                // ✅ Validation
+                if (!firstName || !lastName || !phone || !messageBody) {
+                    Swal.fire({
+                        icon: 'warning',
+                        text: 'جميع الحقول مطلوبة!',
+                        confirmButtonText: 'موافق'
+                    });
+                    return;
+                }
+
+                const phoneRegex = /^05\d{7,8}$/;
+                if (!phoneRegex.test(phone)) {
+                    Swal.fire({
+                        icon: 'warning',
+                        text: 'رقم الجوال غير صحيح. مثال صحيح: 05XXXXXXXX',
+                        confirmButtonText: 'موافق'
+                    });
+                    return;
+                }
+
+                // ✅ نوع التذكرة
+                let messageTypeText = '';
+                switch (messageType) {
+                    case 1: messageTypeText = 'Complain'; break;
+                    case 2: messageTypeText = 'Inquiry'; break;
+                    case 3: messageTypeText = 'Others'; break;
+                    default: messageTypeText = 'Unknown';
+                }
+                console.log(`📌 نوع التذكرة: ${messageTypeText} (${messageType})`);
+
+                const data = {
+                    firstName,
+                    lastName,
+                    contactPhoneNumber: phone,
+                    messageType,
+                    messageBody,
+                    userId
+                };
+
+                console.log("🚀 إرسال إلى:", `${apiBaseUrl}/api/contact`);
+                console.log("📦 البيانات:", data);
+
+                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> جارٍ الإرسال...');
+
+                $.ajax({
+                    url: `${apiBaseUrl}/api/contact`,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    headers: {
+                        'Accept-Language': $('html').attr('lang') || 'ar'
+                    },
+                    data: JSON.stringify(data),
+                    success: function (res) {
+                        console.log("✅ النجاح:", res);
+                        Swal.fire({
+                            icon: 'success',
+                            text: res.message || 'تم إستلام رسالتك بنجاح. وسيتم التواصل معكم خلال مدة أقصاها 48 ساعة.',
+                            confirmButtonText: 'موافق'
+                        });
+                        $('#contactForm')[0].reset();
+                    },
+                    error: function (err) {
+                        console.error("❌ خطأ:", err);
+                        Swal.fire({
+                            icon: 'error',
+                            text: 'فشل في إرسال الرسالة. حاول لاحقًا.',
+                            confirmButtonText: 'موافق'
+                        });
+                    },
+                    complete: function () {
+                        $btn.prop('disabled', false).html(originalText);
+                        console.log("ℹ️ الطلب انتهى.");
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+}

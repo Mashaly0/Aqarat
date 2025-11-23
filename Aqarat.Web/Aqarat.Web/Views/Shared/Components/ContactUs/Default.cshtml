@@ -1,0 +1,39 @@
+﻿@{
+    var apiBaseUrl = ViewData["ApiBaseUrl"] as string ?? "";
+}
+<form id="contactForm" method="post" class="p-4 border rounded bg-white shadow-sm" style="border-color: #cbb07c;">
+    <div class="mb-3">
+        <label class="form-label fw-bold text-dark">الاسم الأول</label>
+        <input name="FirstName" class="form-control border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;" placeholder="أدخل اسمك الأول" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold text-dark">اسم العائلة</label>
+        <input name="LastName" class="form-control border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;" placeholder="أدخل اسم العائلة" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold text-dark">رقم الجوال</label>
+        <input name="ContactPhoneNumber" class="form-control border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;" placeholder="مثال: 05XXXXXXXX" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold text-dark">نوع الرسالة</label>
+        <select name="MessageType" class="form-select border-0 border-bottom rounded-0 shadow-none" style="border-color: #cbb07c;">
+            <option value="1">شكوى</option>
+            <option value="2">استفسار</option>
+            <option value="3">أخرى</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold text-dark">نص الرسالة</label>
+        <textarea name="MessageBody" rows="4" class="form-control border rounded shadow-sm" style="border-color: #cbb07c;" placeholder="اكتب رسالتك هنا..."></textarea>
+    </div>
+
+    <input type="hidden" name="UserId" value="@Model.UserId" />
+
+    <button type="submit" id="submitBtn" class="btn w-100" style="background-color: #cbb07c; color: #fff; font-weight: bold;">
+        <i class="bi bi-send"></i> إرسال الرسالة
+    </button>
+</form>

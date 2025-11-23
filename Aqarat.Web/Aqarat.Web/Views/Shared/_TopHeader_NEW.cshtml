@@ -1,0 +1,124 @@
+﻿@{
+    var firstName = Context.Session.GetString("FirstName");
+    var NafithApproved = Context.Session.GetString("IsVerifiedByAbsher");
+    var isLoggedIn = !string.IsNullOrEmpty(firstName);
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var isArabic = currentCulture.StartsWith("ar");
+    var otherLang = isArabic ? "en" : "ar";
+    var otherLangName = isArabic ? "English" : "العربية";
+    var flagUrl = isArabic ? Url.Content("~/imgs/img/uk.jpg") : Url.Content("~/imgs/img/saudi.png");
+    var ISHomePage = ViewContext.RouteData.Values["action"].ToString() == "Index" && ViewContext.RouteData.Values["controller"].ToString() == "Home";
+}
+
+
+<!-- Main Header Nav -->
+<header class="header-nav @(ISHomePage ? "nav-homepage-style stricky" : "nav-innerpage-style") main-menu">
+    <!-- Ace Responsive Menu -->
+    <nav class="posr">
+        <div class="container posr menu_bdrt1">
+            <div class="row align-items-center justify-content-between">
+                <div class="col-auto">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="logos mr40">
+                            <a class="header-logo logo1" href="@Url.Action("Index", "Home")"><img src="~/imgs/LogoBlack.png" style="height:60px;" alt="Header Logo"></a>
+                            <a class="header-logo logo2" href="@Url.Action("Index", "Home")"><img src="~/imgs/logo.png" style="height:60px;" alt="Header Logo"></a>
+                        </div>
+                        <!-- Responsive Menu Structure-->
+                        <ul id="respMenu" class="ace-responsive-menu" data-menu-style="horizontal">
+                            @if (isLoggedIn)
+                            {
+                                <li class="visible_list">
+                                    <a class="list-item" href="#">
+                                        <span class="title">@Localizer["Home"]</span>
+                                    </a>
+                                    <!-- Level Two-->
+                                    <ul class="sub-menu">
+                                        <li><a href="@Url.Action("Index", "Home")">@Localizer["Home"]</a></li>
+                                        @if ((await Authz.AuthorizeAsync(User, "CanAccessDashboard")).Succeeded)
+                                        {
+                                            <li>
+                                                <a asp-controller="Dashboard" asp-action="Index">@Localizer["Dashboard"]</a>
+                                            </li>
+                                        }
+
+                                        <li>
+                                            <a href="@Url.Action("Index", "Profile")">@Localizer["ManageAccount"]</a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <li><a href="@(NafithApproved == "True" ? Url.Action("AddPropertyStepOne", "Property") : Url.Action("Index", "Nafath"))">@Localizer["AddYourProperty"]</a></li>
+                                <li><a href="@(NafithApproved == "True" ? Url.Action("Create", "PropertyRequest") : Url.Action("Index", "Nafath"))">@Localizer["AddYourPropertyRequest"]</a></li>
+                                <li><a href="@(NafithApproved == "True" ? Url.Action("Index", "Advertisement") : Url.Action("Index", "Nafath"))">@Localizer["AdWithUs"]</a></li>
+                            }
+                            else
+                            {
+                                <li><a href="@Url.Action("Index", "Home")">@Localizer["Home"]</a></li>
+                                <li><a href="@Url.Action("Index", "Property")">@Localizer["Properties"]</a></li>
+                                <li><a href="@Url.Action("Terms", "Policy")" target="_blank">@Localizer["TermsAndConditions"]</a></li>
+                                <li><a href="@Url.Action("Privacy", "Policy")" target="_blank">@Localizer["PrivacyPolicy"]</a></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="d-flex align-items-center">
+                        @if (isLoggedIn)
+                        {
+                            <a class="me-2 login-info d-flex align-items-center" href="@Url.Action("Index", "ManageAccount")" role="button"><i class="far fa-user-circle fz16 me-2"></i> <span class="d-none d-xl-block">@Localizer["Welcome"], @firstName</span></a>
+                            <a class="me-2 login-info d-flex align-items-center" href="@Url.Action("Login", "Account")" role="button"><i class="far fa-right-from-bracket fz16 me-2"></i> <span class="d-none d-xl-block">@Localizer["Logout"]</span></a>
+                        }
+                        else
+                        {
+                            <a class="login-info d-flex align-items-center" href="@Url.Action("Login", "Account")" role="button"><i class="far fa-user-circle fz16 me-2"></i> <span class="d-none d-xl-block">Login / Register</span></a>
+                        }
+                        <a class="login-info add-property d-flex align-items-center" href="/Culture/SetLanguage?culture=@otherLang">
+                            <img src="@flagUrl" alt="flag" width="24">&nbsp;<span>@otherLang.ToUpper()</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+<!-- Signup Modal -->
+<!-- Advance Feature Modal Start -->
+<!-- Advance Feature Modal End -->
+
+<div class="hiddenbar-body-ovelay"></div>
+
+<!-- Mobile Nav  -->
+<div id="page" class="mobilie_header_nav stylehome1">
+    <div class="mobile-menu">
+        <div class="header innerpage-style">
+            <div class="menu_and_widgets">
+                <div class="mobile_menu_bar d-flex justify-content-between align-items-center">
+                    <a class="menubar" href="#menu"><img src="~/NewDesigan/images/mobile-dark-nav-icon.svg" alt=""></a>
+                    <a class="mobile_logo" href="#"><img src="~/NewDesigan/images/header-logo2.svg" alt=""></a>
+                    <a href="page-login.html"><span class="icon fz18 far fa-user-circle"></span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /.mobile-menu -->
+    <nav id="menu" class="">
+        <ul>
+            <li><a href="@Url.Action("Index", "Home")">@Localizer["Home"]</a></li>
+            <li><a href="@Url.Action("AddPropertyStepOne", "Property")">@Localizer["AddYourProperty"]</a></li>
+            <li><a href="@Url.Action("Create", "PropertyRequest")">@Localizer["AddYourPropertyRequest"]</a></li>
+            <li><a href="@Url.Action("Index", "Advertisement")">@Localizer["AdWithUs"]</a></li>
+            @if ((await Authz.AuthorizeAsync(User, "CanAccessDashboard")).Succeeded)
+            {
+                <li>
+                    <a asp-controller="Dashboard" asp-action="Index">@Localizer["Dashboard"]</a>
+                </li>
+            }
+            @if (isLoggedIn)
+            {
+                <li>
+                    <a href="@Url.Action("Index", "Profile")">@Localizer["ManageAccount"]</a>
+                </li>
+            }
+            <!-- Only for Mobile View -->
+        </ul>
+    </nav>
+</div>

@@ -1,0 +1,242 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@using Aqarat.Web.Helpers
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["AllPropertyRequests"];
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var token = Context.Session.GetString("Token") ?? "";
+    var backTo = (Context.Request.Path + Context.Request.QueryString).ToString();
+    var encodedBackTo = Uri.EscapeDataString(backTo);
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+    <style>
+        .sidebar-nav-highlighted::after {
+            content: "";
+            width: 4px;
+            height: 100%;
+            background-color: #cab07d;
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-radius: 0 4px 4px 0;
+            opacity: 1;
+            transition: all 0.3s;
+        }
+    </style>
+
+    <style>
+        .dataTables_filter input,
+        .dataTables_length select {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+}
+
+<h1 class="display-6 p-4">@Localizer["AllPropertyRequests"]</h1>
+
+<div class="dashboard-wrapper">
+    <div class="row">
+        <div class="container mt-4">
+            <table id="requestsTable" class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>الغرض</th>
+                        <th>النطاق السعري</th>
+                        <th>نوع الدفع</th>
+                        <th>المساحة المطلوبة</th>
+                        <th>التصنيف</th>
+                        <th>النوع</th>
+                        <th>المدينة</th>
+                        <th>الأحياء</th>
+                        <th>رقم الهاتف</th>
+                        <th>رقم الواتساب</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const token = '@token';
+            const apiBaseUrl = '@apiBaseUrl';
+            const encodedReturnUrl = '@encodedBackTo';
+
+            const table = $('#requestsTable').DataTable({
+                serverSide: false,
+                processing: true,
+                ajax: {
+                    url: `${apiBaseUrl}/api/web-dashboard/get-all-property-requests-simple`,
+                    type: 'GET',
+                    dataSrc: 'data',
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+                        xhr.setRequestHeader('Accept-Language', 'ar');
+                        xhr.setRequestHeader('Required-Type', 'AllPropertyRequests'); // أو PendingPropertyRequests
+                    }
+                },
+                columns: [
+                    { data: 'id' },
+                    {
+                        data: 'purpose',
+                        render: function (data) {
+                            if (data === 1) return 'شراء';
+                            if (data === 2) return 'استئجار';
+                            return '-';
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function (data) {
+                            return `
+                                شهري: ${data.minMonthlyRent ?? '-'} - ${data.maxMonthlyRent ?? '-'}<br>
+                                سنوي: ${data.minYearlyRent ?? '-'} - ${data.maxYearlyRent ?? '-'}<br>
+                                شراء: ${data.minPurchasePrice ?? '-'} - ${data.maxPurchasePrice ?? '-'}
+                            `;
+                        }
+                    },
+                    {
+                        data: 'purchasePaymentType',
+                        render: function (data) {
+                            if (data === 1) return 'نقدي';
+                            if (data === 2) return 'أقساط';
+                            if (data === 3) return 'نقدي + أقساط';
+                            return '-';
+                        }
+                    },
+                    { data: 'requiredArea', defaultContent: '-' },
+                    { data: 'propertyCategoryName', defaultContent: '-' },
+                    { data: 'propertyTypeName', defaultContent: '-' },
+                    { data: 'cityName', defaultContent: '-' },
+                    {
+                        data: 'districtNames',
+                        render: function (data) {
+                            return data && data.length > 0 ? data.join(', ') : '-';
+                        }
+                    },
+                    { data: 'contactPhoneNumber', defaultContent: '-' },
+                    { data: 'whatsAppNumber', defaultContent: '-' },
+
+                    // 🔷 الحالة مع dropdown
+                    {
+                        data: 'status',
+                        render: function (data, type, row) {
+                            return `
+                                <select class="form-select form-select-sm status-dropdown" data-id="${row.id}">
+                                    <option value="0" ${data === 0 ? 'selected' : ''}>تحت المراجعة</option>
+                                    <option value="1" ${data === 1 ? 'selected' : ''}>مقبول</option>
+                                    <option value="2" ${data === 2 ? 'selected' : ''}>مرفوض</option>
+                                </select>
+                            `;
+                        }
+                    },
+
+                    // 🔷 العمليات
+                    {
+                        data: 'id',
+                        render: function (id) {
+                            return `
+                                <a href="/PropertyRequest/Edit/${id}?returnUrl=${encodedReturnUrl}" target="_blank" class="btn btn-sm btn-warning">📝 تعديل</a>
+                            `;
+                        }
+                    }
+                ],
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/ar.json'
+                }
+            });
+
+            // 🔷 لا توجد سجلات
+            $('#requestsTable').on('xhr.dt', function (e, settings, json, xhr) {
+                if (json && json.data && json.data.length === 0) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'لا توجد طلبات',
+                        text: 'لم يتم العثور على أي سجلات!',
+                        confirmButtonText: 'حسنًا'
+                    });
+                }
+            });
+
+            // 🔷 تغيير الحالة
+            $('#requestsTable').on('change', '.status-dropdown', function () {
+                const id = $(this).data('id');
+                const newStatus = $(this).val();
+
+                Swal.fire({
+                    title: 'تأكيد',
+                    text: 'هل أنت متأكد من تغيير الحالة؟',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'نعم',
+                    cancelButtonText: 'إلغاء'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: `${apiBaseUrl}/api/web-dashboard/update-status`,
+                            type: 'POST',
+                            contentType: 'application/json',
+                            headers: {
+                                'Authorization': `Bearer ${token}`,
+                                'Accept-Language': 'ar'
+                            },
+                            data: JSON.stringify({
+                                requiredType: 'PropertyRequest',
+                                id: id,
+                                newStatus: parseInt(newStatus)
+                            }),
+                            success: function (response) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'تم',
+                                    text: response.message || 'تم تحديث الحالة بنجاح'
+                                });
+                            },
+                            error: function (xhr) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'خطأ',
+                                    text: xhr.responseJSON?.message || 'حدث خطأ أثناء التحديث'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // 🔷 حذف
+            $('#requestsTable').on('click', '.delete-request', function () {
+                const id = $(this).data('id');
+
+                Swal.fire({
+                    title: 'تأكيد',
+                    text: 'هل أنت متأكد أنك تريد حذف هذا الطلب؟',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'نعم، احذف',
+                    cancelButtonText: 'إلغاء'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        console.log(`🗑 حذف الطلب: ${id}`);
+                        Swal.fire('✅', 'تم الحذف (وهمية)', 'success');
+                        // هنا يمكنك لاحقًا ربط API الحذف
+                    }
+                });
+            });
+        });
+    </script>
+}

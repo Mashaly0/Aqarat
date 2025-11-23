@@ -1,0 +1,10 @@
+.auctions-area .container,
+.properties-area .container,
+.partners-area .container {
+  overflow-x: hidden !important;
+}
+
+.owl-carousel,
+.bx-wrapper {
+  direction: ltr !important;
+}

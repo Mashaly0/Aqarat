@@ -1,0 +1,333 @@
+﻿@model Aqarat.Web.DTOs.CreateAdvertisementDto
+
+
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+}
+
+
+@section Styles {
+
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css" rel="stylesheet"> <!-- Theme أنيق -->
+    <style>
+        .flatpickr-calendar {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .flatpickr-day.today {
+            background-color: #cbb07c !important; /* الذهبي */
+            color: #fff;
+        }
+
+        .flatpickr-day.selected {
+            background-color: #cbb07c !important; /* الأزرق الداكن */
+            color: #fff;
+        }
+    </style>
+
+    <style>
+        /* خلفية أسماء أيام الأسبوع */
+        span.flatpickr-weekday {
+            background-color: #cbb07c !important;
+            color: white !important;
+        }
+
+        /* خلفية القائمة المنسدلة للشهور */
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            background-color: #cbb07c !important;
+            color: white !important;
+        }
+
+        /* خلفية النص في الشريط العلوي */
+        .flatpickr-current-month {
+            background-color: #cbb07c !important;
+            color: white !important;
+        }
+
+        /* خلفية شريط الشهور بالكامل */
+        .flatpickr-months .flatpickr-month {
+            background-color: #cbb07c !important;
+            color: white !important;
+        }
+
+        .flatpickr-weekdays{
+            background-color: #cbb07c !important;
+        }
+    </style>
+
+
+
+    <style>
+            .upload-box .upload-placeholder {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: #999;
+                font-size: 1.2rem;
+            }
+
+    </style>
+
+}
+
+<main>
+    <!--
+       -----------------------------------
+       add aqar section start here
+       -----------------------------------
+       -->
+    <section class="add-aqar add-ad overflow-hidden">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">أعلن معنا</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">الرئيسية</li>
+                            <li class="breadcrumb-item active" aria-current="page">أعلن معنا</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <div class="add-aqar-main">
+            <div class="container">
+                <div class="section-title">
+                    <h2 class="title-1 fw-semibold">إضافة إعلان</h2>
+                    <p class="text-2xl mb-0">أدخل البيانات المطلوبة لنشر إعلانك</p>
+                </div>
+                <form asp-action="Index" method="post" enctype="multipart/form-data" class="add-aqar-form">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-wrapper d-flex flex-column">
+                        <div class="form-block">
+                            <div class="form-block-wrapper d-flex flex-column">
+                                <div class="form-block-inner">
+                                    <h4 class="form-block-inner-title">معلومات الإعلان</h4>
+                                    <div class="form-input-list d-flex flex-column">
+                                        
+                                        
+                                        <div class="form-input-container">
+                                            <label class="input-label fw-medium">مكان الإعلان</label>
+                                            <div class="property-type-list form-condition-wrap d-flex ">
+                                                <label class="form-condition w-100 position-relative">
+                                                    <input type="radio" asp-for="Position" value="1" class="visually-hidden">
+                                                    <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">أعلى الموقع</span>
+                                                </label>
+                                                <label class="form-condition w-100 position-relative">
+                                                    <input type="radio" asp-for="Position" value="2" class="visually-hidden">
+                                                    <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">أسفل الموقع</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+
+
+
+                                        <div class="upload-container">
+                                            <label class="input-label fw-medium">صورة الإعلان</label>
+                                            <div class="upload-wrapper image-upload-wrapper d-flex flex-column gap-3">
+                                                <div class="upload-box image-upload-box position-relative d-flex flex-column align-items-center justify-content-center rounded-1">
+                                                    <input asp-for="ImageFile" type="file" id="ad-image" accept="image/*"
+                                                           class="upload-input image-upload-input position-absolute top-0 start-0 w-100 h-100 opacity-0" title="upload input">
+                                                    <div id="ad-image-preview" class="upload-placeholder d-flex flex-column align-items-center justify-content-center text-center">
+                                                        <img src="/imgs/icons/img-placeholder.svg" alt="image placeholder" id="ad-image-placeholder">
+                                                        <p>إضافة صورة</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p class="upload-info mb-0">عدد الصور المسموح به: <span>1 صورة</span></p>
+                                        </div>
+
+
+
+
+
+
+                                        <div class="form-input-container">
+                                            <label for="ad-link" class="input-label fw-medium">رابط الضغط على الإعلان <span>(اختياري)</span></label>
+                                            <div class="form-input">
+                                                <input type="text" placeholder="ادخل الرابط" id="ad-link" asp-for="ClickUrl" class="input-field w-100 rounded-3">
+                                            </div>
+                                        </div>
+                                        <div class="form-block-inner mt-3">
+                                            <label class="input-label fw-medium">مدة الإعلان</label>
+                                            <select id="AdDuration" class="input-field w-100">
+                                                <option value="">اختر المدة</option>
+                                                <option value="1">يوم واحد</option>
+                                                <option value="7">أسبوع</option>
+                                                <option value="30">شهر</option>
+                                                <option value="custom">مدة أخرى</option>
+                                            </select>
+                                        </div>
+                                        <input type="hidden" name="DurationInDays" id="DurationInDaysHidden" />
+                                        <div class="form-block-inner mt-3" id="CustomDaysBlock" style="display:none;">
+                                            <label class="input-label fw-medium">أدخل عدد الأيام</label>
+                                            <input type="number" id="CustomDaysInput" name="CustomDays" min="1" class="input-field w-100" placeholder="عدد الأيام">
+                                        </div>
+
+                                        <div class="form-block-inner mt-3">
+                                            <label class="input-label fw-medium">تكلفة الإعلان</label>
+                                            <div class="input-field w-100 d-flex align-items-center justify-content-between">
+                                                <span id="AdCost" class="fw-bold">0.00</span>
+                                                <span>ر.س</span>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="form-input-container">
+                                            <label class="input-label fw-medium">تاريخ بدء الإعلان</label>
+                                            <div class="input-field rounded-3 d-flex position-relative">
+                                                <span class="input-icon position-absolute top-50 translate-middle-y">
+                                                    <img src="/imgs/icons/calendar.svg" alt="calendar">
+                                                </span>
+                                                <input asp-for="StartDate" type="text" id="AdDate" class="w-100 border-0 bg-transparent p-0" placeholder="اختر التاريخ">
+                                            </div>
+                                        </div>
+
+
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-block">
+                            <div class="form-block-wrapper d-flex flex-column">
+                                <div class="form-block-inner">
+                                    <h4 class="form-block-inner-title">الشروط والاحكام</h4>
+                                    <label class="form-condition position-relative d-flex align-items-center">
+                                        <input type="checkbox" class="visually-hidden">
+                                        <div class="checkbox d-flex align-items-center justify-content-center flex-shrink-0"><i class="fa-regular fa-check"></i></div>
+                                        <div><span>الموافقة على</span> <a href="">شروط الاستخدام</a> و <a href="#">سياسة الخصوصية</a></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-footer d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pt-md-4 pt-lg-5">
+                            <div class="form-footer-amount">
+                                <h2 class="fw-bold">تكلفة الإعلان</h2>
+                                <h3 class="amount__text d-flex align-items-center gap-2 fw-bold">0.00 <span class="fw-semibold">ر.س</span></h3>
+                            </div>
+                            <!-- زر الإرسال -->
+                            <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo">
+                                الدفع ونشر الإعلان
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!--
+       -----------------------------------
+       add aqar section end here
+       -----------------------------------
+       -->
+</main>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            flatpickr("#AdDate", {
+                dateFormat: "Y-m-d",
+                locale: "ar",
+                minDate: new Date().fp_incr(3), // ⬅️ يبدأ من بعد 3 أيام
+                disableMobile: true // لا يستخدم تاريخ الهاتف البسيط
+            });
+        });
+    </script>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const durationSelect = document.getElementById("AdDuration");
+            const customDaysBlock = document.getElementById("CustomDaysBlock");
+            const customDaysInput = document.getElementById("CustomDaysInput");
+            const adCost = document.getElementById("AdCost");
+            const dailyRate = 50;
+
+            // عند التغيير في القائمة
+            durationSelect.addEventListener("change", function () {
+                if (this.value === "custom") {
+                    customDaysBlock.style.display = "block";
+                    customDaysInput.value = ""; // ابدأ من الصفر
+                    updateHidden("");
+                    updateCost(0);
+                } else {
+                    customDaysBlock.style.display = "none";
+                    updateHidden(this.value);
+                    updateCost(this.value);
+                }
+            });
+
+            // عند كتابة عدد أيام مخصص
+            customDaysInput.addEventListener("input", function () {
+                updateHidden(this.value);
+                updateCost(this.value);
+            });
+
+            // في حالة إرسال النموذج
+            const form = document.querySelector("form");
+            form.addEventListener("submit", function () {
+                if (durationSelect.value === "custom") {
+                    updateHidden(customDaysInput.value);
+                }
+            });
+
+            function updateHidden(value) {
+                // اجعل value دائمًا في الـinput المخفي (المرتبط بـasp-for)
+                document.querySelector('[name="DurationInDays"]').value = value;
+            }
+
+            function updateCost(days) {
+                const validDays = parseInt(days) || 0;
+                adCost.textContent = (validDays * dailyRate).toFixed(2);
+            }
+        });
+    </script>
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const fileInput = document.getElementById("ad-image");
+            const previewDiv = document.getElementById("ad-image-preview");
+            const placeholderImg = document.getElementById("ad-image-placeholder");
+
+            fileInput.addEventListener("change", function () {
+                const file = this.files[0];
+                if (!file) {
+                    // لو ألغى الاختيار
+                    resetPreview();
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewDiv.innerHTML = `
+                        <img src="${e.target.result}" alt="Ad Image" class="img-fluid rounded" style="max-height: 300x;">
+                    `;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            function resetPreview() {
+                previewDiv.innerHTML = `
+                    <img src="/imgs/icons/img-placeholder.svg" alt="image placeholder" id="ad-image-placeholder">
+                    <p>إضافة صورة</p>
+                `;
+            }
+        });
+    </script>
+
+
+
+
+}

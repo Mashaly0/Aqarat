@@ -1,0 +1,49 @@
+﻿@{
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var isArabic = currentCulture.StartsWith("ar");
+    var otherLang = isArabic ? "en" : "ar";
+    var otherLangName = isArabic ? "English" : "العربية";
+    var flagUrl = isArabic ? Url.Content("~/imgs/img/saudi.png") : Url.Content("~/imgs/img/uk.jpg");
+}
+<!-- header-area start -->
+<header class="header-area">
+    <!-- Top bar -->
+    <div class="header-top d-none d-md-block">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between">
+
+                <!-- Social Icons -->
+                <ul class="social__link__list d-flex align-items-center">
+                    <li><a title="tiktok" href="https://www.tiktok.com/@@m_aqrat" target="_blank"><i class="fa-brands fa-tiktok"></i></a></li>
+                    <li><a title="facebook" href="https://www.facebook.com/profile.php?id=61577913794436" target="_blank"><i class="fa-brands fa-facebook-f"></i></a></li>
+                    <li><a title="twitter" href="https://x.com/M_AQRAT" target="_blank"><i class="fa-brands fa-x-twitter"></i></a></li>
+                    <li><a title="snapchat" href="https://www.snapchat.com/@@m_aqrat?share_id=sUmyXs0R-io&locale=ar-EG" target="_blank"><i class="fa-brands fa-snapchat"></i></a></li>
+                    <li><a title="instagram" href="https://www.instagram.com/m_aqrat" target="_blank"><i class="fa-brands fa-instagram"></i></a></li>
+                </ul>
+
+                <!-- Language Switcher -->
+                <div class="position-relative">
+                    <div class="dropdown">
+                        <button class="btn btn-sm text-white fw-semibold d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                            <img src="@flagUrl" alt="flag" width="24">
+                            <span>@currentCulture.ToUpper()</span>
+                            <i class="fa-solid fa-angle-down"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end text-end">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="/Culture/SetLanguage?culture=@otherLang">
+                                    <img src="@(otherLang == "ar" ? Url.Content("~/imgs/img/saudi.png") : Url.Content("~/imgs/img/uk.jpg"))" alt="flag" width="20">
+                                    <span>@otherLangName</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+
+</header>

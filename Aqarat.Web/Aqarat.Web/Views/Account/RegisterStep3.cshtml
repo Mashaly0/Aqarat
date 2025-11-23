@@ -1,0 +1,59 @@
+﻿@model RegisterStep3ViewModel
+@inject Aqarat.Web.Services.Sessions.AuthSessionManager authSession
+
+@{
+    Layout = "~/Views/Shared/_OnlyTopBarLayout.cshtml";
+    var userId = authSession.Get()?.UserId ?? "";
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = isArabic ? "رفع الشهادات" : "Upload Certificates";
+}
+
+<main>
+    <div class="container my-5">
+        <h2 class="text-center">@ViewData["Title"]</h2>
+        <p class="text-center">
+            @(isArabic ? "يرجى إدخال أرقام الشهادات لكل رخصة لديك" : "Please enter your certificate numbers for each license you own")
+        </p>
+
+        <!-- ✅ عرض UserId مؤقتًا لأغراض التأكيد أثناء التطوير -->
+        @if (string.IsNullOrEmpty(userId))
+        {
+            <div class="alert alert-danger text-center">⚠️ لم يتم العثور على UserId في الجلسة</div>
+        }
+
+        <form asp-action="RegisterStep3" method="post">
+            @Html.AntiForgeryToken()
+
+            <!-- ✅ إصلاح حقل UserId -->
+            <input asp-for="UserId" type="hidden" />
+
+            <!-- ✅ عرض الأخطاء العامة -->
+            @Html.ValidationSummary(true, "", new { @class = "text-danger text-center" })
+
+            @for (int i = 0; i < Model.Certificates.Count; i++)
+            {
+                <div class="form-floating mb-3">
+                    <input type="hidden" asp-for="Certificates[@i].LicenseId" />
+                    <input type="text" class="form-control" asp-for="Certificates[@i].CertificateNumber"
+                           placeholder="@(isArabic ? "رقم الشهادة" : "Certificate Number")" />
+                    <label>@Model.Certificates[i].LicenseName</label>
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary w-100">
+                @(isArabic ? "إرسال" : "Submit")
+            </button>
+        </form>
+
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // إيقاف jQuery validation عند تحميل الصفحة
+        $(function () {
+            $("form").removeData("validator");
+            $("form").removeData("unobtrusiveValidation");
+        });
+    </script>
+}

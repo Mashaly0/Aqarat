@@ -1,0 +1,725 @@
+﻿@model Aqarat.Web.ViewModels.SubmitBulkRatingsViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["Dashboard"];
+    //var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var firstname = Context.Session.GetString("FirstName");
+    var lastName = Context.Session.GetString("LastName");
+
+}
+
+@section Styles {
+
+
+
+}
+
+<div class="dashboard-body-top d-flex align-items-center justify-content-between gap-3 flex-wrap">
+    <div class="user-welcome">
+        <h5>أهلاً، @firstname @lastName</h5>
+        <p class="mb-0 text-capitalize">مرحبا بك في لوحة تحكم MAQRAT</p>
+    </div>
+    <div class="date-input position-relative">
+        <span class="calendar-icon d-flex position-absolute top-50 translate-middle-y"><img src="~/imgs/icons/calendar-2.svg" alt="calendar"></span>
+        <input type="text" title="select date" class="date-input-field w-100 rounded-3 bg-white border-0">
+    </div>
+</div>
+<div class="dashboard-wrapper">
+    <div class="row">
+        <div class="col-md-6 col-xxl-8">
+            <div class="dashboard-widget welcome-widget bg-white rounded d-flex align-items-center justify-content-between gap-3 h-100">
+                <div class="qr-code-container">
+                    <h6 class="qr-code-title text-center mb-2 pb-1">مسح QR Code</h6>
+                    <img src="~/imgs/img/qr-code.png" alt="qr-code" class="qr-code w-100">
+                    <a href="#" class="download-btn theme-btn sm d-flex align-items-center justify-content-center rounded-1 w-100 text-capitalize fw-medium">تحميل</a>
+                </div>
+                <img src="~/imgs/img/house.png" alt="house" class="welcome-widget-thumb">
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-4">
+            <div class="dashboard-widget-wrapper h-100">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="dashboard-widget info-widget bg-white rounded h-100">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/megaphone.svg" alt="megaphone">
+                            </div>
+                            <h6 class="widget-title fw-normal">إعلانات مضافة من المكتب</h6>
+                            <span class="widget-number d-block fw-medium">500</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="dashboard-widget info-widget bg-white rounded h-100">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/alarm-on.svg" alt="alarm-on">
+                            </div>
+                            <h6 class="widget-title fw-normal">إعلانات معروضة حالياً</h6>
+                            <span class="widget-number d-block fw-medium">500</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="dashboard-widget info-widget bg-white rounded h-100">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/document-search.svg" alt="document search">
+                            </div>
+                            <h6 class="widget-title fw-normal">اعلانات قيد المراجعة</h6>
+                            <span class="widget-number d-block fw-medium">500</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="dashboard-widget info-widget bg-white rounded h-100">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/off-stopwatch.svg" alt="off stopwatch">
+                            </div>
+                            <h6 class="widget-title fw-normal">اعلانات انتهت مدتها</h6>
+                            <span class="widget-number d-block fw-medium">500</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-4">
+            <div class="dashboard-widget order-statistics bg-white rounded h-100">
+                <div class="widget-header">
+                    <h6 class="widget-title mb-0">العقارات</h6>
+                </div>
+                <div class="widget-body widget-info-items d-flex flex-column gap-4">
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/house-for-sale.svg" alt="house for sale">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">للايجار</h6>
+                        </div>
+                        <span class="widget-info-item-num">500</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/house-key.svg" alt="house key">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">للبيع</h6>
+                        </div>
+                        <span class="widget-info-item-num">200</span>
+                    </div>
+                    <div class="widget-info-item special-offer d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded position-relative">
+                                <img src="~/imgs/icons/building2.svg" alt="building">
+                                <img src="~/imgs/icons/star.svg" alt="star" class="star-icon position-absolute">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">المميزة</h6>
+                        </div>
+                        <span class="widget-info-item-num">500</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/estate-agreement.svg" alt="estate-agreement">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">تم بيعها</h6>
+                        </div>
+                        <span class="widget-info-item-num">20</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/home-add.svg" alt="house add">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">المضافه حديثا</h6>
+                        </div>
+                        <span class="widget-info-item-num">50</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/document-search.svg" alt="document search">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">قيد المراجعة</h6>
+                        </div>
+                        <span class="widget-info-item-num">10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-4">
+            <div class="dashboard-widget order-statistics bg-white rounded h-100">
+                <div class="widget-header">
+                    <h6 class="widget-title mb-0">المزادات</h6>
+                </div>
+                <div class="widget-body widget-info-items d-flex flex-column gap-4">
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/auction.svg" alt="auction">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">جارية الآن</h6>
+                        </div>
+                        <span class="widget-info-item-num">5</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/off-stopwatch.svg" alt="off-stopwatch">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">المنتهية</h6>
+                        </div>
+                        <span class="widget-info-item-num">20</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/timer.svg" alt="timer">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">لم تبدأ بعد</h6>
+                        </div>
+                        <span class="widget-info-item-num">6</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/document-search.svg" alt="document search">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">قيد المراجعة</h6>
+                        </div>
+                        <span class="widget-info-item-num">6</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/approve-file.svg" alt="approve-file">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">المقبولة</h6>
+                        </div>
+                        <span class="widget-info-item-num">20</span>
+                    </div>
+                    <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                <img src="~/imgs/icons/add-group.svg" alt="add group">
+                            </div>
+                            <h6 class="widget-info-item-title mb-0">المشارك فيها</h6>
+                        </div>
+                        <span class="widget-info-item-num">20</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-4">
+            <div class="dashboard-widget user-activity bg-white rounded h-100">
+                <div class="widget-header d-flex align-items-center justify-content-between gap-3">
+                    <h6 class="widget-title mb-0">المكاتب الفرعية</h6>
+                    <button type="button" title="action" class="widget-header-action-btn d-flex align-items-center justify-content-center"><i class="fa-regular fa-ellipsis-vertical"></i></button>
+                </div>
+                <div class="widget-table-container">
+                    <table class="widget-table w-100">
+                        <thead>
+                            <tr>
+                                <th class="fw-semibold">المكتب</th>
+                                <th class="fw-semibold text-center">العقارات</th>
+                                <th class="fw-semibold text-center">المزادات</th>
+                                <th class="fw-semibold text-center">العمولات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>مكتب المتميز</span>
+                                </td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500.00 ر.س</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>مكتب المتميز</span>
+                                </td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500.00 ر.س</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>مكتب المتميز</span>
+                                </td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500.00 ر.س</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>مكتب المتميز</span>
+                                </td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500.00 ر.س</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>مكتب المتميز</span>
+                                </td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">500.00 ر.س</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-4">
+            <div class="dashboard-widget bg-white rounded h-100">
+                <div class="widget-header d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <h6 class="widget-title mb-0">المكاتب الفرعية</h6>
+                        <p class="fw-medium mb-0">إجمالي المشاهدات 4000 مشاهدة</p>
+                    </div>
+                    <button type="button" title="action" class="widget-header-action-btn d-flex align-items-center justify-content-center"><i class="fa-regular fa-ellipsis-vertical"></i></button>
+                </div>
+                <div class="widget-body">
+                    <div class="chart-container d-flex align-items-center">
+                        <canvas id="chart1" width="88" height="88"></canvas>
+                        <div class="legend flex-grow-1 d-flex flex-column gap-2">
+                            <div class="legend-item d-flex align-items-center gap-1">
+                                <div class="legend-item-left flex-grow-1 d-flex align-items-center">
+                                    <div class="color-dot" style="background-color: #554A35;"></div>
+                                    <span>العقارات</span>
+                                </div>
+                                <div class="percentage d-flex align-items-center gap-1"><span>54%</span><span class="arrow-up"><i class="fa-regular fa-arrow-up"></i></span></div>
+                            </div>
+                            <div class="legend-item d-flex align-items-center gap-1">
+                                <div class="legend-item-left flex-grow-1 d-flex align-items-center">
+                                    <div class="color-dot" style="background-color: #EFE7D7;"></div>
+                                    <span>المزادات</span>
+                                </div>
+                                <div class="percentage d-flex align-items-center gap-1"><span>54%</span><span class="arrow-up"><i class="fa-regular fa-arrow-up"></i></span></div>
+                            </div>
+                            <div class="legend-item d-flex align-items-center gap-1">
+                                <div class="legend-item-left flex-grow-1 d-flex align-items-center">
+                                    <div class="color-dot" style="background-color: #CAB07D;"></div>
+                                    <span>الإعلانات</span>
+                                </div>
+                                <div class="percentage d-flex align-items-center gap-1"><span>26%</span><span class="arrow-down"><i class="fa-regular fa-arrow-down"></i></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="widget-info-items d-flex flex-column py-3">
+                        <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                    <img src="~/imgs/icons/building2.svg" alt="building">
+                                </div>
+                                <h6 class="widget-info-item-title mb-0">العقارات</h6>
+                            </div>
+                            <span class="widget-info-item-num">82.5k</span>
+                        </div>
+                        <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                    <img src="~/imgs/icons/real-estate-law.svg" alt="real-estate-law">
+                                </div>
+                                <h6 class="widget-info-item-title mb-0">المزادات</h6>
+                            </div>
+                            <span class="widget-info-item-num">23.8k</span>
+                        </div>
+                        <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                    <img src="~/imgs/icons/megaphone.svg" alt="megaphone">
+                                </div>
+                                <h6 class="widget-info-item-title mb-0">الإعلانات</h6>
+                            </div>
+                            <span class="widget-info-item-num">849</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-4">
+            <div class="dashboard-widget bg-white rounded h-100">
+                <div class="widget-header d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <h6 class="widget-title mb-0">عدد التفاعلات</h6>
+                        <p class="fw-medium mb-0">إجمالي التفاعلات 4000 تفاعل</p>
+                    </div>
+                    <button type="button" title="action" class="widget-header-action-btn d-flex align-items-center justify-content-center"><i class="fa-regular fa-ellipsis-vertical"></i></button>
+                </div>
+                <div class="widget-body">
+                    <div class="chart-container d-flex align-items-center">
+                        <canvas id="chart2" width="88" height="88"></canvas>
+                        <div class="legend flex-grow-1 d-flex flex-column gap-2">
+                            <div class="legend-item d-flex align-items-center gap-1">
+                                <div class="legend-item-left flex-grow-1 d-flex align-items-center">
+                                    <div class="color-dot" style="background-color: #29A71A;"></div>
+                                    <span>زر الواتساب</span>
+                                </div>
+                                <div class="percentage d-flex align-items-center gap-1"><span>54%</span><span class="arrow-up"><i class="fa-regular fa-arrow-up"></i></span></div>
+                            </div>
+                            <div class="legend-item d-flex align-items-center gap-1">
+                                <div class="legend-item-left flex-grow-1 d-flex align-items-center">
+                                    <div class="color-dot" style="background-color: #CBB07D;"></div>
+                                    <span>زر الاتصال</span>
+                                </div>
+                                <div class="percentage d-flex align-items-center gap-1"><span>54%</span><span class="arrow-up"><i class="fa-regular fa-arrow-up"></i></span></div>
+                            </div>
+                            <div class="legend-item d-flex align-items-center gap-1">
+                                <div class="legend-item-left flex-grow-1 d-flex align-items-center">
+                                    <div class="color-dot" style="background-color: #000000A3;"></div>
+                                    <span>عدد المشاركات</span>
+                                </div>
+                                <div class="percentage d-flex align-items-center gap-1"><span>26%</span><span class="arrow-down"><i class="fa-regular fa-arrow-down"></i></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="widget-info-items d-flex flex-column py-3">
+                        <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                    <img src="~/imgs/icons/whatsapp.svg" alt="whatsapp">
+                                </div>
+                                <h6 class="widget-info-item-title mb-0">عدد تفاعلات الواتساب</h6>
+                            </div>
+                            <span class="widget-info-item-num">82.5k</span>
+                        </div>
+                        <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                    <img src="~/imgs/icons/cell.svg" alt="cell">
+                                </div>
+                                <h6 class="widget-info-item-title mb-0">عدد تفاعلات الاتصال</h6>
+                            </div>
+                            <span class="widget-info-item-num">23.8k</span>
+                        </div>
+                        <div class="widget-info-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="widget-icon d-flex align-items-center justify-content-center rounded">
+                                    <img src="~/imgs/icons/share.svg" alt="share">
+                                </div>
+                                <h6 class="widget-info-item-title mb-0">عدد المشاركات</h6>
+                            </div>
+                            <span class="widget-info-item-num">849</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-4">
+            <div class="dashboard-widget transaction-widget bg-white rounded h-100">
+                <div class="widget-header d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <h6 class="widget-title mb-0">المدفوعات</h6>
+                    </div>
+                    <button type="button" title="action" class="widget-header-action-btn d-flex align-items-center justify-content-center"><i class="fa-regular fa-ellipsis-vertical"></i></button>
+                </div>
+                <div class="widget-body">
+                    <div class="transaction-item-list d-flex flex-column gap-4">
+                        <div class="transaction-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="transaction-item-info d-flex align-items-center">
+                                <img src="~/imgs/img/office.jpg" alt="icon" class="transaction-item-icon rounded flex-shrink-0">
+                                <div>
+                                    <span class="d-block">عقارات</span>
+                                    <p class="mb-0">عقار للبيع في الرياض</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount d-flex align-items-center gap-2">800 <span>ر.س</span></div>
+                        </div>
+                        <div class="transaction-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="transaction-item-info d-flex align-items-center">
+                                <img src="~/imgs/img/office.jpg" alt="icon" class="transaction-item-icon rounded flex-shrink-0">
+                                <div>
+                                    <span class="d-block">مزادات</span>
+                                    <p class="mb-0">عقار في جدة</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount d-flex align-items-center gap-2">270.69 <span>ر.س</span></div>
+                        </div>
+                        <div class="transaction-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="transaction-item-info d-flex align-items-center">
+                                <img src="~/imgs/img/office.jpg" alt="icon" class="transaction-item-icon rounded flex-shrink-0">
+                                <div>
+                                    <span class="d-block">إعلانات</span>
+                                    <p class="mb-0">عقار في جدة</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount d-flex align-items-center gap-2">637.91 <span>ر.س</span></div>
+                        </div>
+                        <div class="transaction-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="transaction-item-info d-flex align-items-center">
+                                <img src="~/imgs/img/office.jpg" alt="icon" class="transaction-item-icon rounded flex-shrink-0">
+                                <div>
+                                    <span class="d-block">عقارات</span>
+                                    <p class="mb-0">عقار في جدة</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount d-flex align-items-center gap-2">838.71 <span>ر.س</span></div>
+                        </div>
+                        <div class="transaction-item d-flex align-items-center justify-content-between gap-3">
+                            <div class="transaction-item-info d-flex align-items-center">
+                                <img src="~/imgs/img/office.jpg" alt="icon" class="transaction-item-icon rounded flex-shrink-0">
+                                <div>
+                                    <span class="d-block">عقارات</span>
+                                    <p class="mb-0">عقار في جدة</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount d-flex align-items-center gap-2">203.33 <span>ر.س</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="dashboard-widget user-activity-timeline bg-white rounded h-100">
+                <div class="widget-header d-flex align-items-center justify-content-between gap-3">
+                    <h6 class="widget-title mb-0">أعلى العقارات مشاهدة</h6>
+                    <button type="button" title="action" class="widget-header-action-btn d-flex align-items-center justify-content-center"><i class="fa-regular fa-ellipsis-vertical"></i></button>
+                </div>
+                <div class="widget-table-container table-responsive">
+                    <table class="widget-table user-activity-timeline-table w-100">
+                        <thead>
+                            <tr>
+                                <th class="fw-semibold">العقار</th>
+                                <th class="fw-semibold text-center">السعر</th>
+                                <th class="fw-semibold text-center">عدد المشاهدات</th>
+                                <th class="fw-semibold text-center">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>فيلا في الرياض</span>
+                                </td>
+                                <td class="fw-semibold text-center">1100.000 ر.س</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">عقار للبيع</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>فيلا في الرياض</span>
+                                </td>
+                                <td class="fw-semibold text-center">1100.000 ر.س</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">عقار للبيع</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>فيلا في الرياض</span>
+                                </td>
+                                <td class="fw-semibold text-center">1100.000 ر.س</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">عقار للبيع</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>فيلا في الرياض</span>
+                                </td>
+                                <td class="fw-semibold text-center">1100.000 ر.س</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">عقار للبيع</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>فيلا في الرياض</span>
+                                </td>
+                                <td class="fw-semibold text-center">1100.000 ر.س</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">عقار للبيع</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">
+                                    <img src="~/imgs/img/office.jpg" alt="office" class="office-img">
+                                    <span>فيلا في الرياض</span>
+                                </td>
+                                <td class="fw-semibold text-center">1100.000 ر.س</td>
+                                <td class="fw-semibold text-center">500</td>
+                                <td class="fw-semibold text-center">عقار للبيع</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="dashboard-widget bg-white rounded h-100">
+                <div class="widget-header widget-tab nav nav-tabs" id="nav-tab" role="tablist">
+                    <button class="nav-link border-0 rounded fw-medium active" id="devices-tab" data-bs-toggle="tab" data-bs-target="#devices" type="button" role="tab" aria-controls="devices" aria-selected="true">الاجهزة</button>
+                    <button class="nav-link border-0 rounded fw-medium" id="cities-tab" data-bs-toggle="tab" data-bs-target="#cities" type="button" role="tab" aria-controls="cities" aria-selected="false">المدن</button>
+                </div>
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="devices" role="tabpanel" aria-labelledby="devices-tab" tabindex="0">
+                        <div class="widget-table-container table-responsive">
+                            <table class="widget-table browser-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th class="fw-medium text-uppercase">الرقم</th>
+                                        <th class="fw-medium text-uppercase text-center">الجهاز</th>
+                                        <th class="fw-medium text-uppercase text-center">عدد الزيارات</th>
+                                        <th class="fw-medium text-uppercase">نسبة عدد الزيارات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td class="device">
+                                            <img src="~/imgs/icons/web.svg" alt="web" class="device-logo">
+                                            <span>ويب</span>
+                                        </td>
+                                        <td>8.92k</td>
+                                        <td>
+                                            <div class="progress-container d-flex align-items-center gap-3">
+                                                <div class="progress rounded-3 flex-grow-1" role="progressbar" aria-label="Basic example" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar umber" style="width: 64.91%"></div>
+                                                </div>
+                                                <span class="progress-text fw-medium">64.91%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td class="device">
+                                            <img src="~/imgs/icons/apple.svg" alt="applyLabel" class="device-logo">
+                                            <span>ايفون</span>
+                                        </td>
+                                        <td>1.29k</td>
+                                        <td>
+                                            <div class="progress-container d-flex align-items-center gap-3">
+                                                <div class="progress rounded-3 flex-grow-1" role="progressbar" aria-label="Basic example" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar brown" style="width: 19.03%"></div>
+                                                </div>
+                                                <span class="progress-text fw-medium">19.03%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td class="device">
+                                            <img src="~/imgs/icons/android.svg" alt="android" class="device-logo">
+                                            <span>اندرويد</span>
+                                        </td>
+                                        <td>328</td>
+                                        <td>
+                                            <div class="progress-container d-flex align-items-center gap-3">
+                                                <div class="progress rounded-3 flex-grow-1" role="progressbar" aria-label="Basic example" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar light-brown" style="width: 3.26%"></div>
+                                                </div>
+                                                <span class="progress-text fw-medium">3.26%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="cities" role="tabpanel" aria-labelledby="cities-tab" tabindex="0">
+                        <div class="widget-table-container table-responsive">
+                            <table class="widget-table browser-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th class="fw-medium text-uppercase">الرقم</th>
+                                        <th class="fw-medium text-uppercase text-center">الجهاز</th>
+                                        <th class="fw-medium text-uppercase text-center">عدد الزيارات</th>
+                                        <th class="fw-medium text-uppercase">نسبة عدد الزيارات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td class="device">
+                                            <img src="~/imgs/icons/web.svg" alt="web" class="device-logo">
+                                            <span>ويب</span>
+                                        </td>
+                                        <td>8.92k</td>
+                                        <td>
+                                            <div class="progress-container d-flex align-items-center gap-3">
+                                                <div class="progress rounded-3 flex-grow-1" role="progressbar" aria-label="Basic example" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar umber" style="width: 64.91%"></div>
+                                                </div>
+                                                <span class="progress-text fw-medium">64.91%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td class="device">
+                                            <img src="~/imgs/icons/apple.svg" alt="applyLabel" class="device-logo">
+                                            <span>ايفون</span>
+                                        </td>
+                                        <td>1.29k</td>
+                                        <td>
+                                            <div class="progress-container d-flex align-items-center gap-3">
+                                                <div class="progress rounded-3 flex-grow-1" role="progressbar" aria-label="Basic example" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar brown" style="width: 19.03%"></div>
+                                                </div>
+                                                <span class="progress-text fw-medium">19.03%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td class="device">
+                                            <img src="~/imgs/icons/android.svg" alt="android" class="device-logo">
+                                            <span>اندرويد</span>
+                                        </td>
+                                        <td>328</td>
+                                        <td>
+                                            <div class="progress-container d-flex align-items-center gap-3">
+                                                <div class="progress rounded-3 flex-grow-1" role="progressbar" aria-label="Basic example" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar light-brown" style="width: 3.26%"></div>
+                                                </div>
+                                                <span class="progress-text fw-medium">3.26%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+
+    <!-- chart active -->
+    <script>
+        function createChart(canvasId, dataValues, colors) {
+           const ctx = document.getElementById(canvasId).getContext('2d');
+           new Chart(ctx, {
+              type: 'doughnut',
+              data: {
+                 labels: ['العقارات', 'المزادات', 'الإعلانات'],
+                 datasets: [{
+                    data: dataValues,
+                    backgroundColor: colors,
+                    borderWidth: 0,
+                    cutout: '70%',
+                 }]
+              },
+              options: {
+                 responsive: false,
+                 plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                 }
+              }
+           });
+        }
+        createChart('chart1', [54, 54, 26], ['#554A35', '#EFE7D7', '#CAB07D']);
+        createChart('chart2', [54, 54, 26], ['#29A71A', '#CBB07D', '#3B3B3B']);
+    </script>
+
+}

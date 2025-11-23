@@ -1,0 +1,58 @@
+﻿@model Aqarat.Web.DTOs.PropertyDetailsDto
+@{
+    Layout = null;
+    var isArabic = ViewBag.lang == "ar";
+    var baseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var _meter = isArabic ? "م" : "m";
+    var p = Model;
+    var _MainImager = $"{baseUrl}/uploads/properties/{p.Media.FirstOrDefault(C => C.IsMain).FileName}";
+}
+<div class="listing-style1">
+    <div class="list-thumb" data-Latitude="@p.Latitude" data-Longitude="@p.Longitude" data-id="@p.Id">
+        <img class="w-100" src="@_MainImager" alt="" style="max-height:150px">
+        @if (p.IsFeatured)
+        {
+            <div class="list-tag fz12"><span class="flaticon-electricity me-2"></span>@Localizer["Featured"] (@p.Media.Count()) <i class="fa fa-image"></i></div>
+        }
+        <div class="list-price">
+            @if (p.RentMonthlyPrice.HasValue)
+            {
+                <h6 class="amount__text" style="display: flex; gap: 4px;">
+                    <span>سعر الإيجار</span>
+                    @p.RentMonthlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                    <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                    <span>شهريًا</span>
+                </h6>
+            }
+
+            @if (p.RentYearlyPrice.HasValue)
+            {
+                <h6 class="amount__text" style="display: flex; gap: 4px;">
+                    <span>سعر الإيجار</span>
+                    @p.RentYearlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                    <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                    <span>سنويًا</span>
+                </h6>
+            }
+
+            @if (p.SalePrice.HasValue)
+            {
+                <h6 class="amount__text" style="display: flex; gap: 4px;">
+                    <span>سعر البيع</span>
+                    @p.SalePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                    <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                </h6>
+            }
+        </div>
+    </div>
+    <div class="list-content">
+        <h6 class="list-title"><a href="@Url.Action("Details", "Property", new { id = p.Id })">@p.PropertyTypeName - @p.CategoryName</a></h6>
+        <span class="list-text"> @p.CreatedAt</span>
+        <p class="list-text">@p.CityName - @p.DistrictName</p>
+        <div class="list-meta d-flex align-items-center">
+            <a href="" title="@Localizer["Rooms"]"><span class="flaticon-bed"></span>@(p.NumberOfRooms)</a>
+            <a href="" title="@Localizer["Bathrooms"]"><span class="flaticon-shower"></span>@(p.NumberOfBathrooms)</a>
+            <a href=""><span class="flaticon-expand"></span>@(p.PropertyArea) @(_meter)<sup>2</sup></a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+﻿@using System.Text.Json
+@{
+    ViewData["Title"] = "تم التسجيل بنجاح";
+    Layout = "~/Views/Shared/_OnlyTopBarLayout.cshtml";
+
+    var session = Context.Session;
+    var allKeys = session.Keys;
+}
+
+<div class="text-center mt-5">
+    <h2 class="text-success">✅ تم التسجيل بنجاح!</h2>
+
+    <p>رقم معرفك الخاص في عقارات:</p>
+    <h4>@ViewBag.AqaratUniqueId</h4>
+
+    <p>رقم المستخدم (UserId):</p>
+    <code>@ViewBag.UserId</code>
+
+    <a href="/Account/Login" class="btn btn-primary mt-4">تسجيل الدخول الآن</a>
+</div>
+
+<hr class="my-5" />
+
+<div class="mt-5">
+    <h5>🧾 جميع قيم الجلسة (Session):</h5>
+
+    <ul class="list-group">
+        @foreach (var key in allKeys)
+        {
+            var value = session.GetString(key);
+
+            <li class="list-group-item">
+                <strong>@key:</strong>
+
+                @{
+                    try
+                    {
+                        var jsonDoc = JsonDocument.Parse(value);
+                        <ul class="mt-2">
+                            @foreach (var prop in jsonDoc.RootElement.EnumerateObject())
+                            {
+                                <li><strong>@prop.Name:</strong> @prop.Value</li>
+                            }
+                        </ul>
+                    }
+                    catch
+                    {
+                        <span> @value </span>
+                    }
+                }
+            </li>
+        }
+    </ul>
+</div>

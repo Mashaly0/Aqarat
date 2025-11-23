@@ -1,0 +1,124 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["Advertisements"];
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var token = Context.Session.GetString("Token") ?? "";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <style>
+        .sidebar-nav-highlighted::after {
+            content: "";
+            width: 4px;
+            height: 100%;
+            background-color: #cab07d;
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-radius: 0 4px 4px 0;
+            opacity: 1;
+            transition: all 0.3s;
+        }
+    </style>
+
+}
+
+
+<h1 class="display-6 p-4">@Localizer["PendingAdvertisements"]</h1>
+
+<div class="dashboard-wrapper">
+    <div class="row">
+        <div class="container mt-4">
+            <table id="adsTable" class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>الصورة</th>
+                        <th>المكان</th>
+                        <th>الرابط</th>
+                        <th>المدة</th>
+                        <th>تاريخ البدء</th>
+                        <th>نشط؟</th>
+                        <th>تم التحقق؟</th>
+                        <th>تم الحذف؟</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+          const apiBaseUrl = '@apiBaseUrl';
+          const token = '@token';
+
+          $('#adsTable').DataTable({
+            ajax: {
+              url: `${apiBaseUrl}/api/advertisements/get-pending-advertisements`,
+              type: 'GET',
+              dataSrc: 'data',
+              beforeSend: function (xhr) {
+                xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+                xhr.setRequestHeader("Accept-Language", "ar");
+              }
+            },
+            columns: [
+              { data: 'id' },
+              {
+                data: 'imageFileName',
+                render: (data) => {
+                  if (!data) return '';
+                  const url = `${apiBaseUrl}/uploads/advertisements/${data}`;
+                  return `<a href="${url}" target="_blank" rel="noopener">
+                            <img src="${url}" style="max-height:50px;">
+                          </a>`;
+                }
+              },
+              {
+                data: 'position',
+                render: (data) => data === 1 ? 'أعلى الموقع' : 'أسفل الموقع'
+              },
+              { data: 'clickUrl', defaultContent: '-' },
+              { data: 'durationInDays' },
+              {
+                data: 'startDate',
+                render: (data) => new Date(data).toLocaleDateString('ar-SA')
+              },
+              {
+                data: 'isActive',
+                render: (data) => data ? '✅' : '❌'
+              },
+              {
+                data: 'isVerified',
+                render: (data) => data ? '✅' : '❌'
+              },
+              {
+                data: 'isDeleted',
+                render: (data) => data ? '🗑' : '—'
+              },
+              {
+                data: 'id',
+                render: (id) => `
+                  <a href="/Advertisement/Review/${id}" class="btn btn-sm btn-primary">🧐 فحص</a>
+                `
+              }
+            ],
+            columnDefs: [
+              { targets: 8, visible: false, searchable: false } // إخفاء "تم الحذف؟"
+            ],
+            language: {
+              url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/ar.json'
+            }
+          });
+        });
+    </script>
+}

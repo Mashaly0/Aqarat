@@ -1,0 +1,621 @@
+﻿@model Aqarat.Web.DTOs.Dashboard.AdminUserDetailsDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "تعديل مستخدم";
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var token = Context.Session.GetString("Token") ?? "";
+
+    // Helpers للعرض
+    string StatusText(int s) => s switch { 1 => "مقبول", 2 => "مرفوض", _ => "قيد المراجعة" };
+    string StatusBadgeClass(int s) => s switch { 1 => "bg-success", 2 => "bg-danger", _ => "bg-warning text-dark" };
+    var status = (int?)Model?.User?.ReviewStatus ?? 0;
+    var lastReason = Model?.User?.LastReviewReason;
+    var lastAt = Model?.User?.LastReviewedAt;
+    var lastBy = Model?.User?.LastReviewedByUserId;
+}
+
+<main>
+    <section class="edit-user-section py-4">
+        <div class="container">
+            <h2 class="section-title fw-semibold mb-4">تعديل مستخدم</h2>
+
+            @* تنبيهات عامة *@
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+
+            @* بطاقة حالة المراجعة *@
+            <div class="card mb-3">
+                <div class="card-body d-flex flex-column gap-2">
+                    <div>
+                        الحالة الحالية:
+                        <span class="badge @StatusBadgeClass(status)">@StatusText(status)</span>
+                    </div>
+                    @if (lastAt != null || !string.IsNullOrWhiteSpace(lastReason) || !string.IsNullOrWhiteSpace(lastBy))
+                    {
+                        <div class="small text-muted">
+                            @if (lastAt != null)
+                            {
+                                <div>تاريخ آخر قرار: @lastAt?.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(lastBy))
+                            {
+                                <div>بواسطة: @lastBy</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(lastReason))
+                            {
+                                <div>السبب: @lastReason</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <form asp-action="EditUser" method="post" class="edit-user-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="User.UserId" />
+                <input type="hidden" name="User.UserName" value="@Model.User.UserName" />
+
+                <div class="form-wrapper d-flex flex-column gap-4">
+
+                    <!-- ✅ اقفل كل الحقول عند المراجعة -->
+                    <fieldset id="reviewFieldset" @(ViewBag.IsReview == true ? "disabled" : "")>
+
+                        <div class="form-block">
+                            <h4 class="form-block-title">البيانات الأساسية</h4>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="User.FirstName" class="form-label">الاسم الأول</label>
+                                    <input asp-for="User.FirstName" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.LastName" class="form-label">اسم العائلة</label>
+                                    <input asp-for="User.LastName" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.Email" class="form-label">البريد الإلكتروني</label>
+                                    <input asp-for="User.Email" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.PhoneNumber" class="form-label">رقم الجوال</label>
+                                    <input asp-for="User.PhoneNumber" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">نوع المستخدم</label>
+                                    <select id="UserTypeId" name="UserTypeId" class="form-select" data-current="@Model.User.UserTypeId">
+                                        <option value="">اختر نوع المستخدم</option>
+                                        <option value="11111111-1111-1111-1111-111111111111">باحث عن عقار</option>
+                                        <option value="22222222-2222-2222-2222-222222222222">مالك عقار</option>
+                                        <option value="33333333-3333-3333-3333-333333333333">وسيط تجاري</option>
+                                        <option value="44444444-4444-4444-4444-444444444444">وسيط فردي</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-block">
+                            <h4 class="form-block-title">بيانات إضافية</h4>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="User.BusinessName" class="form-label">اسم النشاط</label>
+                                    <input asp-for="User.BusinessName" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.BusinessLogo" class="form-label">شعار النشاط</label>
+                                    <input asp-for="User.BusinessLogo" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.ContactPhoneNumber" class="form-label">رقم التواصل</label>
+                                    <input asp-for="User.ContactPhoneNumber" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.WhatsAppNumber" class="form-label">رقم واتساب</label>
+                                    <input asp-for="User.WhatsAppNumber" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.CommercialRegistrationNumber" class="form-label">رقم السجل التجاري</label>
+                                    <input asp-for="User.CommercialRegistrationNumber" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="User.CommercialRegistrationPhoto" class="form-label">صورة السجل التجاري</label>
+                                    <input asp-for="User.CommercialRegistrationPhoto" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-block">
+                            <h4 class="form-block-title">المدينة والحي</h4>
+                            <div class="row">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">المدينة</label>
+                                        <select id="CityId" class="form-select"></select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">الحي</label>
+                                        <select id="DistrictId" class="form-select"></select>
+                                    </div>
+                                </div>
+
+                                <div id="map" style="height:400px; width:100%; margin-top:1rem; border:1px solid #ccc; border-radius:8px;"></div>
+                            </div>
+
+                            <input type="hidden" id="Latitude" name="Latitude" value="@Model.User.Latitude?.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)" />
+                            <input type="hidden" id="Longitude" name="Longitude" value="@Model.User.Longitude?.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)" />
+
+                            <div class="form-block mt-3">
+                                <h4 class="form-block-title">الشهادات (FAL Licenses)</h4>
+
+                                <table class="table table-bordered table-striped">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>الرخصة</th>
+                                            <th>رقم الشهادة</th>
+                                            <th>صورة الشهادة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < Model.AllLicenses.Count; i++)
+                                        {
+                                            var license = Model.AllLicenses[i];
+                                            var cert = Model.UserCertificates.FirstOrDefault(c => c.LicenseId == license.LicenseId) ?? new Aqarat.Web.DTOs.Dashboard.UserCertificateDto();
+
+                                            <tr>
+                                                <td>
+                                                    @license.LicenseNameAr
+                                                    <input type="hidden" name="UserCertificates[@i].LicenseId" value="@license.LicenseId" />
+                                                    <input type="hidden" name="UserCertificates[@i].UserId" value="@Model.User.UserId" />
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="UserCertificates[@i].CertificateNumber" class="form-control"
+                                                           value="@cert.CertificateNumber" />
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="UserCertificates[@i].CertificatePhoto" class="form-control"
+                                                           value="@cert.CertificatePhoto" />
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                    </fieldset>
+
+                    <div class="form-block">
+                        @if (ViewBag.IsReview == true)
+                        {
+                            <div class="d-flex gap-2">
+                                <button type="button" id="approveBtn" class="btn btn-success">قبول</button>
+                                <button type="button" id="rejectBtn" class="btn btn-danger">رفض</button>
+                                <a href="@( (string)ViewBag.ReturnUrl )" class="btn btn-secondary">عودة</a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex gap-2">
+                                <button type="button" id="saveBtn" class="btn btn-success">حفظ</button>
+                                <button type="button" id="submitForReviewBtn" class="btn btn-outline-primary">
+                                    إرسال للمراجعة
+                                </button>
+                                <button type="button" id="deleteUserBtn" class="btn btn-outline-danger">حذف الحساب</button>
+                                <a asp-action="AllUsers" class="btn btn-secondary">إلغاء</a>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]'.replace(/\/$/, '');
+            const token = '@token';
+            const isReview = @((ViewBag.IsReview ?? false).ToString().ToLower());
+            const returnUrl = '@((string)ViewBag.ReturnUrl ?? "/Dashboard/")';
+            const resourceType = 'user';
+            const resourceId = document.querySelector('input[name="User.UserId"]').value;
+
+            // منع أي submit في وضع المراجعة
+            if (isReview) {
+                const formEl = document.querySelector('.edit-user-form');
+                if (formEl) formEl.addEventListener('submit', e => e.preventDefault());
+            }
+
+            // ===== حفظ التعديلات (عند التحرير فقط)
+            const saveBtn = document.getElementById("saveBtn");
+            if (saveBtn) {
+                saveBtn.addEventListener("click", async () => {
+                    const userId = document.querySelector('input[name="User.UserId"]').value;
+
+
+                    const user = {
+                        userId: userId,
+                        userName: document.querySelector('input[name="User.UserName"]').value,
+                        firstName: document.querySelector('input[name="User.FirstName"]').value,
+                        lastName: document.querySelector('input[name="User.LastName"]').value,
+                        email: document.querySelector('input[name="User.Email"]').value,
+                        phoneNumber: document.querySelector('input[name="User.PhoneNumber"]').value,
+                        businessName: document.querySelector('input[name="User.BusinessName"]').value,
+                        businessLogo: document.querySelector('input[name="User.BusinessLogo"]').value,
+                        contactPhoneNumber: document.querySelector('input[name="User.ContactPhoneNumber"]').value,
+                        whatsAppNumber: document.querySelector('input[name="User.WhatsAppNumber"]').value,
+                        commercialRegistrationNumber: document.querySelector('input[name="User.CommercialRegistrationNumber"]').value,
+                        commercialRegistrationPhoto: document.querySelector('input[name="User.CommercialRegistrationPhoto"]').value,
+                        cityId: document.getElementById("CityId").value,
+                        districtId: document.getElementById("DistrictId").value,
+                        latitude: parseFloat(document.getElementById("Latitude").value) || null,
+                        longitude: parseFloat(document.getElementById("Longitude").value) || null,
+                        userTypeId: document.getElementById("UserTypeId").value || null,
+                        };
+
+                    const certificates = Array.from(document.querySelectorAll('input[name^="UserCertificates"]'))
+                        .reduce((acc, input) => {
+                            const match = input.name.match(/UserCertificates\[(\d+)\]\.(.+)/);
+                            if (!match) return acc;
+                            const index = match[1];
+                            const prop = match[2];
+                            if (!acc[index]) acc[index] = {};
+                            acc[index][prop.charAt(0).toLowerCase() + prop.slice(1)] = input.value;
+                            return acc;
+                        }, [])
+                        .filter(c => c.licenseId);
+
+                    const dto = { user, certificates };
+
+                    try {
+                        const res = await fetch(`${apiBaseUrl}/api/web-dashboard/update-user?lang=ar`, {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`,
+                                "Accept-Language": "ar"
+                            },
+                            body: JSON.stringify(dto)
+                        });
+
+                        if (!res.ok) {
+                            const errorText = await res.text();
+                            console.error("❌ Failed:", errorText);
+                            Swal.fire("❌", "فشل في حفظ التعديلات: " + errorText, "error");
+                            return;
+                        }
+
+                        const result = await res.json();
+                        Swal.fire("✅", result.message || "تم تحديث المستخدم بنجاح", "success")
+                            .then(() => { window.location.href = '/Dashboard/'; });
+                    } catch (err) {
+                        console.error("❌ Exception:", err);
+                        Swal.fire("❌", "حدث خطأ غير متوقع أثناء الحفظ", "error");
+                    }
+                });
+            }
+
+            // ===== إرسال للمراجعة (عند التحرير فقط)
+            const submitBtn = document.getElementById("submitForReviewBtn");
+            if (submitBtn) {
+                submitBtn.addEventListener("click", async () => {
+                    const { value: reason } = await Swal.fire({
+                        title: 'إرسال للمراجعة',
+                        input: 'textarea',
+                        inputLabel: 'ملاحظة للمراجع (اختياري)',
+                        inputPlaceholder: 'أدخل ملاحظتك هنا (اختياري)',
+                        inputAttributes: { 'aria-label': 'Reason' },
+                        showCancelButton: true,
+                        confirmButtonText: 'إرسال',
+                        cancelButtonText: 'إلغاء'
+                    });
+                    if (reason === undefined) return; // تم الإلغاء
+
+                    try {
+                        const res = await fetch(`${apiBaseUrl}/api/reviews/${resourceType}/${encodeURIComponent(resourceId)}/submit`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`,
+                                "Accept-Language": "ar"
+                            },
+                            body: JSON.stringify({ reason: reason || null })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || data.isSuccess === false) {
+                            Swal.fire("❌", data.message || "فشل إرسال الطلب للمراجعة", "error");
+                            return;
+                        }
+                        Swal.fire("✅", data.message || "تم إرسال الطلب للمراجعة", "success")
+                            .then(() => { window.location.reload(); });
+                    } catch (e) {
+                        Swal.fire("❌", "حدث خطأ أثناء الإرسال", "error");
+                    }
+                });
+            }
+
+            // ===== القبول/الرفض (وضع المراجعة فقط)
+            const approveBtn = document.getElementById("approveBtn");
+            if (approveBtn) {
+                approveBtn.addEventListener("click", async () => {
+                    const ok = await Swal.fire({
+                        icon: 'question',
+                        title: 'تأكيد القبول',
+                        text: 'هل تريد قبول هذا الطلب؟',
+                        showCancelButton: true,
+                        confirmButtonText: 'نعم',
+                        cancelButtonText: 'إلغاء'
+                    });
+                    if (!ok.isConfirmed) return;
+
+                    try {
+                        const res = await fetch(`${apiBaseUrl}/api/reviews/${resourceType}/${encodeURIComponent(resourceId)}/approve`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`,
+                                "Accept-Language": "ar"
+                            },
+                            body: JSON.stringify({ reason: null })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || data.isSuccess === false) {
+                            Swal.fire("❌", data.message || "فشل القبول", "error");
+                            return;
+                        }
+                        Swal.fire("✅", data.message || "تمت الموافقة", "success")
+                            .then(() => { window.location.href = returnUrl; });
+                    } catch (e) {
+                        Swal.fire("❌", "حدث خطأ أثناء القبول", "error");
+                    }
+                });
+            }
+
+            const rejectBtn = document.getElementById("rejectBtn");
+            if (rejectBtn) {
+                rejectBtn.addEventListener("click", async () => {
+                    const { value: reason } = await Swal.fire({
+                        title: 'رفض الطلب',
+                        input: 'textarea',
+                        inputLabel: 'سبب الرفض (مطلوب)',
+                        inputPlaceholder: 'اذكر سببًا واضحًا لرفض الطلب',
+                        inputAttributes: { 'aria-label': 'Reason' },
+                        showCancelButton: true,
+                        confirmButtonText: 'رفض',
+                        cancelButtonText: 'إلغاء',
+                        preConfirm: (val) => {
+                            if (!val || !val.trim()) {
+                                Swal.showValidationMessage('سبب الرفض مطلوب');
+                            }
+                        }
+                    });
+                    if (reason === undefined) return;
+
+                    try {
+                        const res = await fetch(`${apiBaseUrl}/api/reviews/${resourceType}/${encodeURIComponent(resourceId)}/reject`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`,
+                                "Accept-Language": "ar"
+                            },
+                            body: JSON.stringify({ reason })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || data.isSuccess === false) {
+                            Swal.fire("❌", data.message || "فشل الرفض", "error");
+                            return;
+                        }
+                        Swal.fire("✅", data.message || "تم الرفض", "success")
+                            .then(() => { window.location.href = returnUrl; });
+                    } catch (e) {
+                        Swal.fire("❌", "حدث خطأ أثناء الرفض", "error");
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA4YXbqe2GvTk1wuM3r5PwC0eWavJYA1TY&callback=initMap" async defer></script>
+
+    <script>
+        // خريطة محترمة لوضع المراجعة
+        let map, marker;
+        const isReview = @((ViewBag.IsReview ?? false).ToString().ToLower());
+
+        function initMap() {
+            const latInput = document.getElementById("Latitude");
+            const lngInput = document.getElementById("Longitude");
+
+            const modelLat = parseFloat('@(Model.User.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")');
+            const modelLng = parseFloat('@(Model.User.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")');
+
+            const defaultLoc = { lat: 21.543333, lng: 39.172778 }; // جدة
+            const hasCoords = Number.isFinite(modelLat) && Number.isFinite(modelLng) && (modelLat !== 0 || modelLng !== 0);
+            const initLoc = hasCoords ? { lat: modelLat, lng: modelLng } : defaultLoc;
+
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: initLoc,
+                zoom: 13,
+                gestureHandling: isReview ? "none" : "greedy",
+                draggable: !isReview,
+                disableDoubleClickZoom: isReview,
+                scrollwheel: !isReview
+            });
+
+            marker = new google.maps.Marker({
+                position: initLoc,
+                map,
+                draggable: !isReview
+            });
+
+            if (latInput) latInput.value = initLoc.lat.toFixed(6);
+            if (lngInput) lngInput.value = initLoc.lng.toFixed(6);
+
+            if (!isReview) {
+                map.addListener("click", (e) => {
+                    const loc = e.latLng.toJSON();
+                    if (marker) marker.setMap(null);
+                    marker = new google.maps.Marker({ position: loc, map, draggable: true });
+                    if (latInput) latInput.value = loc.lat.toFixed(6);
+                    if (lngInput) lngInput.value = loc.lng.toFixed(6);
+                });
+
+                google.maps.event.addListener(marker, 'dragend', (evt) => {
+                    if (latInput) latInput.value = evt.latLng.lat().toFixed(6);
+                    if (lngInput) lngInput.value = evt.latLng.lng().toFixed(6);
+                });
+            }
+        }
+    </script>
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const apiBaseUrl = '@apiBaseUrl'.replace(/\/$/, '');
+            const citySelect = document.getElementById("CityId");
+            const districtSelect = document.getElementById("DistrictId");
+
+            // لو كانت القيم في الموديل ليست أعداد، خليها تتحول فوراً لأرقام صحيحة
+            const selectedCityId = Number('@(Model.User.CityId ?? 0)');
+            const selectedDistrictId = Number('@(Model.User.DistrictId ?? 0)');
+
+            fetchCities();
+
+            function fetchCities() {
+                citySelect.innerHTML = '<option value="">تحميل...</option>';
+
+                fetch(`${apiBaseUrl}/api/properties/get-cities`, {
+                    headers: { "Accept-Language": "ar" }
+                })
+                .then(r => r.json())
+                .then(res => {
+                    // حتى لو IsSuccess=false لكن فيه Data فاضية، خلّينا نكمّل بنجاح “لطيف”
+                    const list = (res && res.data) ? res.data : [];
+                    citySelect.innerHTML = '<option value="">اختر المدينة</option>';
+
+                    list.forEach(c => {
+                        // c.cityId و c.cityName حسب الـ DTO (int + string)
+                        const val = Number(c.cityId);
+                        const opt = new Option(c.cityName, String(val));
+                        if (val === selectedCityId) opt.selected = true;
+                        citySelect.appendChild(opt);
+                    });
+
+                    // لو عندي مدينة مختارة مسبقاً، حمّل أحياءها
+                    if (selectedCityId) {
+                        fetchDistricts(selectedCityId);
+                    }
+                })
+                .catch(() => {
+                    citySelect.innerHTML = '<option value="">فشل تحميل المدن</option>';
+                });
+            }
+
+            citySelect.addEventListener("change", () => {
+                const cityId = Number(citySelect.value || 0);
+                districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+                if (cityId) fetchDistricts(cityId);
+            });
+
+            function fetchDistricts(cityId) {
+                districtSelect.innerHTML = '<option value="">تحميل...</option>';
+
+                // API ينتظر int في cityId
+                fetch(`${apiBaseUrl}/api/properties/districts/by-city?cityId=${cityId}`, {
+                    headers: { "Accept-Language": "ar" }
+                })
+                .then(r => r.json())
+                .then(res => {
+                    const list = (res && res.data) ? res.data : [];
+                    districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+
+                    list.forEach(d => {
+                        const val = Number(d.districtId);
+                        const opt = new Option(d.districtName, String(val));
+                        if (val === selectedDistrictId) opt.selected = true;
+                        districtSelect.appendChild(opt);
+                    });
+                })
+                .catch(() => {
+                    districtSelect.innerHTML = '<option value="">فشل تحميل الأحياء</option>';
+                });
+            }
+        });
+    </script>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const userTypeSelect = document.getElementById("UserTypeId");
+            const currentUserTypeId = userTypeSelect?.dataset?.current;
+            if (!userTypeSelect || !currentUserTypeId) return;
+            Array.from(userTypeSelect.options).forEach(opt => {
+                if (opt.value.toLowerCase() === currentUserTypeId.toLowerCase()) opt.selected = true;
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]'.replace(/\/$/, '');
+          const token = '@token';
+
+          // userName ثابت من السيرفر (الهاتف عندك هو الـ UserName)
+          const targetUserName = '@Model.User.UserName';
+
+          const deleteBtn = document.getElementById("deleteUserBtn");
+          if (!deleteBtn) return;
+
+          deleteBtn.addEventListener("click", async () => {
+            const ok = await Swal.fire({
+              title: 'تأكيد الحذف',
+              text: `سيتم حذف المستخدم: ${targetUserName}`,
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonText: 'نعم، احذف',
+              cancelButtonText: 'إلغاء'
+            });
+            if (!ok.isConfirmed) return;
+
+            try {
+              const res = await fetch(`${apiBaseUrl}/api/auth/delete-account`, {
+                          
+       
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${token}`,
+                  "Accept-Language": "ar"
+                },
+                body: JSON.stringify({ userName: targetUserName }) // <<< بالـ body
+              });
+
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || data.isSuccess === false) {
+                Swal.fire("❌", data.message || "فشل حذف المستخدم", "error");
+                return;
+              }
+
+              Swal.fire("✅", data.message || "تم حذف المستخدم", "success")
+                .then(() => { window.location.href = '/Dashboard/'; });
+            } catch (e) {
+              Swal.fire("❌", "حدث خطأ أثناء الحذف", "error");
+            }
+          });
+        });
+    </script>
+
+
+}

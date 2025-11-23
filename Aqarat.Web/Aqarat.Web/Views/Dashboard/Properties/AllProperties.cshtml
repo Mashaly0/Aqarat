@@ -1,0 +1,324 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@using Aqarat.Web.Helpers
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["Properties"];
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    var token = Context.Session.GetString("Token") ?? "";
+    var backTo = (Context.Request.Path + Context.Request.QueryString).ToString();
+    var encodedBackTo = Uri.EscapeDataString(backTo);
+
+}
+
+
+@section Styles {
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+    <style>
+        .sidebar-nav-highlighted::after {
+            content: "";
+            width: 4px;
+            height: 100%;
+            background-color: #cab07d;
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-radius: 0 4px 4px 0;
+            opacity: 1;
+            transition: all 0.3s;
+        }
+    </style>
+
+    <style>
+        .dataTables_filter input,
+        .dataTables_length select {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+
+}
+
+
+
+
+<h1 class="display-6 p-4">@Localizer["AllProperties"]</h1>
+
+<div class="dashboard-wrapper">
+
+    <div class="row">
+        <div class="container mt-4">
+            <table id="propertiesTable" class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>الصورة</th>
+                        <th>الغرض</th>
+                        <th>الفئة</th>
+                        <th>النوع</th>
+                        <th>المدينة</th>
+                        <th>الحي</th>
+                        <th>السعر</th>
+                        <th>مساحة</th>
+                        <th>الغرف</th>
+                        <th>الحمامات</th>
+                        <th>الحالة</th>
+                        <th>نشط؟</th>
+                        <th>محذوف؟</th>
+                        <th>📋 العمليات</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+
+    <script>
+        $(document).ready(function () {
+            const token = '@token';
+            const apiBaseUrl = '@apiBaseUrl';
+
+            // 👇 returnUrl هو نفس هذه الصفحة (مسار + كويري + هاش)
+             const encodedReturnUrl = '@encodedBackTo';
+
+
+
+            const statuses = [
+                { id: 0, name: 'تحت المراجعة' },
+                { id: 1, name: 'مقبول' },
+                { id: 2, name: 'مرفوض' }
+            ];
+
+            const fieldMessages = {
+                isActive: {
+                    true: 'سيتم تفعيل العقار',
+                    false: 'سيتم إلغاء تفعيل العقار'
+                },
+                isDeleted: {
+                    true: 'سيتم حذف العقار',
+                    false: 'سيتم استرجاع العقار'
+                },
+                propertyStatusId: 'سيتم تغيير حالة العقار'
+            };
+
+            const table = $('#propertiesTable').DataTable({
+                serverSide: false,
+                stateSave: true,
+                processing: true,
+                ajax: {
+                    url: `${apiBaseUrl}/api/properties/GetAllPropertiesForAdmin`,
+                    type: 'GET',
+                    dataSrc: 'data',
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+                        xhr.setRequestHeader('Accept-Language', $('html').attr('lang') || 'ar');
+                    }
+                },
+                columns: [
+                    { data: 'id' },
+                    {
+                      data: 'mainImage',
+                          render: function (data) {
+                            if (!data) return '<span class="text-muted">لا يوجد</span>';
+
+                            const isAbsolute = /^https?:\/\//i.test(data);
+                            const isRooted  = data.startsWith('/');
+
+                            const src = isAbsolute || isRooted
+                              ? data
+                              : `${apiBaseUrl}/uploads/properties/${data}`;
+
+                            return `<img src="${src}" class="img-thumbnail" style="width:50px;height:50px;">`;
+                          }
+                    },
+                    { data: 'purpose' },
+                    { data: 'propertyCategoryName' },
+                    { data: 'propertyTypeName', defaultContent: '-' },
+                    { data: 'city' },
+                    { data: 'district' },
+                    { data: 'price' },
+                    { data: 'propertyArea' },
+                    { data: 'numberOfRooms' },
+                    { data: 'numberOfBathrooms' },
+                    {
+                        data: 'propertyStatusName',
+                        render: function (data, type, row) {
+                        const statuses = [
+                            { id: 0, name: 'تحت المراجعة' },
+                            { id: 1, name: 'مقبول' },
+                            { id: 2, name: 'مرفوض' }
+                        ];
+                        const current = statuses.find(s => s.name === data) || statuses[0];
+                        const options = statuses.map(s =>
+                            `<option value="${s.id}" ${s.id === current.id ? 'selected' : ''}>${s.name}</option>`
+                        ).join('');
+                        return `
+                            <div>
+                            <div><strong>${data ?? '-'}</strong></div>
+                            <select class="form-select form-select-sm change-status mt-1" data-id="${row.id}">
+                                ${options}
+                            </select>
+                            </div>`;
+                        }
+                    },
+                    {
+                        data: 'isActive',
+                        render: function (data, type, row) {
+                        const next = !(!!data);
+                        return `<button class="btn btn-${data ? 'success' : 'danger'} btn-sm toggle-status"
+                                    data-id="${row.id}" data-field="isActive" data-value="${next}">
+                                    <i class="fas fa-${data ? 'check' : 'times'}"></i>
+                                </button>`;
+                        }
+                    },
+                    {
+                        data: 'isDeleted',
+                        render: function (data, type, row) {
+                        const next = !(!!data);
+                        return `<button class="btn btn-${data ? 'success' : 'danger'} btn-sm toggle-status"
+                                    data-id="${row.id}" data-field="isDeleted" data-value="${next}">
+                                    <i class="fas fa-${data ? 'check' : 'times'}"></i>
+                                </button>`;
+                        }
+                    },
+
+                        {
+                          data: null,
+                          render: function (data, type, row) {
+                            return `
+                              <a href="/Property/Edit/${row.id}?returnUrl=${encodedReturnUrl}" class="btn btn-warning btn-sm" target="_blank">تعديل</a>
+                            `;
+                          }
+                        }
+                ],
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/ar.json'
+                }
+            });
+
+        function updatePropertyStatus(payload, confirmMessage, successMessage) {
+            console.log('📤 Sending payload:', payload);
+
+            Swal.fire({
+                title: 'تأكيد',
+                text: confirmMessage,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'نعم',
+                cancelButtonText: 'إلغاء'
+            }).then(result => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `${apiBaseUrl}/api/web-dashboard/update-property-status`,
+                        method: 'POST',
+                        contentType: 'application/json',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept-Language': $('html').attr('lang') || 'ar'
+                        },
+                        data: JSON.stringify(payload),
+                        success: (response) => {
+                            console.log('✅ Response:', response);
+                            if (response.isSuccess) {
+                                Swal.fire('✅', successMessage, 'success');
+                                table.ajax.reload(null, false);
+                            } else {
+                                Swal.fire('❌', response.message || 'حدث خطأ أثناء التحديث', 'error');
+                            }
+                        },
+                        error: (err) => {
+                            console.error('❌ Error:', err);
+                            Swal.fire('❌', 'حدث خطأ أثناء التحديث', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+
+                function updatePropertyStatusOnly(payload, confirmMessage, successMessage) {
+            console.log('📤 Sending payload:', payload);
+
+            Swal.fire({
+                title: 'تأكيد',
+                text: confirmMessage,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'نعم',
+                cancelButtonText: 'إلغاء'
+            }).then(result => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `${apiBaseUrl}/api/web-dashboard/update-property-status-only`,
+                        method: 'POST',
+                        contentType: 'application/json',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept-Language': $('html').attr('lang') || 'ar'
+                        },
+                        data: JSON.stringify(payload),
+                        success: (response) => {
+                            console.log('✅ Response:', response);
+                            if (response.isSuccess) {
+                                Swal.fire('✅', successMessage, 'success');
+                                table.ajax.reload(null, false);
+                            } else {
+                                Swal.fire('❌', response.message || 'حدث خطأ أثناء التحديث', 'error');
+                            }
+                        },
+                        error: (err) => {
+                            console.error('❌ Error:', err);
+                            Swal.fire('❌', 'حدث خطأ أثناء التحديث', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+
+
+
+            // 🔁 Toggle isActive / isDeleted
+            $('#propertiesTable').on('click', '.toggle-status', function () {
+                const id = $(this).data('id');
+                const field = $(this).data('field');
+                const valueRaw = $(this).data('value');
+                const value = (valueRaw === true || valueRaw === 'true');
+
+                const confirmMessage = fieldMessages[field][value];
+                const successMessage = 'تم تحديث الحالة بنجاح';
+
+                updatePropertyStatus({ id, field, value }, confirmMessage, successMessage);
+            });
+
+        // 🔁 Change propertyStatusId (باستخدام الـ endpoint الجديد)
+        $('#propertiesTable').on('change', '.change-status', function () {
+            const id = $(this).data('id');
+            const status = parseInt($(this).val());
+
+            const confirmMessage = fieldMessages.propertyStatusId;
+            const successMessage = 'تم تحديث حالة العقار بنجاح';
+
+            updatePropertyStatusOnly({ id, status }, confirmMessage, successMessage);
+        });
+
+
+        });
+
+    </script>
+
+
+
+}

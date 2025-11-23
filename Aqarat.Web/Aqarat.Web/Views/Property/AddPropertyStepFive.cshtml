@@ -1,0 +1,282 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+
+@section Styles {
+
+    <style>
+        .image-card {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f8f8f8;
+        }
+
+            .image-card img {
+                width: 100%;
+                height: 180px;
+                object-fit: cover;
+                border-bottom: 1px solid #ccc;
+            }
+
+            .image-card .image-name {
+                font-size: 14px;
+                padding: 0.5rem;
+                text-align: center;
+            }
+
+            .image-card .main-badge {
+                position: absolute;
+                top: 10px;
+                left: 10px;
+                background-color: #554a35;
+                color: white;
+                padding: 4px 8px;
+                border-radius: 6px;
+                font-size: 13px;
+            }
+
+            .image-card .action-buttons {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                padding: 0.5rem;
+            }
+
+            .image-card .btn {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+
+    </style>
+
+    <style>
+        .form-btn.theme-btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            background-color: #554a35;
+            color: white;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            min-width: 180px;
+            text-align: center;
+        }
+
+            .form-btn.theme-btn:hover {
+                background-color: #6b5b3d;
+            }
+
+            .form-btn.theme-btn.medium {
+                font-weight: 600;
+            }
+
+        .form-btn-wrap {
+            justify-content: flex-end;
+        }
+    </style>
+
+
+
+}
+
+<section class="add-aqar overflow-hidden">
+    <div class="container py-5">
+        <div class="section-title mb-4">
+            <h2 class="title-1 fw-semibold">صور العقار</h2>
+            <p class="text-2xl mb-0">يمكنك رفع حتى 8 صور – الصورة الأولى تعتبر الرئيسية</p>
+        </div>
+
+        <form id="image-upload-form">
+            <!-- Upload input -->
+            <div class="mb-4">
+                <input type="file" class="form-control" id="propertyImages" name="propertyImages" accept="image/*" multiple>
+                <small class="text-muted d-block mt-2">الحد الأقصى 8 صور. الصيغ المدعومة: JPG, PNG.</small>
+            </div>
+
+            <!-- Preview Gallery -->
+            <div id="preview-gallery" class="row g-4"></div>
+
+            <div class="form-btn-wrap d-flex gap-3 mt-4">
+                <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo">حفظ ومتابعة</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+
+    <script>
+        let uploadedImages = [];
+        const maxSizeMB = 2;
+        const allowedTypes = ['image/jpeg', 'image/png'];
+        const maxImages = 8;
+        const previewGallery = document.getElementById("preview-gallery");
+        const fileInput = document.getElementById("propertyImages");
+
+        fileInput.addEventListener("change", function () {
+            const files = Array.from(this.files);
+            for (const file of files) {
+                if (!allowedTypes.includes(file.type)) {
+                    alert("فقط صور JPG و PNG مسموح بها.");
+                    this.value = "";
+                    return;
+                }
+                if (file.size > maxSizeMB * 1024 * 1024) {
+                    alert(`الحجم الأقصى لكل صورة هو ${maxSizeMB} ميجابايت.`);
+                    this.value = "";
+                    return;
+                }
+            }
+
+            if (uploadedImages.length + files.length > maxImages) {
+                alert("الحد الأقصى للصور هو 8.");
+                return;
+            }
+
+            files.forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const imgId = `img-${Date.now()}`;
+                    uploadedImages.push({ id: imgId, file, isMain: uploadedImages.length === 0 });
+
+                    const col = document.createElement("div");
+                    col.className = "col-6 col-md-3";
+                    col.id = imgId;
+
+                    col.innerHTML = `
+                        <div class="image-card">
+                            <img src="${e.target.result}" alt="Preview">
+                            ${uploadedImages.length === 1 ? '<div class="main-badge">الصورة الرئيسية</div>' : ''}
+                            <div class="image-name">${file.name}</div>
+                            <div class="action-buttons">
+                                ${uploadedImages.length > 1 ? `<button class="btn btn-outline-primary btn-sm" onclick="setMain('${imgId}')">جعلها رئيسية</button>` : ''}
+                                <button class="btn btn-outline-danger btn-sm" onclick="removeImage('${imgId}')">حذف</button>
+                            </div>
+                        </div>
+                    `;
+
+                    previewGallery.appendChild(col);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            this.value = "";
+        });
+
+        
+        function setMain(id) {
+            uploadedImages.forEach(img => img.isMain = (img.id === id));
+            renderPreview();
+        }
+
+        function removeImage(id) {
+            uploadedImages = uploadedImages.filter(img => img.id !== id);
+            renderPreview();
+        }
+
+        function renderPreview() {
+            previewGallery.innerHTML = '';
+            uploadedImages.forEach((img, index) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const col = document.createElement("div");
+                    col.className = "col-6 col-md-3";
+                    col.id = img.id;
+
+                    col.innerHTML = `
+                        <div class="image-card">
+                            <img src="${e.target.result}" alt="Preview">
+                            ${img.isMain ? '<div class="main-badge">الصورة الرئيسية</div>' : ''}
+                            <div class="image-name">${img.file.name}</div>
+                            <div class="action-buttons">
+                                ${!img.isMain ? `<button class="btn btn-outline-primary btn-sm" onclick="setMain('${img.id}')">جعلها رئيسية</button>` : ''}
+                                <button class="btn btn-outline-danger btn-sm" onclick="removeImage('${img.id}')">حذف</button>
+                            </div>
+                        </div>
+                    `;
+
+                    previewGallery.appendChild(col);
+                };
+                reader.readAsDataURL(img.file);
+            });
+        }
+    </script>
+
+    <script>
+        const propertyId = '@ViewBag.PropertyId';
+        const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]';
+
+        document.getElementById("image-upload-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            if (!propertyId || propertyId === 'null') {
+                alert("رقم العقار غير متوفر. يرجى إعادة المحاولة.");
+                return;
+            }
+
+            if (uploadedImages.length === 0) {
+                alert("يرجى اختيار صور قبل المتابعة.");
+                return;
+            }
+
+            // عرض رسالة أثناء الرفع
+            const submitBtn = this.querySelector("button[type=submit]");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "جاري الرفع...";
+
+            const promises = uploadedImages.map((img, index) => {
+                const formData = new FormData();
+                formData.append("PropertyId", propertyId);
+                formData.append("FileType", 1);
+                formData.append("FileName", img.file.name);
+                formData.append("SortOrder", index);
+                formData.append("IsMain", img.isMain);
+                formData.append("mediaFile", img.file);
+
+                return fetch(`${apiBaseUrl}api/properties/addpropertystep4`, {
+                    method: "POST",
+                    headers: {
+                        "Accept-Language": "ar"
+                    },
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error("خطأ أثناء رفع صورة");
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("تم رفع الصورة بنجاح", data);
+                    window.location.href = '/Property/AddPropertyStepSix';
+                    if (data?.data?.fileName) {
+                        img.serverFileName = data.data.fileName;
+                        console.log(`✔️ serverFileName: ${img.serverFileName}`);
+                    } else {
+                        throw new Error("لم يتم إرجاع اسم الملف من السيرفر");
+                    }
+                });
+            });
+
+            Promise.all(promises)
+                .then(() => {
+                    alert("تم رفع جميع الصور بنجاح.");
+                    uploadedImages.forEach(img => {
+                        console.log(`${img.file.name} -> ${img.serverFileName}`);
+                    });
+                    // إعادة تعيين النموذج
+                    uploadedImages = [];
+                    document.getElementById("preview-gallery").innerHTML = '';
+                    window.location.href = '/Property/AddPropertyStepSix';
+                })
+                .catch(() => {
+                    alert("❌ حدث خطأ أثناء رفع بعض الصور.");
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "حفظ ومتابعة";
+                });
+        });
+    </script>
+
+
+}

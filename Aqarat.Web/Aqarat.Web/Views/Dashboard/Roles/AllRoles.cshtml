@@ -1,0 +1,44 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = Localizer["Roles"];
+}
+@inject IConfiguration _config
+@using Aqarat.Web.Helpers
+
+@section Styles {
+
+    <style>
+        .sidebar-nav-highlighted::after {
+            content: "";
+            width: 4px;
+            height: 100%;
+            background-color: #cab07d;
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-radius: 0 4px 4px 0;
+            opacity: 1;
+            transition: all 0.3s;
+        }
+    </style>
+
+}
+
+
+<h1 class="display-6 p-4">@Localizer["AllRoles"]</h1>
+
+<div class="dashboard-wrapper">
+
+    <div class="row">
+    </div>
+
+</div>
+
+
+
+
+@section Scripts {
+
+
+
+}

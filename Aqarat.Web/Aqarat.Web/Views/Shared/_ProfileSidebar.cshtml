@@ -1,0 +1,22 @@
+﻿@{
+    var activePage = ViewData["ActivePage"]?.ToString();
+}
+
+<aside class="settings-sidebar">
+    <nav class="sidebar-nav">
+        <ul class="sidebar-nav-menu d-flex flex-wrap flex-lg-column">
+            <li class="sidebar-nav-menu-item"><a href="@Url.Action("Index", "Profile")" class="sidebar-nav-menu-link d-flex align-items-center fw-normal @(activePage == "Index" ? "active" : "")"><img src="/imgs/icons/user2.svg" alt="user">حسابي</a></li>
+            <li class="sidebar-nav-menu-item"><a href="@Url.Action("ManageProperty", "Profile")" class="sidebar-nav-menu-link d-flex align-items-center fw-normal @(activePage == "ManageProperty" ? "active" : "")"><img src="/imgs/icons/building2.svg" alt="building">إدارة العقارات</a></li>
+            <li class="sidebar-nav-menu-item"><a href="@Url.Action("ManagePropertyRequest", "Profile")" class="sidebar-nav-menu-link d-flex align-items-center fw-normal @(activePage == "ManagePropertyRequest" ? "active" : "")"><img src="/imgs/icons/cart.svg" alt="real-estate-law">إدارة الطلبات</a></li>
+            <li class="sidebar-nav-menu-item"><a href="@Url.Action("ManageAdvertisement", "Profile")" class="sidebar-nav-menu-link d-flex align-items-center fw-normal @(activePage == "ManageAdvertisement" ? "active" : "")"><img src="/imgs/icons/megaphone.svg" alt="megaphone">إدارة الإعلانات</a></li>
+            <li class="sidebar-nav-menu-item"><a href="@Url.Action("ManageInvoice", "Profile")" class="sidebar-nav-menu-link d-flex align-items-center fw-normal @(activePage == "ManageInvoice" ? "active" : "")"><img src="/imgs/icons/invoice.svg" alt="cart">إدارة الفواتير</a></li>
+            <li class="sidebar-nav-menu-item">
+                <a href="https://support.maqrat.com"
+                   target="_blank"
+                   class="sidebar-nav-menu-link d-flex align-items-center fw-normal @(activePage == "ContactUs" ? "active" : "")">
+                    <i class="fas fa-phone me-2"></i> تواصل معنا
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>

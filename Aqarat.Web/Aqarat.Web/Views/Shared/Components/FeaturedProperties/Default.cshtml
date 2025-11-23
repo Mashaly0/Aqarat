@@ -1,0 +1,73 @@
+﻿@model List<Aqarat.Web.DTOs.PropertyLiteDto>
+@{
+    var isArabic = ViewBag.lang == "ar";
+    var _meter = isArabic ? "م" : "m";
+}
+<div class="feature-listing-slider navi_pagi_bottom_center slider-dib-sm slider-3-grid owl-carousel owl-theme">
+    @foreach (var p in Model)
+    {
+        <div class="item">
+            <div class="listing-style1">
+                <div class="list-thumb">
+                    <img class="w-100" src="@p.MainImage" alt="" style="max-height:300px">
+                    @if (p.IsFeatured)
+                    {
+                        <div class="list-tag fz12"><span class="flaticon-electricity me-2"></span>@Localizer["Featured"] (@p.Images) <i class="fa fa-image"></i></div>
+                    }
+                    <div class="list-price">
+                        @if (p.RentMonthlyPrice.GetValueOrDefault() > 0m)
+                        {
+                            <h3 class="amount__text" style="display: flex; gap: 4px;">
+                                @p.RentMonthlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                                <span>شهريًا</span>
+                            </h3>
+                        }
+
+                        @if (p.RentYearlyPrice.GetValueOrDefault() > 0m)
+                        {
+                            <h3 class="amount__text" style="display: flex; gap: 4px;">
+                                @p.RentYearlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                                <span>سنويًا</span>
+                            </h3>
+                        }
+
+                        @if (p.SalePrice.GetValueOrDefault() > 0m)
+                        {
+                            <h3 class="amount__text" style="display: flex; gap: 4px;">
+                                @p.SalePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                                <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                            </h3>
+                        }
+                    </div>
+                </div>
+                <div class="list-content">
+                    <h6 class="list-title"><a href="@Url.Action("Details", "Property", new { id = p.Id })">@p.PropertyTypeName - @p.PropertyCategoryName</a></h6>
+                    <span class="icons d-flex align-items-center">
+                        <img src="/imgs/fal.png" alt="رخصة فال" style="width: 45px; height: 22px;" />
+
+                        @p.FALLicenseNumber
+                    </span>
+                    <span class="list-text"> @p.CreatedOn</span>
+                    <p class="list-text"> @p.City - @p.District</p>
+                    
+                    <div class="list-meta d-flex align-items-center">
+                        <a href=""><span class="flaticon-bed"></span>@(p.NumberOfRooms ?? 0) @Localizer["Rooms"]</a>
+                        <a href=""><span class="flaticon-shower"></span>@(p.NumberOfBathrooms ?? 0) @Localizer["Bathrooms"]</a>
+                        <a href=""><span class="flaticon-expand"></span>@(p.PropertyArea??0) @(_meter)<sup>2</sup> </a>
+                    </div>
+                    <hr class="mt-2 mb-2">
+                    <div class="list-meta2 d-flex justify-content-between align-items-center">
+                        <span class="for-what"> @p.Purpose</span>
+                        <div class="icons d-flex align-items-center">
+                            <a href=""><span class="flaticon-fullscreen"></span></a>
+                            <a href=""><span class="flaticon-new-tab"></span></a>
+                            <a href=""><span class="flaticon-like"></span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

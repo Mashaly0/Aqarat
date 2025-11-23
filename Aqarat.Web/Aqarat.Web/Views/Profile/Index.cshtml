@@ -1,0 +1,292 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+    ViewData["ApiBaseUrl"] = apiBaseUrl;
+}
+@{
+    var firstName = Context.Session.GetString("FirstName") ?? "";
+    var lastName = Context.Session.GetString("LastName") ?? "";
+    var email = Context.Session.GetString("Email") ?? "";
+    var phone = Context.Session.GetString("PhoneNumber") ?? "";
+    var aqaratId = Context.Session.GetString("AqaratId") ?? "";
+
+}
+
+@section Styles{
+    <style>
+        /* إضافة لون ذهبي للنص */
+        .text-gold {
+            color: #cbb07c;
+        }
+    </style>
+}
+
+<main>
+    <section class="settings-area pt-4">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">إدارة الحساب</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">الرئيسية</li>
+                            <li class="breadcrumb-item active" aria-current="page" localization-key="Project">الملف الشخصي</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="settings-wrapper d-grid">
+                @Html.Partial("_ProfileSidebar")
+                
+                <div class="settings-main">
+                    <div class="settings-main-wrapper">
+                        <form action="#" class="profile-form add-aqar-form p-0 border-0 rounded-0">
+                            <input type="hidden" name="Token" value="@Context.Session.GetString("Token")" />
+
+                            <div class="user-profile d-flex align-items-center flex-wrap">
+                                <div class="profile-img rounded-circle overflow-hidden">
+                                    <img src="/imgs/img/user-img.png" alt="user img" class="w-100 h-100 object-fit-cover rounded-circle">
+                                </div>
+                            </div>
+
+                            <div class="form-input-list d-flex flex-column">
+                                <div class="form-input-wrapper d-flex flex-column flex-sm-row">
+                                    <div class="form-input-container w-100">
+                                        <label for="first-name" class="input-label fw-medium">الاسم الأول</label>
+                                        <div class="form-input">
+                                            <input type="text" value="@firstName" id="first-name" class="input-field w-100 rounded-3">
+                                        </div>
+                                    </div>
+                                    <div class="form-input-container w-100">
+                                        <label for="last-name" class="input-label fw-medium">الاسم الاخير</label>
+                                        <div class="form-input">
+                                            <input type="text" value="@lastName" id="last-name" class="input-field w-100 rounded-3">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-input-container">
+                                    <label for="phone-number" class="input-label fw-medium">رقم الجوال</label>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <input type="tel" class="input-field w-100 rounded-3" id="phone-number" value="@phone" readonly>
+                                        <button type="button" class="btn btn-sm btn-primary" id="phone-edit-btn">تغيير</button>
+                                        <button type="button" class="btn btn-sm btn-secondary d-none" id="phone-cancel-btn">إلغاء التغيير</button>
+                                    </div>
+                                </div>
+                                <div class="form-input-container w-100">
+                                    <label for="email" class="input-label fw-medium">الإيميل</label>
+                                    <div class="form-input">
+                                        <input type="email" value="@email" id="email" name="email" class="input-field w-100 rounded-3">
+                                    </div>
+                                </div>
+                                <div class="form-input-container w-100">
+                                    <label for="current-password" class="input-label fw-medium">كلمة المرور الحالية</label>
+                                    <div class="form-input">
+                                        <input type="password" id="current-password" name="currentPassword" class="input-field w-100 rounded-3">
+                                    </div>
+                                </div>
+                                <div class="form-input-container w-100">
+                                    <label for="new-password" class="input-label fw-medium">كلمة المرور الجديدة</label>
+                                    <div class="form-input">
+                                        <input type="password" id="new-password" name="newPassword" class="input-field w-100 rounded-3">
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="profile-form-footer">
+                                <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo ms-auto me-0">حفظ التغييرات</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    
+    <script>
+        $(function () {
+            const apiBaseUrl = '@apiBaseUrl';
+            const userId = $('input[name="UserId"]').val();
+            const lang = $('html').attr('lang') || 'ar';
+            const token = $('input[name="Token"]').val();
+                            console.log("token:", token);
+
+            console.log('📋 Profile Form JS Ready, userId:', userId);
+
+            // 📞 تغيير رقم الجوال
+            let oldPhone = $("#phone-number").val();
+            let isEditingPhone = false;
+
+            $("#phone-edit-btn").on("click", function () {
+                if (!isEditingPhone) {
+                    oldPhone = $("#phone-number").val();
+                    $("#phone-number").prop("readonly", false).focus();
+                    $(this).text("حفظ التغيير").removeClass("btn-primary").addClass("btn-success");
+                    $("#phone-cancel-btn").removeClass("d-none");
+                    isEditingPhone = true;
+                } else {
+                    const newPhone = $("#phone-number").val();
+                    if (!/^[0-9]{10}$/.test(newPhone)) {
+                        Swal.fire("⚠️", "رقم الجوال يجب أن يكون 10 أرقام.", "warning");
+                        return;
+                    }
+
+                    $(this).prop("disabled", true);
+
+                    $.ajax({
+                        url: `${apiBaseUrl}/api/auth/request-phone-change-otp`,
+                        method: "POST",
+                        contentType: "application/json",
+                        headers: {
+                            "Authorization": `Bearer ${token}`,
+                            "Accept-Language": lang },
+                        data: JSON.stringify({ newPhoneNumber: newPhone, userId: userId }),
+                        success: (res) => {
+                            Swal.fire({
+                                title: "أدخل رمز التحقق",
+                                text: res.message || "تم إرسال الرمز إلى جوالك الجديد.",
+                                input: "text",
+                                showCancelButton: true,
+                                confirmButtonText: "تأكيد",
+                                cancelButtonText: "إلغاء"
+                            }).then(result => {
+                                if (result.isConfirmed) {
+                                    const otp = result.value?.trim();
+                                    if (!otp) {
+                                        Swal.fire("❌", "يجب إدخال الرمز.", "error");
+                                        rollbackPhone();
+                                        return;
+                                    }
+
+                                    $.ajax({
+                                        url: `${apiBaseUrl}/api/auth/confirm-phone-change`,
+                                        method: "POST",
+                                        contentType: "application/json",
+                                        headers: {
+                                            "Authorization": `Bearer ${token}`,
+                                            "Accept-Language": lang },
+                                        data: JSON.stringify({ newPhoneNumber: newPhone, otpCode: otp, userId: userId }),
+                                        success: (res2) => {
+                                            Swal.fire("✅", res2.message || "تم تغيير الرقم بنجاح", "success");
+                                            resetPhone();
+                                        },
+                                        error: () => {
+                                            Swal.fire("❌", "فشل في تأكيد الرقم الجديد", "error");
+                                            rollbackPhone();
+                                        }
+                                    });
+                                } else {
+                                    rollbackPhone();
+                                }
+                            });
+                        },
+                        error: () => {
+                            Swal.fire("❌", "فشل في إرسال الرمز. تأكد من صحة الرقم.", "error");
+                            rollbackPhone();
+                        },
+                        complete: () => {
+                            $("#phone-edit-btn").prop("disabled", false);
+                        }
+                    });
+                }
+            });
+
+            $("#phone-cancel-btn").on("click", rollbackPhone);
+
+            function rollbackPhone() {
+                $("#phone-number").val(oldPhone).prop("readonly", true);
+                resetPhone();
+            }
+
+            function resetPhone() {
+                $("#phone-edit-btn").text("تغيير").removeClass("btn-success").addClass("btn-primary");
+                $("#phone-cancel-btn").addClass("d-none");
+                isEditingPhone = false;
+            }
+
+            // ✍️ حفظ بيانات الملف الشخصي
+            $(".profile-form").on("submit", function (e) {
+                e.preventDefault();
+
+                const profileData = {
+                    firstName: $("#first-name").val(),
+                    lastName: $("#last-name").val(),
+                    email: $("#email").val(),
+                    currentPassword: $("#current-password").val(),
+                    newPassword: $("#new-password").val()
+                };
+
+
+                console.log("🚀 تحديث الملف الشخصي", profileData);
+
+                $.ajax({
+                    url: `${apiBaseUrl}/api/auth/update-profile`,
+                    method: "POST",
+                    contentType: "application/json",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept-Language": lang },
+                    data: JSON.stringify({ ...profileData, userId }),
+                    success: (res) => {
+                        Swal.fire("✅", res.message || "تم حفظ التغييرات بنجاح.", "success");
+                    },
+                    error: () => {
+                        Swal.fire("❌", "فشل في حفظ التغييرات.", "error");
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        $(function () {
+            const apiBaseUrl = '@ViewData["ApiBaseUrl"]';
+            const token = $('input[name="Token"]').val();
+            const aqaratId = '@aqaratId';
+            const lang = $('html').attr('lang') || 'ar';
+
+            console.log("🚀 QR Script Ready: apiBaseUrl:", apiBaseUrl, "token:", token);
+
+            $.ajax({
+                url: `${apiBaseUrl}/api/auth/get-qr-code`,
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Accept-Language": lang
+                },
+                success: function (res) {
+                    console.log("✅ QR response:", res);
+
+                    if (res.isSuccess && res.data && res.data.qrCodeUrl) {
+                        const qrUrl = `${apiBaseUrl}/uploads/qrcodes/${res.data.qrCodeUrl}`;
+                        const $profileImg = $(".profile-img img");
+
+                        // ضع الصورة الجديدة
+                        $profileImg.attr("src", qrUrl);
+
+                        // ضع النص أسفلها
+                        if ($("#aqarat-id-label").length === 0) {
+                            $(`<div id="aqarat-id-label" class="mt-2 text-center fw-bold text-gold">
+                                رقم عضويتك المميز هو: <span>${aqaratId}</span>
+                            </div>`).insertAfter(".profile-img");
+                        } else {
+                            $("#aqarat-id-label span").text(aqaratId);
+                        }
+                    } else {
+                        console.warn("⚠️ لم يتم جلب QR code:", res.message);
+                    }
+                },
+                error: function (err) {
+                    console.error("❌ خطأ أثناء جلب QR:", err);
+                    Swal.fire("خطأ", "لم نتمكن من تحميل QR الخاص بك.", "error");
+                }
+            });
+        });
+    </script>
+
+}

@@ -1,0 +1,129 @@
+﻿@using System.Text.Json
+
+<main>
+    <section class="add-aqar overflow-hidden">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">إضافة عقار</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">إضافة عقار</li>
+                            <li class="breadcrumb-item active" aria-current="page">الخطوة الثانية</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-aqar-main">
+            <div class="container">
+                <div class="section-title">
+                    <h2 class="title-1 fw-semibold">إضافة عقار</h2>
+                    <p class="text-2xl mb-0">أدخل البيانات المطلوبة لنشر عقارك</p>
+                </div>
+
+                <form asp-action="AddPropertyStepTwo" method="post" class="add-aqar-form">
+                    @Html.AntiForgeryToken()
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            @Html.ValidationSummary()
+                        </div>
+                    }
+
+                    <input type="hidden" id="Latitude" name="Latitude" />
+                    <input type="hidden" id="Longitude" name="Longitude" />
+
+                    <div class="form-wrapper d-flex flex-column">
+                        <div class="form-block">
+                            <h3 class="form-block-title">موقع العقار على الخريطة</h3>
+
+                            <div class="form-input-container mb-3">
+                                <label class="input-label fw-medium">عنوان العقار (تلقائي من الخريطة)</label>
+                                <input type="text" id="GoogleDistrict" name="GoogleDistrict" class="input-field w-100" placeholder="اضغط على الموقع على الخريطة..." readonly />
+                            </div>
+
+
+                            <div class="form-block-inner">
+                                <h4 class="form-block-inner-title">حدد موقع العقار</h4>
+                                <div class="form-input-container">
+                                    <div id="map" style="height: 400px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #ccc;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-btn-wrap d-flex gap-3">
+                            <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo">
+                                التالي
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA4YXbqe2GvTk1wuM3r5PwC0eWavJYA1TY&callback=initMap" async defer></script>
+
+    <script>
+        let map;
+        let marker = null;
+
+        //const city = "Jeddah";
+        //const country = "Saudi Arabia";
+        const city = @Html.Raw(JsonSerializer.Serialize(ViewBag.CityName ?? "Jeddah"));
+        const district = @Html.Raw(JsonSerializer.Serialize(ViewBag.DistrictName ?? ""));
+        const country = @Html.Raw(JsonSerializer.Serialize(ViewBag.CountryName ?? "Saudi Arabia"));
+
+        function initMap() {
+            const geocoder = new google.maps.Geocoder();
+            const districtInput = document.getElementById("GoogleDistrict");
+            const latInput = document.getElementById("Latitude");
+            const lngInput = document.getElementById("Longitude");
+
+
+            const targetLocation = `${city}, ${country}`;
+
+            geocoder.geocode({ address: targetLocation }, function (results, status) {
+                if (status === "OK" && results[0]) {
+                    const location = results[0].geometry.location;
+
+                    map = new google.maps.Map(document.getElementById("map"), {
+                        center: location,
+                        zoom: 13,
+                        gestureHandling: "greedy"
+                    });
+
+                    map.addListener("click", function (e) {
+                        const clickedLatLng = e.latLng;
+
+                        if (marker) marker.setMap(null);
+
+                        marker = new google.maps.Marker({
+                            position: clickedLatLng,
+                            map: map
+                        });
+
+                        latInput.value = clickedLatLng.lat().toFixed(6);
+                        lngInput.value = clickedLatLng.lng().toFixed(6);
+
+                        geocoder.geocode({ location: clickedLatLng }, function (results, status) {
+                            if (status === "OK" && results[0]) {
+                                districtInput.value = results[0].formatted_address;
+                            } else {
+                                districtInput.value = "";
+                            }
+                        });
+
+                    });
+
+                } else {
+                    alert("تعذر تحميل الموقع الافتراضي للخريطة.");
+                }
+            });
+        }
+    </script>
+}

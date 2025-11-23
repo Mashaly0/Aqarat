@@ -1,0 +1,19 @@
+﻿@model List<Aqarat.Web.DTOs.FeaturedPartnerDto>
+
+@if (Model.Count() > 0)
+{
+    <div class="dots_none nav_none slider-dib-sm slider-6-grid owl-carousel owl-theme wow fadeInUp" data-wow-delay="300ms">
+        @foreach (var partner in Model)
+        {
+
+            <div class="item">
+                <div class="partner_item">
+                    <a href="@Url.Action("GetProperties", "Property", new { UserId = partner.Id })" target="_blank" class="d-block w-100 partners-item">
+                        <img src="@partner.BusinessLogo" alt="@partner.BusinessName" class="partner-logo" style="height:100px" />
+                        <p class="text-center fw-medium">@partner.BusinessName</p>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}

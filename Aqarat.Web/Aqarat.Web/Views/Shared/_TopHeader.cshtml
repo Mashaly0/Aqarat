@@ -1,0 +1,220 @@
+﻿@using System.Security.Claims
+
+@{
+ 
+    var isLoggedIn = User.Identity?.IsAuthenticated ?? false;
+    var firstName  = User.FindFirst(ClaimTypes.Name)?.Value;
+    var lastName = Context.Session.GetString("LastName");
+    var canShowDashboard = isLoggedIn && (User.IsInRole("Superadmin"));
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var isArabic = currentCulture.StartsWith("ar");
+    var otherLang = isArabic ? "en" : "ar";
+    var otherLangName = isArabic ? "English" : "العربية";
+    var flagUrl = isArabic ? Url.Content("~/imgs/img/saudi.png") : Url.Content("~/imgs/img/uk.jpg");
+}
+
+<!-- header-area start -->
+<header class="header-area">
+    <!-- Top bar -->
+    <div class="header-top d-none d-md-block">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between">
+
+                <!-- Social Icons -->
+                <ul class="social__link__list d-flex align-items-center">
+                    <li><a title="tiktok" href="https://www.tiktok.com/@@m_aqrat" target="_blank"><i class="fa-brands fa-tiktok"></i></a></li>
+                    <li><a title="facebook" href="https://www.facebook.com/profile.php?id=61577913794436" target="_blank"><i class="fa-brands fa-facebook-f"></i></a></li>
+                    <li><a title="twitter" href="https://x.com/M_AQRAT" target="_blank"><i class="fa-brands fa-x-twitter"></i></a></li>
+                    <li><a title="snapchat" href="https://www.snapchat.com/@@m_aqrat?share_id=sUmyXs0R-io&locale=ar-EG" target="_blank"><i class="fa-brands fa-snapchat"></i></a></li>
+                    <li><a title="instagram" href="https://www.instagram.com/m_aqrat" target="_blank"><i class="fa-brands fa-instagram"></i></a></li>
+                </ul>
+
+                <!-- Language Switcher -->
+                <div class="position-relative">
+                    <div class="dropdown">
+                        <button class="btn btn-sm text-white fw-semibold d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                            <img src="@flagUrl" alt="flag" width="24">
+                            <span>@currentCulture.ToUpper()</span>
+                            <i class="fa-solid fa-angle-down"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end text-end">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="/Culture/SetLanguage?culture=@otherLang">
+                                    <img src="@(otherLang == "ar" ? Url.Content("~/imgs/img/saudi.png") : Url.Content("~/imgs/img/uk.jpg"))" alt="flag" width="20">
+                                    <span>@otherLangName</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- main-header -->
+    <div class="main-header">
+        <nav>
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-2 col-6">
+                        <a href="@Url.Action("Index", "Home")" class="header-logo"><img src="~/imgs/logo.png" alt="logo"></a>
+                    </div>
+                    <div class="col-lg-6 d-none d-lg-block">
+                        <ul class="header-list d-flex align-items-center justify-content-end">
+                            <li><a href="@Url.Action("Index", "Home")">@Localizer["Home"]</a></li>
+                            <li><a href="@Url.Action("AddPropertyStepOne", "Property")">@Localizer["AddYourProperty"]</a></li>
+                            <li><a href="@Url.Action("Create", "PropertyRequest")">@Localizer["AddYourPropertyRequest"]</a></li>
+                            <li><a href="@Url.Action("Index", "Advertisement")">@Localizer["AdWithUs"]</a></li>
+                            @if ((await Authz.AuthorizeAsync(User, "CanAccessDashboard")).Succeeded)
+                            {
+                                <li>
+                                    <a asp-controller="Dashboard" asp-action="Index">@Localizer["Dashboard"]</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="col-lg-4 col-6">
+                        <div class="search-heart-btn-area d-flex align-items-center justify-content-end">
+                            <button type="button" class="search__heart__btn" onclick="location.href='@Url.Action("Index", "Map")'">
+                                <img src="~/imgs/icons/search-2.svg" alt="search">
+                            </button>
+                            <button type="button" class="search__heart__btn"><img src="~/imgs/icons/heart.svg" alt="heart"></button>
+                            @if (isLoggedIn)
+                            {
+                                <div class="d-flex align-items-center gap-3 mainuserlogged">
+                                    <div class="d-flex align-items-center gap-3" style="flex-flow: wrap;justify-content: center;">
+                                        <span class="font-cairo d-none d-lg-flex">@Localizer["Welcome"] @firstName @lastName</span>
+                                        <a href="@Url.Action("Index", "Profile")"
+                                           class="login__btn font-cairo d-none d-lg-flex align-items-center gap-3">
+                                            <img src="~/imgs/icons/user-white.svg" alt="user white" />
+                                            @Localizer["ManageAccount"]
+                                        </a>
+
+                                    </div>
+                                    <div class="d-none d-lg-flex align-items-center gap-3">
+                                        <form asp-controller="Account"
+                                              asp-action="Logout"
+                                              method="post"
+                                              class="d-inline logout-form">
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger px-2 py-1 logout-btn"
+                                                    title="@Localizer["Logout"]">
+                                                <i class="fa-solid fa-right-from-bracket"></i> @Localizer["Logout"]
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("Login", "Account")" class="login__btn font-cairo d-none d-lg-flex align-items-center gap-3">
+                                    <img src="~/imgs/icons/user-white.svg" alt="user white" />@Localizer["Login"]
+                                </a>
+                            }
+
+
+                            <button title="offcanvas toggle" class="bar__btn search__heart__btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#headerMenuOffcanvas" aria-controls="headerMenuOffcanvas">
+                                <i class="fas fa-bars"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+</header>
+<!-- header-area end -->
+<!-- Header-menu Offcanvas -->
+<div class="header-offcanvas offcanvas offcanvas-start" tabindex="-1" id="headerMenuOffcanvas" aria-labelledby="headerMenuOffcanvasLabel">
+    <div class="offcanvas-header justify-content-between p-3">
+        <div class="header-logo">
+            <a href="index.html"><img class="m-0 header__logo" src="~/imgs/logo/footer-logo.svg" alt="image"></a>
+        </div>
+        <button type="button" class="text-white close__btn" data-bs-dismiss="offcanvas" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="header-menu-link">
+            <ul>
+                <li><a href="#">@Localizer["Home"]</a></li>
+                <li><a href="#">@Localizer["AddYourPropertyRequest"]</a></li>
+                <li><a href="#">@Localizer["AddYourProperty"]</a></li>
+                <li><a href="#">@Localizer["AdWithUs"]</a></li>
+                @if ((await Authz.AuthorizeAsync(User, "CanAccessDashboard")).Succeeded)
+                {
+                    <li>
+                        <a asp-controller="Dashboard" asp-action="Index">@Localizer["Dashboard"]</a>
+                    </li>
+                }
+            </ul>
+            @if (isLoggedIn)
+            {
+                <div class="d-flex align-items-center gap-3" style="justify-content: center;margin: 20px;">
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="align-items-center text-white">
+                            <span class="font-cairo fs-5 ">@Localizer["Welcome"], @firstName @lastName</span>
+                            <a href="@Url.Action("Index", "Profile")"
+                               class="login__btn font-cairo align-items-center gap-3">
+                                <img src="~/imgs/icons/user-white.svg" alt="user white" />
+                                @Localizer["ManageAccount"]
+                            </a>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post"
+                                  class="d-inline logout-form">
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger px-2 py-1 logout-btn"
+                                        title="@Localizer["Logout"]">
+                                    <i class="fa-solid fa-right-from-bracket"></i> @Localizer["Logout"]
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+
+                </div>
+            }
+            else
+            {
+                <a href="@Url.Action("Login", "Account")" class="login__btn font-cairo d-flex align-items-center gap-3">
+                    <img src="~/imgs/icons/user-white.svg" alt="user white" />@Localizer["Login"]
+                </a>
+            }
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-5">
+            <ul class="social__link__list d-flex align-items-center gap-2">
+                <li><a title="facebook" href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
+                <li><a title="twitter" href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
+                <li><a title="snapchat" href="#"><i class="fa-brands fa-snapchat"></i></a></li>
+                <li><a title="instagram" href="#"><i class="fa-brands fa-instagram"></i></a></li>
+            </ul>
+            <!-- Language Switcher -->
+            <div class="position-relative">
+                <div class="dropdown">
+                    <button class="btn btn-sm text-white fw-semibold d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <img src="@flagUrl" alt="flag" width="24">
+                        <span>@currentCulture.ToUpper()</span>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end text-end">
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2" href="/Culture/SetLanguage?culture=@otherLang">
+                                <img src="@(otherLang == "ar" ? Url.Content("~/imgs/img/saudi.png") : Url.Content("~/imgs/img/uk.jpg"))" alt="flag" width="20">
+                                <span>@otherLangName</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

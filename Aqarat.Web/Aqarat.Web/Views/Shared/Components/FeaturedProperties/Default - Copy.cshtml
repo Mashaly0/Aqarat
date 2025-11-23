@@ -1,0 +1,73 @@
+﻿@model List<Aqarat.Web.DTOs.PropertyLiteDto>
+
+<div class="owl-carousel owl-theme properties-slider slider-fluid">
+    @foreach (var p in Model)
+    {
+        <div class="item" data-aos="zoom-in">
+            <div class="inr-auctions-card">
+                <div class="position-relative auctions-image-div">
+                    <img class="card-image" src="@p.MainImage" alt="image" />
+                    <ul class="slider__social__list gap-2 d-flex">
+                        <li><a href="#"><i class="fa-brands fa-whatsapp"></i></a></li>
+                        <li><a href="#"><i class="fa-light fa-heart"></i></a></li>
+                        <li><a href="#"><i class="fa-light fa-share-nodes"></i></a></li>
+                    </ul>
+                </div>
+                <div class="auctions-content-div">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <button type="button" class="featured__btn">@p.PropertyCategoryName</button>
+                        <span style="
+                            background-color: #eefaf2;
+                            color: #333;
+                            padding: 4px 8px;
+                            border-radius: 4px;
+                            font-size: 0.875rem;
+                            font-weight: 500;
+                            display: inline-flex;
+                           ">
+                            <img src="/imgs/fal.png" alt="رخصة فال" style="width: 45px; height: 22px;" />
+
+                            @p.FALLicenseNumber
+                        </span>
+                    </div>
+                    <h4>@p.PropertyTypeName</h4>
+                    <p class="location__text"><i class="fa-solid fa-location-dot"></i> @p.City - @p.District</p>
+                    <ul class="property__list">
+                        <li><img src="~/imgs/icons/bed.svg" /><p>@(p.NumberOfRooms ?? 0) @Localizer["Rooms"]</p></li>
+                        <li><img src="~/imgs/icons/shower.svg" /><p>@(p.NumberOfBathrooms ?? 0) @Localizer["Bathrooms"]</p></li>
+                    </ul>
+                    @if (p.RentMonthlyPrice.HasValue)
+                    {
+                        <h3 class="amount__text" style="display: flex; gap: 4px;">
+                            <span>سعر الإيجار</span>
+                            @p.RentMonthlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                            <span>شهريًا</span>
+                        </h3>
+                    }
+
+                    @if (p.RentYearlyPrice.HasValue)
+                    {
+                        <h3 class="amount__text" style="display: flex; gap: 4px;">
+                            <span>سعر الإيجار</span>
+                            @p.RentYearlyPrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                            <span>سنويًا</span>
+                        </h3>
+                    }
+
+                    @if (p.SalePrice.HasValue)
+                    {
+                        <h3 class="amount__text" style="display: flex; gap: 4px;">
+                            <span>سعر البيع</span>
+                            @p.SalePrice.Value.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)
+                            <img src="/imgs/Saudi_Riyal_Symbol.svg" alt="ر.س" style="width: 16px; height: 16px;" />
+                        </h3>
+                    }
+
+
+                </div>
+            </div>
+        </div>
+    }
+</div>

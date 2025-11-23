@@ -1,0 +1,1640 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@model Aqarat.Web.DTOs.FullPropertyDetailsDto
+
+@{
+    ViewData["Title"] = "تعديل عقار";
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+
+
+}
+
+@section Styles {
+
+    <style>
+        /* إخفاء الـ checkbox الأصلي */
+        .checkbox-button-input {
+            opacity: 0;
+            position: absolute;
+        }
+
+        /* تصميم المربع الكبير كزر */
+        .checkbox-button-box {
+            width: 48px;
+            height: 48px;
+            background-color: #b3b7be;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+            /* إخفاء العلامة في الحالة العادية */
+            .checkbox-button-box::before {
+                content: "";
+            }
+
+        /* عند التفعيل */
+        .checkbox-button-input:checked + .checkbox-button-box {
+            background-color: #554a35;
+        }
+
+        /* علامة ✓ تظهر فقط عند التحديد */
+        .checkbox-button-input:not(:checked) + .checkbox-button-box {
+            color: transparent;
+        }
+
+    </style>
+
+    <style>
+        .image-card {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f8f8f8;
+        }
+
+            .image-card img {
+                width: 100%;
+                height: 180px;
+                object-fit: cover;
+                border-bottom: 1px solid #ccc;
+            }
+
+            .image-card .image-name {
+                font-size: 14px;
+                padding: 0.5rem;
+                text-align: center;
+            }
+
+            .image-card .main-badge {
+                position: absolute;
+                top: 10px;
+                left: 10px;
+                background-color: #554a35;
+                color: white;
+                padding: 4px 8px;
+                border-radius: 6px;
+                font-size: 13px;
+            }
+
+            .image-card .action-buttons {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                padding: 0.5rem;
+            }
+
+            .image-card .btn {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+    </style>
+}
+
+<main>
+    <section class="add-aqar overflow-hidden">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">تعديل عقار</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-aqar-main">
+            <div class="container">
+                <div class="section-title">
+                    <h2 class="title-1 fw-semibold">إضافة عقار</h2>
+                    <p class="text-2xl mb-0">أدخل البيانات المطلوبة لنشر عقارك</p>
+                </div>
+
+
+                <form asp-action="Edit" method="post" enctype="multipart/form-data" class="add-aqar-form">
+                    @Html.AntiForgeryToken()
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            @Html.ValidationSummary()
+                        </div>
+                    }
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" name="returnUrl" value="@((string)ViewBag.ReturnUrl ?? Url.Content("~/"))" />
+
+
+                    <!-- المعلومات الأساسية -->
+                    <div class="form-wrapper d-flex flex-column">
+                        <div class="form-block">
+                            <h3 class="form-block-title">المعلومات الأساسية</h3>
+
+                            <!-- سبب عرض العقار -->
+                            <div class="form-block-inner">
+                                <label class="input-label fw-medium">عرض العقار</label>
+                                <div class="form-input-list form-condition-wrap d-flex">
+                                    <label class="form-condition w-100 position-relative">
+                                        <input asp-for="Purpose" type="radio" value="2" class="visually-hidden" />
+                                        <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">للبيع</span>
+                                    </label>
+                                    <label class="form-condition w-100 position-relative">
+                                        <input asp-for="Purpose" type="radio" value="1" class="visually-hidden" />
+                                        <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">للإيجار</span>
+                                    </label>
+                                </div>
+                            </div>
+
+
+                            <!-- نوع البيع -->
+                            <div class="form-block-inner" id="sale-type-block" style="display:none;">
+                                <label class="input-label fw-medium">نوع البيع</label>
+                                <div class="form-input-list form-condition-wrap d-flex">
+                                    <label class="form-condition w-50 position-relative">
+                                        <input asp-for="SaleType" type="radio" value="1" class="visually-hidden" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">سعر ثابت</span>
+                                    </label>
+                                    <label class="form-condition w-50 position-relative">
+                                        <input asp-for="SaleType" type="radio" value="2" class="visually-hidden" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">مزاد</span>
+                                    </label>
+                                </div>
+                            </div>
+
+
+                            <!-- طريقة الدفع -->
+                            <div id="fixed-sale-details" class="form-block-inner mt-3" style="display:none;">
+                                <label class="input-label fw-medium">طريقة الدفع</label>
+                                <div class="form-input-list form-condition-wrap d-flex flex-wrap">
+                                    <label class="form-condition position-relative">
+                                        <input asp-for="PurchasePaymentType" type="radio" value="1" class="visually-hidden" />
+                                        <span class="input-field">نقداً</span>
+                                    </label>
+                                    <label class="form-condition position-relative">
+                                        <input asp-for="PurchasePaymentType" type="radio" value="2" class="visually-hidden" />
+                                        <span class="input-field">تمويل عقاري</span>
+                                    </label>
+                                    <label class="form-condition position-relative">
+                                        <input asp-for="PurchasePaymentType" type="radio" value="3" class="visually-hidden" />
+                                        <span class="input-field">نقداً + تمويل</span>
+                                    </label>
+
+                                </div>
+
+                                <div class="form-input-container mt-3">
+                                    <label class="input-label fw-medium">سعر البيع</label>
+                                    <div class="input-field rounded-3 d-flex">
+                                        <input asp-for="SalePrice" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل السعر" />
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+
+                                    <label class="checkbox-button d-flex align-items-center gap-3 mt-3">
+                                        <input asp-for="IsNegotiable" type="checkbox" class="checkbox-button-input" id="is-negotiable">
+                                        <span class="checkbox-button-box">✓</span>
+                                        <span>السعر قابل للتفاوض</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- نوع الإيجار -->
+                            <div id="rent-options" class="form-block-inner mt-3" style="display:none;">
+                                <label class="input-label fw-medium">نوع الإيجار</label>
+                                <div class="form-input-list form-condition-wrap d-flex gap-3 flex-wrap">
+                                    <label class="form-condition position-relative">
+                                        <input type="checkbox" id="rentMonthlyCheckbox" class="visually-hidden rent-type-checkbox" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded">شهري</span>
+                                    </label>
+                                    <label class="form-condition position-relative">
+                                        <input type="checkbox" id="rentYearlyCheckbox" class="visually-hidden rent-type-checkbox" />
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded">سنوي</span>
+                                    </label>
+                                </div>
+
+                                <input type="hidden" name="RentType" id="RentType" value="" />
+
+                                <div class="form-input-container mt-3" id="monthly-amount" style="display:none;">
+                                    <label class="input-label fw-medium">مبلغ الإيجار الشهري</label>
+                                    <div class="input-field rounded-3 d-flex">
+                                        <input asp-for="RentMonthlyPrice" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل المبلغ الشهري" />
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-input-container mt-3" id="yearly-amount" style="display:none;">
+                                    <label class="input-label fw-medium">مبلغ الإيجار السنوي</label>
+                                    <div class="input-field rounded-3 d-flex">
+                                        <input asp-for="RentYearlyPrice" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل المبلغ السنوي" />
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- الموقع (بشكل بسيط في هذه الخطوة) -->
+
+                            <div class="form-block-inner mt-4">
+                                <h4 class="form-block-inner-title">تحديد موقع العقار</h4>
+                                <div class="form-input w-100">
+                                    <label asp-for="CityId" class="input-label fw-medium">المدينة</label>
+                                    <select asp-for="CityId" class="input-field w-100">
+                                        <option value="">اختر المدينة</option>
+                                        @* لا تضع أي خيارات ثابتة هنا *@
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-input-list d-flex flex-column flex-sm-row gap-3">
+                                <div class="form-input w-100">
+                                    <label asp-for="DistrictId" class="input-label fw-medium">الحي</label>
+                                    <select asp-for="DistrictId" class="input-field w-100">
+                                        <option value="">اختر الحي</option>
+                                        @* لا تضع أي خيارات ثابتة هنا *@
+                                    </select>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+
+                    <!-- الخريطة -->
+
+                    <input asp-for="UserId" type="hidden" />
+                    <input type="hidden" name="lat" id="Latitude" value="" />
+                    <input type="hidden" name="lng" id="Longitude" value="" />
+
+ 
+                    
+                    <div class="form-wrapper d-flex flex-column mt-5">
+                        <div class="form-block">
+                            <h3 class="form-block-title">موقع العقار على الخريطة</h3>
+
+                            <div class="form-input-container mb-3">
+                                <label class="input-label fw-medium">عنوان العقار (تلقائي من الخريطة)</label>
+                                <input type="text" id="GoogleDistrict" asp-for="GoogleDistrict" name="GoogleDistrict" class="input-field w-100" placeholder="اضغط على الموقع على الخريطة..." readonly />
+                            </div>
+
+
+                            <div class="form-block-inner">
+                                <h4 class="form-block-inner-title">حدد موقع العقار</h4>
+                                <div class="form-input-container">
+                                    <div id="map" style="height: 400px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #ccc;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- التصنيف , النوع , الخصائص , الحدود -->
+                <div class="form-wrapper d-flex flex-column mt-5">
+                  <div class="form-block">
+                  <h3 class="form-block-title">المعلومات التصنيفية والخصائص والحدود</h3>
+                    <div class="form-wrapper d-flex flex-column gap-4">
+                        <input type="hidden" name="PropertyCategoryId" id="PropertyCategoryId" />
+                        <input type="hidden" name="PropertyTypeId" id="PropertyTypeId" />
+                        <!-- اختيار التصنيف -->
+                        <div class="form-block-inner">
+                            <label class="input-label fw-medium">تصنيف العقار</label>
+                            <div class="form-input-list d-flex gap-3">
+                                <label class="form-condition w-100 position-relative">
+                                            <input type="radio" name="propertycategory" value="10000000-0000-0000-0000-000000000001" class="visually-hidden">
+                                    <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">سكني</span>
+                                </label>
+                                <label class="form-condition w-100 position-relative">
+                                            <input type="radio" name="propertycategory" value="10000000-0000-0000-0000-000000000002" class="visually-hidden">
+                                    <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">تجاري</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- أنواع العقارات السكنية -->
+                        <div id="residential-types" class="form-block-inner mt-3" style="display:none;">
+                            <label class="input-label fw-medium">نوع العقار السكني</label>
+                            <div class="row g-3" id="property-type-container-residential">
+                                <!-- الأنواع السكنية تُولد ديناميكيًا -->
+                            </div>
+                        </div>
+
+                        <!-- أنواع العقارات التجارية -->
+                        <div id="commercial-types" class="form-block-inner mt-3" style="display:none;">
+                            <label class="input-label fw-medium">نوع العقار التجاري</label>
+                            <div class="row g-3" id="property-type-container-commercial">
+                                <!-- الأنواع التجارية تُولد ديناميكيًا -->
+                            </div>
+                        </div>
+
+
+                        <!-- الخصائص الديناميكية -->
+                        <div id="dynamic-attributes" class="form-block-inner mt-4">
+                            <!-- الخصائص تظهر هنا -->
+                        </div>
+
+                        <div id="feature-container" class="row g-4">
+                            <!-- سيتم توليد الخصائص هنا باستخدام JS -->
+                        </div>
+
+
+                        <div class="form-block-inner mt-4" id="border-section-block" style="display:none;">
+
+                            <h4 class="form-block-inner-title">تفاصيل الحدود</h4>
+
+                            <!-- Checkboxes لاختيار الجهات -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-condition w-100 position-relative">
+                                        <input type="checkbox" class="visually-hidden border-side-checkbox" data-target="east-section">
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">شرق</span>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-condition w-100 position-relative">
+                                        <input type="checkbox" class="visually-hidden border-side-checkbox" data-target="west-section">
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">غرب</span>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-condition w-100 position-relative">
+                                        <input type="checkbox" class="visually-hidden border-side-checkbox" data-target="north-section">
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">شمال</span>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-condition w-100 position-relative">
+                                        <input type="checkbox" class="visually-hidden border-side-checkbox" data-target="south-section">
+                                        <span class="input-field d-flex align-items-center justify-content-center text-center rounded-3">جنوب</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- East -->
+                            <div id="east-section" class="border-section mb-4" style="display: none;">
+                                <h5>شرق</h5>
+                                <label class="input-label fw-medium m-2">نوع الحد</label>
+                                <select class="form-select mt-2" name="EastBoundaryType">
+                                    <option value="2">قطعة أرض</option>
+                                    <option value="1">شارع</option>
+                                </select>
+                                <label class="input-label fw-medium m-2">تفاصيل</label>
+                                <div class="input-field rounded-3 d-flex">
+                                    <input type="text" name="EastBoundaryValue" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل القيمة">
+                                    <span class="input-group-text">معلومات</span>
+                                </div>
+                            </div>
+
+                            <!-- West -->
+                            <div id="west-section" class="border-section mb-4" style="display: none;">
+                                <h5>غرب</h5>
+                                <label class="input-label fw-medium m-2">نوع الحد</label>
+                                <select class="form-select mt-2" name="WestBoundaryType">
+                                    <option value="2">قطعة أرض</option>
+                                    <option value="1">شارع</option>
+                                </select>
+                                <label class="input-label fw-medium m-2">تفاصيل</label>
+                                <div class="input-field rounded-3 d-flex">
+                                    <input type="text" name="WestBoundaryValue" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل القيمة">
+                                    <span class="input-group-text">معلومات</span>
+                                </div>
+                            </div>
+
+                            <!-- North -->
+                            <div id="north-section" class="border-section mb-4" style="display: none;">
+                                <h5>شمال</h5>
+                                <label class="input-label fw-medium m-2">نوع الحد</label>
+                                <select class="form-select mt-2" name="NorthBoundaryType">
+                                    <option value="2">قطعة أرض</option>
+                                    <option value="1">شارع</option>
+                                </select>
+                                <label class="input-label fw-medium m-2">تفاصيل</label>
+                                <div class="input-field rounded-3 d-flex">
+                                    <input type="text" name="NorthBoundaryValue" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل القيمة">
+                                    <span class="input-group-text">معلومات</span>
+                                </div>
+                            </div>
+
+                            <!-- South -->
+                            <div id="south-section" class="border-section mb-4" style="display: none;">
+                                <h5>جنوب</h5>
+                                <label class="input-label fw-medium m-2">نوع الحد</label>
+                                <select class="form-select mt-2" name="SouthBoundaryType">
+                                    <option value="2">قطعة أرض</option>
+                                    <option value="1">شارع</option>
+                                </select>
+                                <label class="input-label fw-medium m-2">تفاصيل</label>
+                                <div class="input-field rounded-3 d-flex">
+                                    <input type="text" name="SouthBoundaryValue" class="w-100 border-0 bg-transparent p-0" placeholder="ادخل القيمة">
+                                    <span class="input-group-text">معلومات</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+
+
+                    <!-- صور العقار -->
+                    <div class="form-wrapper d-flex flex-column mt-5">
+                        <div class="form-block">
+                            <h3 class="form-block-title">صور العقار</h3>
+                            <div class="form-block-inner">
+                                <div id="image-upload-form">
+                                    <div class="mb-4">
+                                        <input type="file" class="form-control" id="propertyImages" name="propertyImages" accept="image/*" multiple>
+                                        <small class="text-muted d-block mt-2">الحد الأقصى 8 صور. الصيغ المدعومة: JPG, PNG.</small>
+                                    </div>
+
+                                    <div id="preview-gallery" class="row g-4"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- تمييز العقار والرخصة الإعلانية -->
+                    <div class="d-flex flex-column mt-5">
+                        <div class="form-block">
+                            <h3 class="form-block-title">الرخصة الإعلانية والتفاصيل</h3>
+                            <div class="form-block-inner">
+                                <h4 class="form-block-inner-title">حدد موقع العقار</h4>
+       
+                                    <!-- هل ترغب بجعل الإعلان مميزاً -->
+                                    <div class="form-block-inner">
+                                        <div class="d-flex align-items-center gap-2 mb-2">
+                                            <h4 class="form-block-inner-title mb-0">هل ترغب بجعل إعلانك العقاري مميزاً؟</h4>
+                                            <i class="bi bi-info-circle" id="info-premium" style="cursor: pointer;"></i>
+                                        </div>
+                                        <div class="form-input-list form-condition-wrap d-flex gap-3">
+                                            <label class="form-condition w-50 position-relative">
+                                                <input type="radio" name="IsFeatured" value="true" class="visually-hidden">
+                                                <span class="input-field d-flex align-items-center justify-content-center text-center rounded">نعم</span>
+                                            </label>
+                                            <label class="form-condition w-50 position-relative">
+                                                <input type="radio" name="IsFeatured" value="false" class="visually-hidden" checked>
+                                                <span class="input-field d-flex align-items-center justify-content-center text-center rounded">لا</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- هل لديك رخصة إعلانية -->
+                                    <div class="form-block-inner">
+                                        <h4 class="form-block-inner-title">هل يوجد لديك رخصة إعلانية لهذا العقار؟</h4>
+                                        <div class="form-input-list form-condition-wrap d-flex gap-3">
+                                            <label class="form-condition w-50 position-relative">
+                                                <input type="radio" name="HasLicense" value="yes" class="visually-hidden">
+                                                <span class="input-field d-flex align-items-center justify-content-center text-center rounded">نعم</span>
+                                            </label>
+                                            <label class="form-condition w-50 position-relative">
+                                                <input type="radio" name="HasLicense" value="no" class="visually-hidden" checked>
+                                                <span class="input-field d-flex align-items-center justify-content-center text-center rounded">لا</span>
+                                            </label>
+                                        </div>
+
+                                        <div class="form-input-container mt-3" id="license-number-block" style="display: none;">
+                                            <label class="input-label fw-medium">رقم الرخصة الإعلانية</label>
+                                            <input type="text" class="input-field w-100" name="FalLicenseNumber" placeholder="ادخل رقم الرخصة">
+                                        </div>
+                                    </div>
+
+                                    <!-- مزيد من التفاصيل -->
+                                    <div class="form-block-inner">
+                                        <h4 class="form-block-inner-title">مزيد من التفاصيل حول العقار</h4>
+                                        <textarea class="input-field w-100" name="AdditionalDetails" rows="5" placeholder="اكتب تفاصيل إضافية قد تهم الباحثين عن العقار..."></textarea>
+                                    </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- زر حفظ التعديلات -->
+                    <div class="mt-3">
+                        <button id="saveBtn" type="button" class="btn btn-success">حفظ التعديلات</button>
+                        <a id="cancelLink" href="@((string)ViewBag.ReturnUrl ?? Url.Content("~/"))" class="btn btn-secondary">إلغاء</a>
+                    </div>
+
+
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+
+@section Scripts {
+
+
+    <!-- سكريبت المعلومات الأساسية -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+             const apiBaseUrl = '@apiBaseUrl'.replace(/\/$/, '');
+            const citySelect = document.getElementById("CityId");
+            const districtSelect = document.getElementById("DistrictId");
+
+            // لو كانت القيم في الموديل ليست أعداد، خليها تتحول فوراً لأرقام صحيحة
+            const selectedCityId = Number('@(Model.CityId ?? 0)');
+            const selectedDistrictId = Number('@(Model.DistrictId ?? 0)');
+
+            fetchCities();
+
+            function fetchCities() {
+                citySelect.innerHTML = '<option value="">تحميل...</option>';
+
+                fetch(`${apiBaseUrl}/api/properties/get-cities`, {
+                    headers: { "Accept-Language": "ar" }
+                })
+                .then(r => r.json())
+                .then(res => {
+                    // حتى لو IsSuccess=false لكن فيه Data فاضية، خلّينا نكمّل بنجاح “لطيف”
+                    const list = (res && res.data) ? res.data : [];
+                    citySelect.innerHTML = '<option value="">اختر المدينة</option>';
+
+                    list.forEach(c => {
+                        // c.cityId و c.cityName حسب الـ DTO (int + string)
+                        const val = Number(c.cityId);
+                        const opt = new Option(c.cityName, String(val));
+                        if (val === selectedCityId) opt.selected = true;
+                        citySelect.appendChild(opt);
+                    });
+
+                    // لو عندي مدينة مختارة مسبقاً، حمّل أحياءها
+                    if (selectedCityId) {
+                        fetchDistricts(selectedCityId);
+                    }
+                })
+                .catch(() => {
+                    citySelect.innerHTML = '<option value="">فشل تحميل المدن</option>';
+                });
+            }
+
+            citySelect.addEventListener("change", () => {
+                const cityId = Number(citySelect.value || 0);
+                districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+                if (cityId) fetchDistricts(cityId);
+            });
+
+            function fetchDistricts(cityId) {
+                districtSelect.innerHTML = '<option value="">تحميل...</option>';
+
+                // API ينتظر int في cityId
+                fetch(`${apiBaseUrl}/api/properties/districts/by-city?cityId=${cityId}`, {
+                    headers: { "Accept-Language": "ar" }
+                })
+                .then(r => r.json())
+                .then(res => {
+                    const list = (res && res.data) ? res.data : [];
+                    districtSelect.innerHTML = '<option value="">اختر الحي</option>';
+
+                    list.forEach(d => {
+                        const val = Number(d.districtId);
+                        const opt = new Option(d.districtName, String(val));
+                        if (val === selectedDistrictId) opt.selected = true;
+                        districtSelect.appendChild(opt);
+                    });
+                })
+                .catch(() => {
+                    districtSelect.innerHTML = '<option value="">فشل تحميل الأحياء</option>';
+                });
+            }
+        });
+    </script>
+
+
+    <script>
+                document.addEventListener("DOMContentLoaded", function () {
+            const purpose = "@Model.Purpose";
+            const saleType = "@(Model.SaleType?.ToString() ?? "")";
+            const purchasePaymentType = "@(Model.PurchasePaymentType?.ToString() ?? "")";
+            const rentType = "@(Model.RentType?.ToString() ?? "")";
+            const isNegotiable = @Model.IsNegotiable.ToString().ToLower();
+
+            // تحديد الغرض
+            if (purpose === "2") { // للبيع
+                document.querySelector("input[name='Purpose'][value='2']").checked = true;
+                document.getElementById("sale-type-block").style.display = "block";
+                document.getElementById("rent-options").style.display = "none";
+            } else if (purpose === "1") { // للإيجار
+                document.querySelector("input[name='Purpose'][value='1']").checked = true;
+                document.getElementById("sale-type-block").style.display = "none";
+                document.getElementById("fixed-sale-details").style.display = "none";
+                document.getElementById("rent-options").style.display = "block";
+            }
+
+            // تحديد نوع البيع
+            if (saleType) {
+                document.querySelector(`input[name='SaleType'][value='${saleType}']`).checked = true;
+                if (saleType === "1") {
+                    document.getElementById("fixed-sale-details").style.display = "block";
+                }
+            }
+
+            // تحديد الإيجار الشهري والسنوي
+            const rentMonthly = document.getElementById("rentMonthlyCheckbox");
+            const rentYearly = document.getElementById("rentYearlyCheckbox");
+            const rentTypeHidden = document.getElementById("RentType");
+
+            if (rentType === "3") {
+                rentMonthly.checked = true;
+                rentYearly.checked = true;
+            } else if (rentType === "1") {
+                rentMonthly.checked = true;
+            } else if (rentType === "2") {
+                rentYearly.checked = true;
+            }
+
+            const updateRentType = () => {
+                const monthly = rentMonthly.checked;
+                const yearly = rentYearly.checked;
+
+                if (monthly && yearly) {
+                    rentTypeHidden.value = "3";
+                } else if (monthly) {
+                    rentTypeHidden.value = "1";
+                } else if (yearly) {
+                    rentTypeHidden.value = "2";
+                } else {
+                    rentTypeHidden.value = "";
+                }
+
+                document.getElementById("monthly-amount").style.display = monthly ? "block" : "none";
+                document.getElementById("yearly-amount").style.display = yearly ? "block" : "none";
+            }
+
+            updateRentType();
+
+            rentMonthly.addEventListener("change", updateRentType);
+            rentYearly.addEventListener("change", updateRentType);
+
+            // السعر قابل للتفاوض
+            const isNegCheckbox = document.getElementById("is-negotiable");
+            if (isNegotiable) {
+                isNegCheckbox.checked = true;
+            }
+        });
+
+    </script>
+    <script>
+                document.addEventListener("DOMContentLoaded", function () {
+            const purposeRadios = document.querySelectorAll("input[name='Purpose']");
+            const saleTypeBlock = document.getElementById("sale-type-block");
+            const fixedSaleDetails = document.getElementById("fixed-sale-details");
+            const rentOptions = document.getElementById("rent-options");
+
+            function updatePurposeUI() {
+                const selectedRadio = document.querySelector("input[name='Purpose']:checked");
+                if (!selectedRadio) return;
+
+                if (selectedRadio.value === "2") { // للبيع
+                    saleTypeBlock.style.display = "block";
+                    rentOptions.style.display = "none";
+                } else if (selectedRadio.value === "1") { // للإيجار
+                    saleTypeBlock.style.display = "none";
+                    fixedSaleDetails.style.display = "none";
+                    rentOptions.style.display = "block";
+                }
+            }
+
+            purposeRadios.forEach(radio => {
+                radio.addEventListener("change", updatePurposeUI);
+            });
+
+            // عند تحميل الصفحة
+            updatePurposeUI();
+
+            // نوع البيع (ثابت أو مزاد)
+            const saleTypeRadios = document.querySelectorAll("input[name='SaleType']");
+            saleTypeRadios.forEach(radio => {
+                radio.addEventListener("change", (event) => {
+                    const selected = event.target.value;
+                    fixedSaleDetails.style.display = selected === "1" ? "block" : "none";
+                });
+            });
+
+            const selectedSaleType = document.querySelector("input[name='SaleType']:checked");
+            if (selectedSaleType && selectedSaleType.value === "1") {
+                fixedSaleDetails.style.display = "block";
+            }
+
+            // الإيجار الشهري والسنوي
+            const rentMonthly = document.getElementById("rentMonthlyCheckbox");
+            const rentYearly = document.getElementById("rentYearlyCheckbox");
+            const rentTypeHidden = document.getElementById("RentType");
+
+            function updateRentType() {
+                const monthly = rentMonthly.checked;
+                const yearly = rentYearly.checked;
+
+                if (monthly && yearly) {
+                    rentTypeHidden.value = "3";
+                } else if (monthly) {
+                    rentTypeHidden.value = "1";
+                } else if (yearly) {
+                    rentTypeHidden.value = "2";
+                } else {
+                    rentTypeHidden.value = "";
+                }
+
+                document.getElementById("monthly-amount").style.display = monthly ? "block" : "none";
+                document.getElementById("yearly-amount").style.display = yearly ? "block" : "none";
+            }
+
+            rentMonthly.addEventListener("change", updateRentType);
+            rentYearly.addEventListener("change", updateRentType);
+
+            updateRentType();
+
+            // التفاوض
+            const negotiableCheckbox = document.getElementById("is-negotiable");
+            const negotiableToggle = document.getElementById("negotiableToggle");
+            if (negotiableToggle && negotiableCheckbox) {
+                negotiableToggle.addEventListener("click", () => {
+                    negotiableCheckbox.checked = !negotiableCheckbox.checked;
+                    negotiableToggle.classList.toggle("active-toggle");
+                });
+            }
+        });
+
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+          const purchasePaymentType = "@(Model.PurchasePaymentType?.ToString() ?? "")";
+
+          // ✅ علّم الراديو المناسب حسب قيمة الموديل
+          if (purchasePaymentType) {
+            const ppt = document.querySelector(`input[name="PurchasePaymentType"][value="${purchasePaymentType}"]`);
+            if (ppt) ppt.checked = true;
+          }
+
+          // ✅ تمييز بصري آمن (بدل .active نستخدم .is-checked)
+          function paintPaymentUI() {
+            document.querySelectorAll('input[name="PurchasePaymentType"]').forEach(inp => {
+              const span = inp.nextElementSibling; // <span class="input-field">
+              if (span) {
+                if (inp.checked) span.classList.add('is-checked');
+                else span.classList.remove('is-checked');
+              }
+            });
+          }
+
+          paintPaymentUI();
+          document.querySelectorAll('input[name="PurchasePaymentType"]').forEach(inp => {
+            inp.addEventListener('change', paintPaymentUI);
+          });
+        });
+    </script>
+
+    <!-- سكريبت الخريطة -->
+    <!-- سكريبت الخريطة -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA4YXbqe2GvTk1wuM3r5PwC0eWavJYA1TY&callback=initMap" async defer></script>
+    <script>
+        let map;
+        let marker = null;
+
+        const city = "Jeddah";
+        const country = "Saudi Arabia";
+
+        function initMap() {
+            const geocoder = new google.maps.Geocoder();
+            const districtInput = document.getElementById("GoogleDistrict");
+            const latInput = document.getElementById("Latitude");
+            const lngInput = document.getElementById("Longitude");
+
+
+
+            const city = "Jeddah";
+            const country = "Saudi Arabia";
+
+            const modelLat = parseFloat('@(Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")');
+            const modelLng = parseFloat('@(Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")');
+            console.log("Model coordinates:", modelLat, modelLng);
+
+            let initialLocation;
+
+            if (modelLat && modelLng) {
+                // إذا كان العقار لديه إحداثيات محفوظة
+                initialLocation = { lat: modelLat, lng: modelLng };
+                renderMap(initialLocation);
+            } else {
+                // إذا لم يكن لديه إحداثيات → استخدم الموقع الافتراضي
+                const targetLocation = `${city}, ${country}`;
+                geocoder.geocode({ address: targetLocation }, function (results, status) {
+                    if (status === "OK" && results[0]) {
+                        initialLocation = results[0].geometry.location.toJSON();
+                        renderMap(initialLocation);
+                    } else {
+                        alert("تعذر تحميل الموقع الافتراضي للخريطة.");
+                    }
+                });
+            }
+
+            function renderMap(location) {
+                map = new google.maps.Map(document.getElementById("map"), {
+                    center: location,
+                    zoom: 13,
+                    gestureHandling: "greedy"
+                });
+
+                if (modelLat && modelLng) {
+                    // ضع الماركَر على الموقع الموجود مسبقًا
+                    marker = new google.maps.Marker({
+                        position: location,
+                        map: map
+                    });
+                    latInput.value = modelLat.toFixed(6);
+                    lngInput.value = modelLng.toFixed(6);
+
+                    geocoder.geocode({ location: location }, function (results, status) {
+                        if (status === "OK" && results[0]) {
+                            districtInput.value = results[0].formatted_address;
+                        }
+                    });
+                }
+
+                map.addListener("click", function (e) {
+                    const clickedLatLng = e.latLng;
+
+                    if (marker) marker.setMap(null);
+
+                    marker = new google.maps.Marker({
+                        position: clickedLatLng,
+                        map: map
+                    });
+
+                    latInput.value = clickedLatLng.lat().toFixed(6);
+                    lngInput.value = clickedLatLng.lng().toFixed(6);
+
+                    console.log(`📍 Latitude: ${latInput.value} | Longitude: ${lngInput.value}`);
+
+
+                    geocoder.geocode({ location: clickedLatLng }, function (results, status) {
+                        if (status === "OK" && results[0]) {
+                            districtInput.value = results[0].formatted_address;
+                        } else {
+                            districtInput.value = "";
+                        }
+                    });
+                });
+            }
+        }
+
+    </script>
+
+    <!-- سكريبت التصنيف , النوع , الخصائص , الحدود -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const boundarySections = ['east', 'west', 'north', 'south'];
+
+            boundarySections.forEach(side => {
+                const selectElement = document.querySelector(`#${side}-section select[name$="BoundaryType"]`);
+                const labelElement = document.querySelector(`#${side}-section label[for="${side}-value-label"]`);
+                const infoSpan = document.querySelector(`#${side}-section .input-group-text`);
+
+                // إذا لم يوجد عناصر الهدف، نتخطى
+                if (!selectElement || !infoSpan) return;
+
+                // تحديد label الديناميكي إذا وُجد (بشكل أفضل نضيف له id أو data-attribute)
+                const detailLabel = selectElement.closest('.border-section').querySelectorAll('label')[1];
+
+                // حدث عند التغيير
+                selectElement.addEventListener("change", function () {
+                    if (this.value === "1") { // شارع
+                        if (detailLabel) detailLabel.textContent = "عرض الشارع";
+                        infoSpan.textContent = "متر";
+                    } else if (this.value === "2") { // قطعة أرض
+                        if (detailLabel) detailLabel.textContent = "رقم القطعة";
+                        infoSpan.textContent = "معلومات";
+                    }
+                });
+
+                // تشغيل الحدث مبدئياً للقيم الافتراضية
+                selectElement.dispatchEvent(new Event("change"));
+            });
+        });
+    </script>
+
+    <script>
+
+        const apiBaseUrl = '@apiBaseUrl';
+                document.addEventListener("DOMContentLoaded", function () {
+            const categoryRadios = document.querySelectorAll('input[name="propertycategory"]');
+            const residentialBlock = document.getElementById("residential-types");
+            const commercialBlock = document.getElementById("commercial-types");
+            const attributesBlock = document.getElementById("dynamic-attributes");
+            const bordersBlock = document.getElementById("border-section-block");
+
+            const typeContainerResidential = document.getElementById("property-type-container-residential");
+            const typeContainerCommercial = document.getElementById("property-type-container-commercial");
+
+            const hideAllDynamic = () => {
+                residentialBlock.style.display = "none";
+                commercialBlock.style.display = "none";
+                attributesBlock.style.display = "none";
+                bordersBlock.style.display = "none";
+                typeContainerResidential.innerHTML = "";
+                typeContainerCommercial.innerHTML = "";
+                attributesBlock.innerHTML = "";
+            };
+
+            categoryRadios.forEach(radio => {
+                radio.addEventListener("change", async function () {
+                    hideAllDynamic();
+
+                    const isResidential = this.value === "residential";
+                    const categoryId = isResidential
+                        ? '10000000-0000-0000-0000-000000000001'
+                        : '10000000-0000-0000-0000-000000000002';
+
+                    const targetContainer = isResidential ? typeContainerResidential : typeContainerCommercial;
+                    const typesBlock = isResidential ? residentialBlock : commercialBlock;
+
+                    // عرض بلوك الأنواع
+                    typesBlock.style.display = "block";
+
+                    // جلب الأنواع من API
+                    const response = await fetch(`${apiBaseUrl}/api/properties/property-types/by-category/${categoryId}`, {
+                        headers: {
+                            'Accept-Language': 'ar'
+                        }
+                    });
+
+                    const result = await response.json();
+                    const types = result.data;
+
+                    targetContainer.innerHTML = '';
+
+                    types.forEach(type => {
+                        const html = `
+                            <div class="col-6 col-md-3">
+                                <label class="form-condition w-100 position-relative">
+                                    <input type="radio" name="property-type" value="${type.propertyTypeId}" class="visually-hidden">
+                                    <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">${type.propertyTypeName}</span>
+                                </label>
+                            </div>`;
+                        targetContainer.innerHTML += html;
+                    });
+
+                    // عند اختيار نوع العقار، نحمل الخصائص ونظهر الأقسام
+                    document.querySelectorAll('input[name="property-type"]').forEach(typeRadio => {
+                        typeRadio.addEventListener('change', function () {
+                        document.getElementById('PropertyCategoryId').value = categoryId;
+                        document.getElementById('PropertyTypeId').value = this.value;
+                        loadAttributes(categoryId, this.value);
+                        attributesBlock.style.display = "block";
+                        bordersBlock.style.display = "block";
+                        });
+                    });
+                });
+            });
+        });
+
+        async function loadAttributes(categoryId, typeId) {
+            const res = await fetch(`${apiBaseUrl}/api/properties/property-attributes/by-type?propertyCategoryId=${categoryId}&propertyTypeId=${typeId}`, {
+                headers: {
+                    'Accept-Language': 'ar'
+                }
+            });
+
+            const result = await res.json();
+            const attributes = result.data;
+            const container = document.getElementById("dynamic-attributes");
+            container.innerHTML = '';
+
+            // لتجميع البوليان في مجموعة واحدة كما في تصميمك
+            let booleanHtml = '';
+
+            attributes.forEach((attr, index) => {
+                const id = attr.propertyAttributeId;
+                const name = attr.propertyAttributeName;
+                const unit = attr.propertyAttributeUnit || '';
+
+                // خصائص رقمية
+                if (attr.propertyAttributeType === 1) {
+                    container.innerHTML += `
+                        <input type="hidden" name="Attributes[${index}].PropertyAttributeId" value="${id}">
+                        <div class="form-input-container mt-3">
+                            <label class="input-label fw-medium">${name}${unit ? ` (${unit})` : ''}</label>
+                            <div class="input-field rounded-3 d-flex">
+                                <input type="text" class="w-100 border-0 bg-transparent p-0" name="Attributes[${index}].Value" placeholder="ادخل ${name}">
+                                ${unit ? `<span class="input-group-text">${unit}</span>` : ''}
+                            </div>
+                        </div>`;
+                }
+
+                // خصائص Boolean
+                else if (attr.propertyAttributeType === 2) {
+                    const checked = (val === "True" || val === true) ? 'checked' : '';
+                    booleanHtml += `
+                        <input type="hidden" name="Attributes[${index}].PropertyAttributeId" value="${id}">
+                        <label class="checkbox-button d-flex align-items-center gap-3">
+                            <input type="checkbox" class="checkbox-button-input" name="Attributes[${index}].Value" value="true" ${checked}>
+                            <span class="checkbox-button-box">✓</span>
+                            <span>${name}</span>
+                        </label>`;
+                }
+            });
+
+            // إذا كان لدينا خصائص Boolean نضعها في بلوك خاص بنفس تصميمك
+            if (booleanHtml) {
+                container.innerHTML += `
+                    <div class="form-input-container mt-4 d-flex flex-column gap-3">
+                        ${booleanHtml}
+                    </div>`;
+            }
+        }
+
+
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const categoryRadios = document.querySelectorAll('input[name="propertycategory"]');
+            const residentialBlock = document.getElementById("residential-types");
+            const commercialBlock = document.getElementById("commercial-types");
+
+            categoryRadios.forEach(radio => {
+                radio.addEventListener("change", function () {
+                    if (this.value === "residential") {
+                        residentialBlock.style.display = "block";
+                        commercialBlock.style.display = "none";
+                    } else if (this.value === "commercial") {
+                        residentialBlock.style.display = "none";
+                        commercialBlock.style.display = "block";
+                    }
+                });
+            });
+        });
+    </script>
+    <script>
+        document.querySelectorAll('.border-side-checkbox').forEach(cb => {
+            cb.addEventListener('change', function () {
+                const sectionId = this.dataset.target;
+                const section = document.getElementById(sectionId);
+                if (this.checked) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                    // إعادة تعيين القيم
+                    section.querySelectorAll('input, select').forEach(el => el.value = '');
+                }
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const apiBaseUrl = '@apiBaseUrl';
+            const modelCategoryId = '@Model.CategoryId';
+            const modelTypeId = '@Model.PropertyTypeId';
+        var modelAttributes = @Html.Raw(Json.Serialize(Model.Attributes ?? new List<Aqarat.Web.DTOs.PropertyAttributeValueDto>()));
+        var modelFeatures = @Html.Raw(Json.Serialize(Model.Features ?? new List<Aqarat.Web.DTOs.PropertyFeatureValueDto>()));
+            const modelBoundaries = {
+                East: { type: '@Model.EastBoundaryType', value: '@Model.EastBoundaryValue' },
+                West: { type: '@Model.WestBoundaryType', value: '@Model.WestBoundaryValue' },
+                North: { type: '@Model.NorthBoundaryType', value: '@Model.NorthBoundaryValue' },
+                South: { type: '@Model.SouthBoundaryType', value: '@Model.SouthBoundaryValue' }
+            };
+
+            const categoryRadios = document.querySelectorAll('input[name="propertycategory"]');
+            const residentialBlock = document.getElementById("residential-types");
+            const commercialBlock = document.getElementById("commercial-types");
+            const attributesBlock = document.getElementById("dynamic-attributes");
+            const bordersBlock = document.getElementById("border-section-block");
+            const typeContainerResidential = document.getElementById("property-type-container-residential");
+            const typeContainerCommercial = document.getElementById("property-type-container-commercial");
+
+            const hideAllDynamic = () => {
+                residentialBlock.style.display = "none";
+                commercialBlock.style.display = "none";
+                attributesBlock.style.display = "none";
+                bordersBlock.style.display = "none";
+                typeContainerResidential.innerHTML = "";
+                typeContainerCommercial.innerHTML = "";
+                attributesBlock.innerHTML = "";
+            };
+
+            const loadAttributes = async (categoryId, typeId) => {
+                const res = await fetch(`${apiBaseUrl}/api/properties/property-attributes/by-type?propertyCategoryId=${categoryId}&propertyTypeId=${typeId}`, {
+                    headers: { 'Accept-Language': 'ar' }
+                });
+
+                const result = await res.json();
+                const attributes = result.data;
+                const container = attributesBlock;
+                container.innerHTML = '';
+
+                let index = 0;
+
+                attributes.forEach(attr => {
+                    const id = attr.propertyAttributeId;
+                    const name = attr.propertyAttributeName;
+                    const unit = attr.propertyAttributeUnit || '';
+
+                    const existing = (modelAttributes || []).find(a => a.propertyAttributeId === id);
+                    let val = existing ? existing.value : '';
+
+                    // نحول القيمة إلى lowercase نصياً
+                    if (typeof val === 'string') {
+                        val = val.toLowerCase();
+                    }
+
+                    // 📌 للخصائص الرقمية/النصية
+                    if (attr.propertyAttributeType === 1) {
+                        container.innerHTML += `
+                            <input type="hidden" name="Attributes[${index}].PropertyAttributeId" value="${id}">
+                            <div class="form-input-container mt-3">
+                                <label class="input-label fw-medium">${name}${unit ? ` (${unit})` : ''}</label>
+                                <div class="input-field rounded-3 d-flex">
+                                    <input type="text"
+                                           class="w-100 border-0 bg-transparent p-0"
+                                           name="Attributes[${index}].Value"
+                                           placeholder="ادخل ${name}"
+                                           value="${val}">
+                                    ${unit ? `<span class="input-group-text">${unit}</span>` : ''}
+                                </div>
+                            </div>`;
+                    }
+
+                    // 📌 للخصائص البولينية (صح/خطأ)
+                    else if (attr.propertyAttributeType === 2) {
+                        const isChecked = val === true || val === 'true';
+
+                        container.innerHTML += `
+                            <input type="hidden" name="Attributes[${index}].PropertyAttributeId" value="${id}" />
+                            <label class="checkbox-button d-flex align-items-center gap-3 mt-3">
+                                <!-- الحقل hidden يوضع قبل -->
+                                <input type="checkbox"
+                                       class="checkbox-button-input"
+                                       name="Attributes[${index}].Value"
+                                       value="true"
+                                       ${isChecked ? 'checked' : ''} />
+                                <span class="checkbox-button-box">✓</span>
+                                <span>${name}</span>
+                            </label>`;
+                    }
+
+                    index++;
+                });
+
+                attributesBlock.style.display = "block";
+                bordersBlock.style.display = "block";
+            };
+
+
+            const initBoundaries = () => {
+                const sides = ['East', 'West', 'North', 'South'];
+                sides.forEach(side => {
+                    const section = document.getElementById(`${side.toLowerCase()}-section`);
+                    const checkbox = document.querySelector(`.border-side-checkbox[data-target="${side.toLowerCase()}-section"]`);
+                    const typeSelect = section.querySelector(`select[name="${side}BoundaryType"]`);
+                    const valueInput = section.querySelector(`input[name="${side}BoundaryValue"]`);
+                    const boundary = modelBoundaries[side];
+
+                    if (boundary.value && boundary.value.trim() !== '') {
+                        checkbox.checked = true;
+                        section.style.display = 'block';
+                        typeSelect.value = boundary.type;
+                        valueInput.value = boundary.value;
+                    }
+                });
+            };
+
+            const selectCategoryAndType = async () => {
+                let targetRadio = null;
+                if (modelCategoryId === '10000000-0000-0000-0000-000000000001') {
+                    targetRadio = document.querySelector('input[name="propertycategory"][value="10000000-0000-0000-0000-000000000001"]');
+                } else if (modelCategoryId === '10000000-0000-0000-0000-000000000002') {
+                    targetRadio = document.querySelector('input[name="propertycategory"][value="10000000-0000-0000-0000-000000000002"]');
+                }
+
+                if (!targetRadio) return;
+
+                targetRadio.checked = true;
+                hideAllDynamic();
+
+                const isResidential = targetRadio.value === "10000000-0000-0000-0000-000000000001";
+                const categoryId = isResidential
+                    ? '10000000-0000-0000-0000-000000000001'
+                    : '10000000-0000-0000-0000-000000000002';
+                const targetContainer = isResidential ? typeContainerResidential : typeContainerCommercial;
+                const typesBlock = isResidential ? residentialBlock : commercialBlock;
+
+                typesBlock.style.display = "block";
+
+                const response = await fetch(`${apiBaseUrl}/api/properties/property-types/by-category/${categoryId}`, {
+                    headers: { 'Accept-Language': 'ar' }
+                });
+                const result = await response.json();
+                const types = result.data;
+
+                targetContainer.innerHTML = '';
+
+                types.forEach(type => {
+                    const checked = type.propertyTypeId === modelTypeId ? 'checked' : '';
+                    const html = `
+                        <div class="col-6 col-md-3">
+                            <label class="form-condition w-100 position-relative">
+                                <input type="radio" name="property-type" value="${type.propertyTypeId}" class="visually-hidden" ${checked}>
+                                <span class="input-field w-100 d-flex align-items-center justify-content-center text-center rounded-3">${type.propertyTypeName}</span>
+                            </label>
+                        </div>`;
+                    targetContainer.innerHTML += html;
+                });
+
+                document.querySelectorAll('input[name="property-type"]').forEach(typeRadio => {
+                    typeRadio.addEventListener('change', function () {
+                        document.getElementById('PropertyCategoryId').value = categoryId;
+                        document.getElementById('PropertyTypeId').value = this.value;
+                        loadAttributes(categoryId, this.value);
+                    });
+
+                    if (typeRadio.value === modelTypeId) {
+                        typeRadio.dispatchEvent(new Event("change"));
+                    }
+                });
+            };
+
+            //  تشغيل الكل
+            await selectCategoryAndType();
+            initBoundaries();
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            const apiBaseUrl = '@apiBaseUrl';
+            const propertyCategoryId = document.getElementById("PropertyCategoryId")?.value || '@Model.CategoryId';
+            const propertyTypeId = document.getElementById("PropertyTypeId")?.value || '@Model.PropertyTypeId';
+            const existingFeatures = @Html.Raw(Json.Serialize(Model.Features ?? new List<Aqarat.Web.DTOs.PropertyFeatureValueDto>()));
+            console.log("existingFeatures:", existingFeatures);
+            const container = document.getElementById("feature-container");
+            container.innerHTML = '';
+
+            const res = await fetch(`${apiBaseUrl}/api/properties/property-features/by-type?propertyCategoryId=${propertyCategoryId}&propertyTypeId=${propertyTypeId}`, {
+                headers: {
+                    'Accept-Language': 'ar'
+                }
+            });
+
+            const result = await res.json();
+            const features = result.data;
+
+            features.forEach((feature, index) => {
+                const div = document.createElement("div");
+                div.className = "col-12 col-md-6";
+
+                const label = document.createElement("label");
+                label.className = "checkbox-button d-flex align-items-center gap-3 mt-3";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.className = "checkbox-button-input";
+                checkbox.name = `Features[${index}].Value`;
+                checkbox.value = "true";
+
+                const boxSpan = document.createElement("span");
+                boxSpan.className = "checkbox-button-box";
+                boxSpan.textContent = "✓";
+
+                const textSpan = document.createElement("span");
+                textSpan.textContent = feature.propertyFeatureName;
+
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = `Features[${index}].PropertyFeatureId`;
+                hiddenInput.value = feature.propertyFeatureId;
+
+                // ✅ إذا كانت هذه الميزة موجودة في Model.Features
+               // const isChecked = existingFeatures.some(f => f.propertyFeatureId === feature.propertyFeatureId && (f.value === "true" || f.value === true));
+                       const isChecked = existingFeatures.some(f => f.propertyFeatureId === feature.propertyFeatureId && String(f.value).toLowerCase() === 'true');
+                       if (isChecked) checkbox.checked = true;
+
+                // ⬇️ الترتيب الصحيح
+                label.appendChild(checkbox);
+                label.appendChild(boxSpan);
+                label.appendChild(textSpan);
+                label.appendChild(hiddenInput);
+
+                div.appendChild(label);
+                container.appendChild(div);
+            });
+        });
+
+    </script>
+
+    <!-- سكريبت صور العقار -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]'.replace(/\/$/, '');
+            const existing = @Html.Raw(Json.Serialize(Model.Media ?? new List<Aqarat.Web.DTOs.PropertyMediaDto>()));
+
+            existing.forEach(m => {
+                propertyImagesHelper.existingImages.push({
+                    id: m.id,
+                    fileName: m.fileName,
+                    isMain: m.isMain,
+                    url: `${apiBaseUrl}/uploads/properties/${m.fileName}`
+                });
+            });
+
+            propertyImagesHelper.renderPreview();
+        });
+    </script>
+    <script>
+        (function () {
+            const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]'.replace(/\/$/, '');
+            const propertyId = '@Model.Id';
+
+            const previewGallery = document.getElementById("preview-gallery");
+
+            const uploadedImages = [];
+            const existingImages = [];
+
+            window.propertyImagesHelper = {
+                uploadedImages,
+                existingImages,
+                renderPreview
+            };
+
+            function renderPreview() {
+                previewGallery.innerHTML = '';
+
+                [...existingImages, ...uploadedImages].forEach(img => {
+                    const col = document.createElement("div");
+                    col.className = "col-6 col-md-3";
+                    col.id = img.id;
+
+                    const imgSrc = img.url || URL.createObjectURL(img.file);
+
+                    col.innerHTML = `
+                        <div class="image-card">
+                            <img src="${imgSrc}" alt="Preview">
+                            ${img.isMain ? '<div class="main-badge">الصورة الرئيسية</div>' : ''}
+                            <div class="image-name">${img.fileName || img.file.name}</div>
+                            <div class="action-buttons">
+                                ${!img.isMain ? `<button type="button" class="btn btn-outline-primary btn-sm" onclick="setMain('${img.id}')">جعلها رئيسية</button>` : ''}
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeImage('${img.id}')">حذف</button>
+                            </div>
+                        </div>`;
+                    previewGallery.appendChild(col);
+                });
+            }
+
+            window.setMain = async (id) => {
+                const img = existingImages.find(i => i.id === id) || uploadedImages.find(i => i.id === id);
+                if (!img) return;
+
+                try {
+                    const res = await fetch(`${apiBaseUrl}/api/properties/set-main`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept-Language": "ar"
+                        },
+                        body: JSON.stringify({
+                            fileName: img.fileName || img.file.name,
+                            language: "ar"
+                        })
+                    });
+                    if (!res.ok) throw new Error();
+
+                    existingImages.forEach(i => i.isMain = false);
+                    uploadedImages.forEach(i => i.isMain = false);
+                    img.isMain = true;
+
+                    Swal.fire("✅", "تم تعيين الصورة كـ رئيسية.", "success");
+                    renderPreview();
+                } catch {
+                    Swal.fire("❌", "فشل تعيين الصورة كـ رئيسية.", "error");
+                }
+            };
+
+            window.removeImage = async (id) => {
+                const img = existingImages.find(i => i.id === id) || uploadedImages.find(i => i.id === id);
+
+                if (!img) return;
+
+                if (existingImages.some(i => i.id === id)) {
+                    const confirmed = await Swal.fire({
+                        title: "❌ حذف",
+                        text: "هل أنت متأكد أنك تريد حذف هذه الصورة؟",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: "نعم، احذف",
+                        cancelButtonText: "إلغاء"
+                    });
+
+                    if (!confirmed.isConfirmed) return;
+
+                    try {
+                        const res = await fetch(`${apiBaseUrl}/api/properties/delete-media/${img.fileName}`, {
+                            method: "DELETE",
+                            headers: { "Accept-Language": "ar" }
+                        });
+                        if (!res.ok) throw new Error();
+
+                        const idx = existingImages.findIndex(i => i.id === id);
+                        if (idx >= 0) existingImages.splice(idx, 1);
+
+                        Swal.fire("✅", "تم حذف الصورة.", "success");
+                        renderPreview();
+                    } catch {
+                        Swal.fire("❌", "فشل حذف الصورة.", "error");
+                    }
+                } else {
+                    const idx = uploadedImages.findIndex(i => i.id === id);
+                    if (idx >= 0) uploadedImages.splice(idx, 1);
+                    renderPreview();
+                }
+            };
+        })();
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+        const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]';
+            const propertyId = '@Model.Id';
+
+            const fileInput = document.getElementById("propertyImages");
+            const previewGallery = document.getElementById("preview-gallery");
+
+            fileInput.addEventListener("change", () => {
+                const files = Array.from(fileInput.files);
+
+                files.forEach((file, index) => {
+                    uploadImage(file, index);
+                });
+            });
+
+        async function uploadImage(file, index) {
+            const formData = new FormData();
+            formData.append("PropertyId", propertyId);
+            formData.append("FileType", 1);
+            formData.append("FileName", file.name);
+            formData.append("SortOrder", index);
+            formData.append("IsMain", false);
+            formData.append("mediaFile", file);
+
+            const previewId = `upload-${Date.now()}-${index}`;
+            addPreview(previewId, file);
+
+            try {
+                const res = await fetch(`${apiBaseUrl}api/properties/upload-property-image`, {
+                    method: "POST",
+                    headers: {
+                        "Accept-Language": "ar"
+                    },
+                    body: formData
+                });
+
+                if (!res.ok) throw new Error("❌ خطأ أثناء رفع الصورة");
+
+                const data = await res.json();
+
+                console.log("✔️ تم رفع الصورة بنجاح", data);
+
+                if (data?.data?.fileName) {
+                    console.log(`✔️ serverFileName: ${data.data.fileName}`);
+                } else {
+                    throw new Error("❌ لم يتم إرجاع اسم الملف من السيرفر");
+                }
+
+                updatePreviewSuccess(previewId);
+            } catch (err) {
+                console.error(err);
+                updatePreviewError(previewId);
+            }
+        }
+
+
+            function addPreview(id, file) {
+                const col = document.createElement("div");
+                col.className = "col-6 col-md-3";
+                col.id = id;
+
+                const imgSrc = URL.createObjectURL(file);
+
+                col.innerHTML = `
+                    <div class="image-card">
+                        <img src="${imgSrc}" alt="Preview">
+                        <div class="image-name">${file.name}</div>
+                        <div class="action-buttons">
+                            <span class="text-primary">جاري الرفع...</span>
+                        </div>
+                    </div>`;
+
+                previewGallery.appendChild(col);
+            }
+
+            function updatePreviewSuccess(id) {
+                const card = document.getElementById(id);
+                if (!card) return;
+
+                const actions = card.querySelector(".action-buttons");
+                actions.innerHTML = `<span class="text-success">✅ تم الرفع</span>`;
+            }
+
+            function updatePreviewError(id) {
+                const card = document.getElementById(id);
+                if (!card) return;
+
+                const actions = card.querySelector(".action-buttons");
+                actions.innerHTML = `<span class="text-danger">❌ فشل الرفع</span>`;
+            }
+        });
+    </script>
+
+
+    <!-- سكريبت الرخصة الإعلانية وتفاصيل العقار -->
+    <script>
+        // شرح سبب تمييز الإعلان
+        document.getElementById("info-premium").addEventListener("mouseenter", function () {
+            Swal.fire({
+                title: 'لماذا تجعل إعلانك مميزاً؟',
+                html: 'الإعلانات المميزة تظهر في الأعلى، وتحصل على <b>أولوية الظهور</b> وعدد نقرات أكثر بنسبة تصل إلى <b>3x</b>، مما يعني فرص بيع أسرع!',
+                icon: 'info',
+                confirmButtonText: 'فهمت',
+                toast: true,
+                position: 'top-end',
+                timer: 7000,
+                timerProgressBar: true,
+                showCloseButton: true
+            });
+        });
+        // التفاعل مع سؤال الرخصة
+        document.querySelectorAll('input[name="HasLicense"]').forEach(radio => {
+            radio.addEventListener("change", function () {
+                const block = document.getElementById("license-number-block");
+                if (this.value === "yes") {
+                    block.style.display = "block";
+                } else {
+                    block.style.display = "none";
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'لا مشكلة!',
+                        html: 'سيتواصل معك أحد شركاؤنا المعتمدين لإصدار الرخصة نيابةً عنك بأفضل الأسعار.',
+                        confirmButtonText: 'متابعة',
+                        timer: 6000,
+                        timerProgressBar: true
+                    });
+                }
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const isFeatured = @Html.Raw(Json.Serialize(Model.IsFeatured)); // true or false
+            const falLicenseNumber = @Html.Raw(Json.Serialize(Model.FALLicenseNumber ?? ""));
+            const additionalDetails = @Html.Raw(Json.Serialize(Model.AdditionalDetails ?? ""));
+
+            console.log("isFeatured:", isFeatured);
+
+            if (isFeatured === true) {
+                document.querySelector('input[name="IsFeatured"][value="true"]').checked = true;
+            } else {
+                document.querySelector('input[name="IsFeatured"][value="false"]').checked = true;
+            }
+
+            const licenseYes = document.querySelector('input[name="HasLicense"][value="yes"]');
+            const licenseNo = document.querySelector('input[name="HasLicense"][value="no"]');
+            const licenseBlock = document.getElementById("license-number-block");
+            const licenseInput = document.querySelector('input[name="FalLicenseNumber"]');
+
+            if (falLicenseNumber !== "") {
+                licenseYes.checked = true;
+                licenseBlock.style.display = "block";
+                licenseInput.value = falLicenseNumber;
+            } else {
+                licenseNo.checked = true;
+                licenseBlock.style.display = "none";
+            }
+
+            const detailsTextarea = document.querySelector('textarea[name="AdditionalDetails"]');
+            detailsTextarea.value = additionalDetails;
+        });
+    </script>
+
+
+        <script>
+          document.addEventListener('DOMContentLoaded', function(){
+            document.getElementById('saveBtn')
+                    .addEventListener('click', function(){
+              // هنا يمكنك إضافة أي تحقق قبل الإرسال
+          //   document.querySelector('input[name="Latitude"]').value = document.getElementById("Latitude").value;
+           //  document.querySelector('input[name="Longitude"]').value = document.getElementById("Longitude").value;
+            // document.querySelector('input[name="GoogleDistrict"]').value = document.getElementById("GoogleDistrict").value;
+              document.querySelector('form.add-aqar-form').submit();
+            });
+          });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const userId = document.querySelector('input[name="UserId"]').value;
+            const latitude = document.querySelector('input[name="Latitude"]').value;
+            const longitude = document.querySelector('input[name="Longitude"]').value;
+            const googleDistrict = document.querySelector('input[name="GoogleDistrict"]').value;
+            console.log("🔷 UserId:", userId);
+            console.log("🔷 Latitude:", latitude);
+            console.log("🔷 Longitude:", longitude);
+            console.log("🔷 GoogleDistrict:", googleDistrict);
+        });
+    </script>
+
+
+}

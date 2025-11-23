@@ -1,0 +1,133 @@
+﻿<main>
+    <section class="add-aqar overflow-hidden">
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">إضافة عقار</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">إضافة عقار</li>
+                            <li class="breadcrumb-item active" aria-current="page">الخطوة السادسة</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-aqar-main">
+            <div class="container">
+                <form asp-action="AddPropertyStepSix" method="post" class="add-aqar-form">
+                    <div class="form-wrapper d-flex flex-column">
+
+                        <!-- هل ترغب بجعل الإعلان مميزاً -->
+                        <div class="form-block-inner">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <h4 class="form-block-inner-title mb-0">هل ترغب بجعل إعلانك العقاري مميزاً؟</h4>
+                                <i class="bi bi-info-circle" id="info-premium" style="cursor: pointer;"></i>
+                            </div>
+                            <div class="form-input-list form-condition-wrap d-flex gap-3">
+                                <label class="form-condition w-50 position-relative">
+                                    <input type="radio" name="IsFeatured" value="true" class="visually-hidden">
+                                    <span class="input-field d-flex align-items-center justify-content-center text-center rounded">نعم</span>
+                                </label>
+                                <label class="form-condition w-50 position-relative">
+                                    <input type="radio" name="IsFeatured" value="false" class="visually-hidden" checked>
+                                    <span class="input-field d-flex align-items-center justify-content-center text-center rounded">لا</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- هل لديك رخصة إعلانية -->
+                        <div class="form-block-inner">
+                            <h4 class="form-block-inner-title">هل يوجد لديك رخصة إعلانية لهذا العقار؟</h4>
+                            <div class="form-input-list form-condition-wrap d-flex gap-3">
+                                <label class="form-condition w-50 position-relative">
+                                    <input type="radio" name="HasLicense" value="yes" class="visually-hidden">
+                                    <span class="input-field d-flex align-items-center justify-content-center text-center rounded">نعم</span>
+                                </label>
+                                <label class="form-condition w-50 position-relative">
+                                    <input type="radio" name="HasLicense" value="no" class="visually-hidden" checked>
+                                    <span class="input-field d-flex align-items-center justify-content-center text-center rounded">لا</span>
+                                </label>
+                            </div>
+
+                            <div class="form-input-container mt-3" id="license-number-block" style="display: none;">
+                                <label class="input-label fw-medium">رقم الرخصة الإعلانية</label>
+                                <input type="text" class="input-field w-100" name="FalLicenseNumber" placeholder="ادخل رقم الرخصة">
+                            </div>
+                        </div>
+
+                        <!-- مزيد من التفاصيل -->
+                        <div class="form-block-inner">
+                            <h4 class="form-block-inner-title">مزيد من التفاصيل حول العقار</h4>
+                            <textarea class="input-field w-100" name="AdditionalDetails" rows="5" placeholder="اكتب تفاصيل إضافية قد تهم الباحثين عن العقار..."></textarea>
+                        </div>
+
+                        <!-- زر التالي -->
+                        <div class="form-btn-wrap d-flex gap-3">
+                            <button type="submit" class="form-btn theme-btn medium d-flex align-items-center justify-content-center text-center fw-bold font-cairo">إرسال ونشر العقار</button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          // ✅ شرح سبب تمييز الإعلان (تحقق من وجود العنصر أولاً)
+          const info = document.getElementById("info-premium");
+          if (info) {
+            info.addEventListener("mouseenter", function () {
+              Swal.fire({
+                title: 'لماذا تجعل إعلانك مميزاً؟',
+                html: 'الإعلانات المميزة تظهر في الأعلى، وتحصل على <b>أولوية الظهور</b> وعدد نقرات أكثر بنسبة تصل إلى <b>3x</b>، مما يعني فرص بيع أسرع!',
+                icon: 'info',
+                confirmButtonText: 'فهمت',
+                toast: true,
+                position: 'top-end',
+                timer: 7000,
+                timerProgressBar: true,
+                showCloseButton: true
+              });
+            });
+          }
+
+          // ✅ التفاعل مع سؤال الرخصة
+          const block = document.getElementById("license-number-block");
+          const radios = document.querySelectorAll('input[name="HasLicense"]');
+
+          function applyLicenseVisibility() {
+            const selected = document.querySelector('input[name="HasLicense"]:checked');
+            if (!selected || !block) return;
+
+            if (selected.value === "yes") {
+              block.style.display = "block";
+            } else {
+              block.style.display = "none";
+              Swal.fire({
+                icon: 'warning',
+                title: 'لا مشكلة!',
+                html: 'سيتواصل معك أحد شركاؤنا المعتمدين لإصدار الرخصة نيابةً عنك بأفضل الأسعار.',
+                confirmButtonText: 'متابعة',
+                timer: 6000,
+                timerProgressBar: true
+              });
+            }
+          }
+
+          // ربط الحدث
+          radios.forEach(radio => {
+            radio.addEventListener("change", applyLicenseVisibility);
+          });
+
+          // ✅ تفعيل الحالة الابتدائية عند فتح الصفحة
+          applyLicenseVisibility();
+        });
+    </script>
+}
+

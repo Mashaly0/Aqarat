@@ -1,0 +1,349 @@
+﻿@model Aqarat.Web.DTOs.PropertyDetailsDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var baseUrl = Configuration["ApiSettings:BaseUrl"];
+}
+
+@section Styles{
+
+    <link href="~/css/owl.carousel.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/magnific-popup.min.css" rel="stylesheet" />
+    <style>
+        .aqar-slider-main .aqar-slider-item {
+            height: 500px; /* أو أي ارتفاع مناسب */
+        }
+
+            .aqar-slider-main .aqar-slider-item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover; /* أو contain حسب ما تريد */
+            }
+
+    </style>
+
+}
+
+<main>
+    <section class="aqar-detail overflow-hidden">
+        <!-- العنوان والـbreadcrumb -->
+        <div class="section-top py-3">
+            <div class="container">
+                <div class="section-top-wrapper d-flex align-items-center justify-content-between flex-wrap gap-4">
+                    <h2 class="section-title fw-semibold mb-0">@Model.PurposeText</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">
+                                <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a asp-controller="Property" asp-action="Index">عقارات</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">
+                                @Model.PurposeText
+                            </li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- معرض الصور -->
+        <div class="aqar-detail-main">
+            <div class="container">
+
+
+                <div class="aqar-slider">
+                    <!-- السلايدر الرئيسي -->
+                    <div class="aqar-slider-main owl-carousel">
+                        @if (Model.Media != null && Model.Media.Any())
+                        {
+                            foreach (var img in Model.Media)
+                            {
+                                <div class="aqar-slider-item overflow-hidden">
+                                    <a href="@($"{baseUrl}/uploads/properties/{img.FileName}")" class="popup-image">
+                                        <img src="@($"{baseUrl}/uploads/properties/{img.FileName}")"
+                                         alt="aqar image"
+                                         class="w-100 h-100 object-fit-cover">
+                                    </a>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="aqar-slider-item overflow-hidden">
+                                <img src="~/assets/images/img/aqar/default.jpg"
+                                     alt="default image"
+                                     class="w-100 h-100 object-fit-cover">
+                            </div>
+                        }
+                    </div>
+
+                    <!-- السلايدر المصغّر (thumbnails) -->
+                    <div class="aqar-slider-thumbs owl-carousel">
+                        @if (Model.Media != null && Model.Media.Any())
+                        {
+                            foreach (var img in Model.Media)
+                            {
+                                <div class="aqar-slider-thumb overflow-hidden">
+                                    <img src="@($"{baseUrl}/uploads/properties/{img.FileName}")"
+                                         alt="aqar thumb"
+                                         class="w-100 h-100 object-fit-cover">
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="aqar-slider-thumb overflow-hidden">
+                                <img src="~/assets/images/img/aqar/default-thumb.jpg"
+                                     alt="default thumb"
+                                     class="w-100 h-100 object-fit-cover">
+                            </div>
+                        }
+                    </div>
+                </div>
+
+
+                <!-- معلومات أساسية -->
+                <div class="aqar-detail-top-wrap d-flex flex-column flex-sm-row justify-content-between gap-4">
+                    <div class="aqar-detail-top">
+                        <span class="subtitle d-block">
+                            @(Html.DisplayFor(m => m.CreatedAt, "{0:dd MMMM yyyy}"))
+                        </span>
+                        <h2 class="title">
+                            @Model.CategoryName في @Model.CityName
+                        </h2>
+                        <p class="location__text d-flex align-items-center fw-normal">
+                            <i class="fa-solid fa-location-dot"></i>
+                            @Model.DistrictName، @Model.CityName
+                        </p>
+                        <h3 class="amount__text d-flex align-items-center gap-2">
+                            @if (Model.SalePrice.HasValue)
+                            {
+                                @($"{Model.SalePrice.Value:N0} ر.س")
+                            }
+                            else if (Model.RentMonthlyPrice.HasValue)
+                            {
+                                @($"{Model.RentMonthlyPrice.Value:N0} ر.س/شهر")
+                            }
+                            else if (Model.RentYearlyPrice.HasValue)
+                            {
+                                @($"{Model.RentYearlyPrice.Value:N0} ر.س/سنة")
+                            }
+                        </h3>
+                    </div>
+                    <div class="aqar-detail-top-left d-flex flex-column">
+                        <div class="action-btn-wrap d-flex align-items-center gap-3">
+                            <button type="button" class="action-btn">
+                                <i class="fa-light fa-share-nodes"></i>
+                            </button>
+                            <button type="button" class="action-btn">
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+                        </div>
+                        <span class="post-tag d-inline-flex align-items-center justify-content-center rounded-pill text-center text-white">
+                            @Model.PurposeText
+                        </span>
+                    </div>
+                </div>
+
+                <!-- الملخص (غرف، حمامات، مساحة) -->
+                <div class="aqar-detail-card-wrapper">
+                    <div class="row">
+                        <div class="col-md-4 col-6 mb-3">
+                            <div class="aqar-detail-card text-center rounded-4 p-3">
+                                <img src="~/imgs/icons/bed.svg" alt="bed" class="aqar-detail-card-icon mb-2" />
+                                <h3><span>@Model.NumberOfRooms</span> غرف</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-6 mb-3">
+                            <div class="aqar-detail-card text-center rounded-4 p-3">
+                                <img src="~/imgs/icons/shower.svg" alt="shower" class="aqar-detail-card-icon mb-2" />
+                                <h3><span>@Model.NumberOfBathrooms</span> حمام</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-6 mb-3">
+                            <div class="aqar-detail-card text-center rounded-4 p-3">
+                                <img src="~/imgs/icons/room.svg" alt="area" class="aqar-detail-card-icon mb-2" />
+                                <h3><span>@Model.PropertyArea</span> م²</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- خصائص العقار -->
+                <div class="aqar-detail-block-wrapper d-flex flex-column gap-4">
+                    <div class="detail-block">
+                        <h2 class="detail-block-title">خصائص العقار</h2>
+                        <div class="detail-block-rows">
+                            @foreach (var attr in Model.Attributes)
+                            {
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">
+                                        @attr.PropertyAttributeName
+                                        @if (!string.IsNullOrEmpty(attr.PropertyAttributeUnit))
+                                        {
+                                            <span class="small">(@attr.PropertyAttributeUnit)</span>
+                                        }
+                                    </h3>
+                                    <p class="text-2xl mb-0">@attr.Value</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- الميزات -->
+                    <div class="detail-block">
+                        <h2 class="detail-block-title">تفاصيل العقار</h2>
+                        <div class="detail-block-rows">
+                            @foreach (var feat in Model.Features)
+                            {
+                                <div class="detail-block-row d-flex justify-content-between">
+                                    <h3 class="fw-normal mb-0">
+                                        @feat.PropertyFeatureName
+                                        @if (!string.IsNullOrEmpty(feat.PropertyFeatureUnit))
+                                        {
+                                            <span class="small">(@feat.PropertyFeatureUnit)</span>
+                                        }
+                                    </h3>
+                                    <p class="text-2xl mb-0">@feat.Value</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- الخريطة -->
+                    <div class="map-container position-relative mb-4">
+                        <div id="map" style="width:100%;height:400px;"></div>
+                        <button type="button" class="map-action-btn position-absolute">
+                            <img src="~/imgs/icons/maximize.svg" alt="maximize" />
+                        </button>
+                    </div>
+
+                    <!-- مالك العقار -->
+                    <div class="detail-block">
+                        <h2 class="detail-block-title">مالك العقار</h2>
+                        <div class="owner-detail d-flex justify-content-between align-items-center">
+                            <div class="profile d-flex align-items-center gap-3">
+                                <div class="profile-img rounded-circle overflow-hidden">
+                                    <img src="@Model.BusinessOwnerLogo"
+                                         alt="owner logo"
+                                         class="w-100 h-100 object-fit-cover rounded-circle" />
+                                </div>
+                                <span class="profile-name fw-medium">@Model.BusinessOwnerName</span>
+                            </div>
+                            <div class="detail-block-action d-flex gap-3">
+                                @if (!string.IsNullOrEmpty(Model.BusinessOwnerPhone))
+                                {
+                                    <a href="tel:@Model.BusinessOwnerPhone"
+                                       class="detail-action-btn call-btn d-flex align-items-center">
+                                        <img src="~/imgs/icons/phone.svg" alt="phone" />
+                                        تواصل معنا
+                                    </a>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.BusinessOwnerWhatsApp))
+                                {
+                                    <a href="https://wa.me/@Model.BusinessOwnerWhatsApp"
+                                       target="_blank"
+                                       class="detail-action-btn whatsapp-btn d-flex align-items-center">
+                                        <i class="fa-brands fa-whatsapp"></i>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- /.aqar-detail-block-wrapper -->
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+
+    <script src="~/js/owl.carousel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var $main = $(".aqar-slider-main");
+            var $thumbs = $(".aqar-slider-thumbs");
+
+            // Init main slider
+            $main.owlCarousel({
+                items: 1,
+                loop: true,
+                nav: false,
+                dots: false,
+                smartSpeed: 1000,
+                onChanged: syncPosition,
+                margin: 20,
+                autoplay: true,
+                autoplayTimeout: 3000,
+                rtl: true
+            });
+
+            // Init thumbnail slider
+            $thumbs.owlCarousel({
+                items: 3,
+                margin: 60,
+                nav: false,
+                dots: false,
+                rtl: true,
+                responsive: {
+                    0: { margin: 10 },
+                    576: { margin: 16 },
+                    768: { margin: 20 },
+                    992: { margin: 24 },
+                },
+            });
+
+            // Add data-index to thumbnails
+            $(".aqar-slider-thumb").each(function (i) {
+                $(this).attr("data-index", i);
+            }).eq(0).addClass("active");
+
+            // Init Magnific Popup
+            $main.magnificPopup({
+                delegate: 'a.popup-image',
+                type: 'image',
+                gallery: { enabled: true },
+                mainClass: 'mfp-fade'
+            });
+
+            // Click thumbnail → sync main slider
+            $(document).on("click", ".aqar-slider-thumb", function () {
+                const index = $(this).data("index");
+                $main.trigger("to.owl.carousel", [index, 1000, true]);
+                updateActiveThumb(index);
+            });
+
+            // Sync main slider → thumbnail
+            function syncPosition(event) {
+                const count = event.item.count;
+                const index = event.item.index % count;
+                updateActiveThumb(index);
+            }
+
+            function updateActiveThumb(index) {
+                $(".aqar-slider-thumb").removeClass("active");
+                $('.aqar-slider-thumb[data-index="' + index + '"]').addClass("active");
+                $thumbs.trigger("to.owl.carousel", [index, 1000, true]);
+            }
+        });
+    </script>
+
+    <script>
+        window.initMap = function () {
+            const loc = { lat: @Model.Latitude, lng: @Model.Longitude };
+            const map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 15,
+                center: loc
+            });
+            new google.maps.Marker({ position: loc, map: map });
+        }
+    </script>
+
+    <script async defer
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA4YXbqe2GvTk1wuM3r5PwC0eWavJYA1TY&callback=initMap">
+    </script>
+
+}

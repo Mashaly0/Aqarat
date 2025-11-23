@@ -1,0 +1,301 @@
+﻿@{
+    ViewData["Title"] = Localizer["Home"];
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
+}
+
+
+@{
+    var isVerifiedByAbsher = User.FindFirst("IsVerifiedByAbsher")?.Value;
+    bool absherVerified = bool.TryParse(isVerifiedByAbsher, out var absher) && absher;
+}
+
+
+@section Styles {
+
+    <link rel="stylesheet" href="lib/animate/animate.min.css" />
+    <link rel="stylesheet" href="lib/aos/aos.css" />
+    <link rel="stylesheet" type="text/css" href="~/lib/owlcarousel/assets/owl.carousel.min.css">
+    <link rel="stylesheet" type="text/css" href="css/owlfix.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+    <style>
+        @@keyframes hammer-strike {
+            0%
+
+        {
+            transform: rotate(0deg);
+        }
+
+        20% {
+            transform: rotate(-25deg);
+        }
+
+        40% {
+            transform: rotate(0deg);
+        }
+
+        60% {
+            transform: rotate(-15deg);
+        }
+
+        80% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(0deg);
+        }
+
+        }
+
+        .hammer-animation {
+            display: inline-block;
+            animation: hammer-strike 1.2s infinite ease-in-out;
+            transform-origin: bottom center;
+            font-size: 80px; /* حجم الأيقونة */
+            color: #cbb07c !important; /* لون المطرقة */
+        }
+    </style>
+
+
+
+
+}
+
+<main>
+    <!-- banner-slider-area start -->
+    <section class="banner-slider-area">
+        <div class="container">
+            <div class="banner-carousel" style="text-align: center;">
+                @await Component.InvokeAsync("TopAdvertisements")
+            </div>
+        </div>
+
+    </section>
+    <!-- banner-slider-area end -->
+    <!-- properties-area start -->
+    <section class="properties-area overflow-hidden">
+        <div class="container">
+            <div class="properties-title d-flex align-items-center justify-content-between" data-aos="fade-up">
+                <h2>@Localizer["FeaturedProperties"]</h2>
+                <a href="#" class="text-2xl see__more">@Localizer["SeeMore"] <i class="fa-regular fa-arrow-right-long"></i></a>
+            </div>
+
+            @await Component.InvokeAsync("FeaturedProperties")
+        </div>
+    </section>
+    <!-- properties-area end -->
+    <!-- properties-request-area start -->
+    <section class="partners-area overflow-hidden">
+        <div class="container">
+            <div class="properties-title d-flex align-items-center justify-content-between" data-aos="fade-up">
+                <h2>@Localizer["PropertyRequests"]</h2>
+                <a href="#" class="text-2xl see__more">@Localizer["SeeMore"] <i class="fa-regular fa-arrow-right-long"></i></a>
+            </div>
+
+            @await Component.InvokeAsync("PropertyRequests")
+        </div>
+    </section>
+    <!-- properties-request-area end -->
+    <!-- partners-area start -->
+    <section class="partners-area overflow-hidden">
+        <div class="container">
+            <div class="partners-title auctions-title d-flex align-items-center justify-content-between" data-aos="fade-up">
+                <h2>@Localizer["OurPartners"]</h2>
+                <a href="#" class="text-2xl see__more flex-shrink-0 d-inline-flex align-items-center gap-1">
+                    @Localizer["SeeMore"] <i class="fa-regular fa-arrow-right-long"></i>
+                </a>
+            </div>
+
+            @await Component.InvokeAsync("FeaturedPartners")
+        </div>
+    </section>
+    <!-- partners-area end -->
+    <!-- auctions-area start -->
+    <section class="auctions-area overflow-hidden">
+        <div class="container">
+            <div class="auctions-title d-flex align-items-center justify-content-between" data-aos="fade-up">
+                <h2>@Localizer["Auctions"]</h2>
+                <a href="#" class="text-2xl see__more flex-shrink-0 d-inline-flex align-items-center gap-1">@Localizer["SeeMore"] <i class="fa-regular fa-arrow-right-long"></i></a>
+            </div>
+
+            <div class="owl-carousel owl-theme auctions-slider slider-fluid ltr-fix">
+                <div class="auctions-coming-soon-section text-center py-5" dir="rtl" data-aos="fade-up">
+                    <div class="d-inline-block">
+                        <i class="fa-solid fa-gavel fa-4x mb-3 text-muted hammer-animation"></i>
+                        <h3 class="fw-bold text-muted" id="coming-soon-title">القسم قريباً</h3>
+                        <p class="text-secondary" id="coming-soon-text">ترقبوا مزاداتنا المميزة قريباً</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+    <!-- auctions-area end -->
+    <!-- house-slider-area start -->
+    <section class="house-slider-area">
+        <div class="container">
+            <div class="house-carousel" style="text-align: center;">
+                @await Component.InvokeAsync("BottomAdvertisements")
+            </div>
+        </div>
+    </section>
+    <!-- house-slider-area end -->
+
+
+
+</main>
+<!--  main-area end here -->
+@section Scripts {
+    <!-- AOS - Js -->
+    <script src="~/lib/aos/aos.js"></script>
+    <script src="~/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+    <script>
+        // aos init
+        AOS.init({
+           // Global settings:
+           disable: false,
+           startEvent: "DOMContentLoaded",
+           initClassName: "aos-init",
+           animatedClassName: "aos-animate",
+           useClassNames: false,
+           disableMutationObserver: false,
+           debounceDelay: 50,
+           throttleDelay: 99,
+           offset: 120,
+           delay: 0,
+           duration: 1000,
+           easing: "ease-in-out",
+           once: true,
+        });
+    </script>
+    <script>
+        $('.banner-slider').owlCarousel({
+           loop: true,
+           margin: 10,
+           nav: false,
+           dots: true,
+           autoplay: true,
+           smartSpeed: 900,
+           autoplayTimeout: 3000,
+           autoplayHoverPause: true,
+           animateOut: 'fadeOut',
+           items: 1
+        })
+    </script>
+    <script>
+        $(document).ready(function () {
+            $('.auctions-slider').owlCarousel({
+                loop: true,
+                margin: 10,
+                nav: false,
+                dots: false,
+                autoplay: true,
+                autoplayTimeout: 3000,
+                autoplayHoverPause: false,
+                smartSpeed: 700,
+                responsive: {
+                    0: { items: 1 },
+                    576: { items: 2 },
+                    768: { items: 2, margin: 24 },
+                    992: { items: 3, margin: 24 },
+                    1200: { items: 4, margin: 24 },
+                    1400: { items: 4, margin: 30 }
+                }
+            });
+        });
+    </script>
+
+    <script>
+        $('.partners-slider').owlCarousel({
+           loop: true,
+           margin: 10,
+           nav: false,
+           //rtl: true,
+           dots: false,
+           autoplay: true,
+           smartSpeed: 700,
+           autoplayTimeout: 3000,
+           responsive: {
+                0: { items: 1 },
+                576: { items: 2 },
+                768: { items: 3 },
+                992: { items: 4 },
+                1200: { items: 4 },
+                1400: { items: 4 }  // تأكد أن الحد الأقصى = عدد العناصر
+           }
+        });
+    </script>
+
+    <script>
+        $('.house-slider').owlCarousel({
+        loop: true,
+        margin: 10,
+        nav: false,
+        dots: true,
+        autoplay: true,
+        smartSpeed: 900,
+        autoplayTimeout: 3000,
+        items: 1
+        });
+
+    </script>
+
+    <script>
+        $('.properties-slider').owlCarousel({
+           loop: true,
+           margin: 10,
+           nav: false,
+           //rtl: true,
+           dots: false,
+           autoplay: true,
+           smartSpeed: 700,
+           autoplayTimeout: 3000,
+           responsive: {
+              0: {
+                 items: 1,
+              },
+              576: {
+                 items: 2,
+              },
+              768: {
+                 items: 2,
+                 margin: 24,
+              },
+              992: {
+                 items: 3,
+                 margin: 24,
+              },
+              1200: {
+                 items: 4,
+                 margin: 24,
+              },
+              1400: {
+                 items: 4,
+                 margin: 30,
+              },
+           }
+        })
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            AOS.init();
+
+            const lang = document.documentElement.lang || 'ar';
+
+            if (lang.toLowerCase().startsWith('en')) {
+                document.getElementById('coming-soon-title').innerText = 'Coming Soon';
+                document.getElementById('coming-soon-text').innerText = 'Stay tuned for our featured auctions coming soon, InshaAllah';
+                document.querySelector('.auctions-coming-soon-section').setAttribute('dir', 'ltr');
+            }
+        });
+    </script>
+
+
+}

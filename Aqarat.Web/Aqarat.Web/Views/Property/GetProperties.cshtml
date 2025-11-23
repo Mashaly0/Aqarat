@@ -1,0 +1,208 @@
+﻿@model Aqarat.Web.ViewModels.PropertyFilterViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var baseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+}
+<section class="agent-single pt60">
+    <div class="cta-agent bgc-thm-light mx-auto maxw1600 pt60 pb60 bdrs12 position-relative mx20-lg">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-xl-7">
+                    <div class="agent-single d-sm-flex align-items-center">
+                        <div class="single-img mb30-sm">
+                            <img src="~/NewDesigan/images/team/agent-single.png" alt="">
+                        </div>
+                        <div class="single-contant ml30 ml0-xs">
+                            <h2 class="title mb-0">Ali Tufan</h2>
+                            <p class="fz15">Company Agent at <b>Modern House Real Estate</b></p>
+                            <div class="agent-meta mb15 d-md-flex align-items-center">
+                                <a class="text fz15 pe-2 bdrr1" href=""><i class="fas fa-star fz10 review-color2 pr10"></i>5.0 • 49 Reviews</a>
+                                <a class="text fz15 pe-2 ps-2 bdrr1" href=""><i class="flaticon-call pe-1"></i>+848 032 03 01</a>
+                                <a class="text fz15 ps-2" href=""><i class="flaticon-smartphone pe-1"></i>+848 032 03 01</a>
+                            </div>
+                            <div class="agent-social">
+                                <a class="mr20" href=""><i class="fab fa-facebook-f"></i></a>
+                                <a class="mr20" href=""><i class="fab fa-twitter"></i></a>
+                                <a class="mr20" href=""><i class="fab fa-instagram"></i></a>
+                                <a href=""><i class="fab fa-linkedin-in"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="img-box-11 position-relative d-none d-xl-block">
+                        <img class="img-1 spin-right" src="~/NewDesigan/images/about/element-3.png" alt="">
+                        <img class="img-2 bounce-x" src="~/NewDesigan/images/about/element-5.png" alt="">
+                        <img class="img-3 bounce-y" src="~/NewDesigan/images/about/element-7.png" alt="">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row wow fadeInUp" data-wow-delay="300ms">
+            <div class="col-lg-8 pr40 pr20-lg">
+                <div class="row align-items-center mt20">
+                    <div class="col-sm-4">
+                        <h6 class="fz17">@Localizer["Listing"] @Model.Properties.Count()</h6>
+                    </div>
+                    <div class="col-sm-8">
+                        <div class="dark-light-navtab style4 mt-0 mt-lg-4 mb30">
+                            <ul class="nav nav-pills justify-content-start justify-content-sm-end" id="pills-tab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home" aria-selected="true">@Localizer["All"]</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="false">@Localizer["ForRent"]</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link me-0" id="pills-contact-tab" data-bs-toggle="pill" data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact" aria-selected="false">@Localizer["ForSale"]</button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-12">
+                        <div class="tab-content" id="pills-tabContent">
+                            <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                <div class="row">
+                                    @foreach (var item in Model.Properties)
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="listing-style1">
+                                                <div class="list-thumb">
+                                                    <img class="w-100" src="@item.MainImage" alt="aqar" style="width:370px;height:240px">
+                                                    <div class="list-price">@item.Price</div>
+                                                </div>
+                                                <div class="list-content">
+                                                    <h6 class="list-title"><a href="@Url.Action("Details", "Property", new { id = item.Id })">@item.PropertyTypeName  @item.PropertyCategoryName @Localizer["In"] @item.City</a></h6>
+                                                    <p class="list-text">@item.City - @item.District</p>
+                                                    <div class="list-meta d-flex align-items-center">
+                                                        <a href=""><span class="flaticon-bed"></span>@item.NumberOfRooms @Localizer["Bed"]</a>
+                                                        <a href=""><span class="flaticon-shower"></span>@item.NumberOfBathrooms @Localizer["Bath"]</a>
+                                                        <a href=""><span class="flaticon-expand"></span>@item.PropertyArea @Localizer["SQFT"]</a>
+                                                    </div>
+                                                    <hr class="mt-2 mb-2">
+                                                    <div class="list-meta2 d-flex justify-content-between align-items-center">
+                                                        <span class="for-what">@Localizer["For"]@item.Purpose</span>
+                                                        <div class="icons d-flex align-items-center">
+                                                            <a href=""><span class="flaticon-like"></span></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+                                <div class="row">
+                                    @foreach (var item in Model.Properties.Where(x=>x.PurposeType==1).ToList())
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="listing-style1">
+                                                <div class="list-thumb">
+                                                    <img class="w-100" src="@item.MainImage" alt="aqar" style="width:370px;height:240px">
+                                                    <div class="list-price">@item.Price</div>
+                                                </div>
+                                                <div class="list-content">
+                                                    <h6 class="list-title"><a href="@Url.Action("Details", "Property", new { id = item.Id })">@item.PropertyTypeName  @item.PropertyCategoryName @Localizer["In"] @item.City</a></h6>
+                                                    <p class="list-text">@item.City - @item.District</p>
+                                                    <div class="list-meta d-flex align-items-center">
+                                                        <a href=""><span class="flaticon-bed"></span>@item.NumberOfRooms @Localizer["Bed"]</a>
+                                                        <a href=""><span class="flaticon-shower"></span>@item.NumberOfBathrooms @Localizer["Bath"]</a>
+                                                        <a href=""><span class="flaticon-expand"></span>@item.PropertyArea @Localizer["SQFT"]</a>
+                                                    </div>
+                                                    <hr class="mt-2 mb-2">
+                                                    <div class="list-meta2 d-flex justify-content-between align-items-center">
+                                                        <span class="for-what">@Localizer["For"]@item.Purpose</span>
+                                                        <div class="icons d-flex align-items-center">
+                                                            <a href=""><span class="flaticon-like"></span></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
+                                <div class="row">
+                                    @foreach (var item in Model.Properties.Where(x => x.PurposeType == 2).ToList())
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="listing-style1">
+                                                <div class="list-thumb">
+                                                    <img class="w-100" src="@item.MainImage" alt="aqar" style="width:370px;height:240px">
+                                                    <div class="list-price">@item.Price</div>
+                                                </div>
+                                                <div class="list-content">
+                                                    <h6 class="list-title"><a href="@Url.Action("Details", "Property", new { id = item.Id })">@item.PropertyTypeName  @item.PropertyCategoryName @Localizer["In"] @item.City</a></h6>
+                                                    <p class="list-text">@item.City - @item.District</p>
+                                                    <div class="list-meta d-flex align-items-center">
+                                                        <a href=""><span class="flaticon-bed"></span>@item.NumberOfRooms @Localizer["Bed"]</a>
+                                                        <a href=""><span class="flaticon-shower"></span>@item.NumberOfBathrooms @Localizer["Bath"]</a>
+                                                        <a href=""><span class="flaticon-expand"></span>@item.PropertyArea @Localizer["SQFT"]</a>
+                                                    </div>
+                                                    <hr class="mt-2 mb-2">
+                                                    <div class="list-meta2 d-flex justify-content-between align-items-center">
+                                                        <span class="for-what">@Localizer["For"]@item.Purpose</span>
+                                                        <div class="icons d-flex align-items-center">
+                                                            <a href=""><span class="flaticon-like"></span></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid pb30 bdrb1" hidden>
+                            <a hidden href="page-property-single-v1.html" class="ud-btn btn-white2">Show all 134 property<i class="fal fa-arrow-right-long"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="agent-single-form home8-contact-form default-box-shadow1 bdrs12 bdr1 p30 mb30-md bgc-white position-relative">
+                    <h4 class="form-title mb25">Professional Information</h4>
+                    <div class="list-news-style d-flex align-items-center justify-content-between mb10">
+                        <div class="flex-shrink-0"><h6 class="fz14 mb-0">Broker address</h6></div>
+                        <div class="news-content flex-shrink-1 ms-3 text-end">
+                            <p class="text mb-0 fz14">House on the Northridge</p>
+                        </div>
+                    </div>
+                    <div class="list-news-style d-flex align-items-center justify-content-between mb10">
+                        <div class="flex-shrink-0"><h6 class="fz14 mb-0">Office</h6></div>
+                        <div class="news-content flex-shrink-1 ms-3 text-end">
+                            <p class="text mb-0 fz14">(484) 524-3699</p>
+                        </div>
+                    </div>
+                    <div class="list-news-style d-flex align-items-center justify-content-between mb10">
+                        <div class="flex-shrink-0"><h6 class="fz14 mb-0">Mobile</h6></div>
+                        <div class="news-content flex-shrink-1 ms-3 text-end">
+                            <p class="text mb-0 fz14">(484) 524-7963</p>
+                        </div>
+                    </div>
+                    <div class="list-news-style d-flex align-items-center justify-content-between mb10">
+                        <div class="flex-shrink-0"><h6 class="fz14 mb-0">Fax</h6></div>
+                        <div class="news-content flex-shrink-1 ms-3 text-end">
+                            <p class="text mb-0 fz14">(484) 524-1023</p>
+                        </div>
+                    </div>
+                    <div class="list-news-style d-flex align-items-center justify-content-between mb10">
+                        <div class="flex-shrink-0"><h6 class="fz14 mb-0">Websites</h6></div>
+                        <div class="news-content flex-shrink-1 ms-3 text-end">
+                            <p class="text mb-0 fz14">www.realton.com</p>
+                        </div>
+                    </div>
+                    <div class="list-news-style d-flex align-items-center justify-content-between">
+                        <div class="flex-shrink-0"><h6 class="fz14 mb-0">Member since</h6></div>
+                        <div class="news-content flex-shrink-1 ms-3 text-end">
+                            <p class="text mb-0 fz14">10-01-2022</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>

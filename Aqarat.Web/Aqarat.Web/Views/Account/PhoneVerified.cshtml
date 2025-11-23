@@ -1,0 +1,123 @@
+﻿@inject Aqarat.Web.Services.Sessions.RegistrationSessionManager regSession
+
+@{
+    Layout = "~/Views/Shared/_OnlyTopBarLayout.cshtml";
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = isArabic ? "تم التحقق" : "Phone Verified";
+    var sessionData = regSession.Get();
+    var phone = sessionData?.PhoneNumber ?? "";
+    var userType = sessionData?.UserTypeName?.ToLower() ?? "seeker";
+    bool isBroker = userType.Contains("broker");
+}
+
+
+@section Styles {
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .success-container {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            color: #28a745;
+            animation: popIn 0.6s ease;
+        }
+
+        .success-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            color: #0b182e;
+            line-height: 1.3;
+        }
+
+        .success-message {
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            color: #555;
+        }
+
+        .countdown-message {
+            margin-top: 0.8rem;
+            font-size: 1rem;
+            color: #888;
+        }
+
+        .btn-home {
+            margin-top: 2rem;
+            padding: 0.5rem 1.5rem;
+            font-size: 1rem;
+            background-color: #cbb07c;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-home:hover {
+            background-color: #b4995f;
+        }
+
+        @@keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @@keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+}
+
+<main>
+    <div class="success-container">
+        <i class="fas fa-check-circle success-icon"></i>
+        <div class="success-title">
+            @(isArabic ? "تم التحقق من رقم الجوال بنجاح" : "Phone Number Verified Successfully")
+        </div>
+        <div class="success-message">
+            @(isArabic ? "شكرًا لك على التسجيل!" : "Thank you for registering!")
+        </div>
+
+        @if (!isBroker)
+        {
+            <!-- للمستفيد فقط -->
+            <a href="@Url.Action("Login", "Account")" class="btn-home mt-3">
+                @(isArabic ? "تسجيل الدخول" : "Login")
+            </a>
+        }
+        else
+        {
+            <!-- للوسيط العقاري -->
+            <div class="countdown-message mt-3">
+                @(isArabic ? "سيتم تحويلك لإكمال التسجيل خلال" : "Redirecting to complete registration in")
+                <span id="countdown">4</span> @(isArabic ? "ثوانٍ..." : "seconds...")
+            </div>
+
+            <a href="@Url.Action("RegisterStep2", "Account")" class="btn-home mt-3">
+                @(isArabic ? "الانتقال يدويًا" : "Continue Manually")
+            </a>
+        }
+    </div>
+</main>
+
+@section Scripts {
+    @if (isBroker)
+    {
+        <script>
+            setTimeout(() => {
+                window.location.href = "/Account/RegisterStep2";
+            }, 4000);
+        </script>
+
+    }
+}

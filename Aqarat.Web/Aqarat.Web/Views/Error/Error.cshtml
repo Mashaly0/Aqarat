@@ -1,0 +1,18 @@
+﻿@{
+    Layout = "_Layout";
+    <!-- أو أى Layout تستخدمه -->
+    var code = ViewBag.StatusCode as int?;
+}
+
+<section class="container py-5 text-center">
+    <h1 class="display-4">@ViewBag.Message</h1>
+
+    @if (code != null)
+    {
+        <p class="lead">رمز الخطأ: @code</p>
+    }
+
+    <a class="btn btn-primary mt-3" href="@Url.Action("Index", "Home")">
+        العودة إلى الصفحة الرئيسية
+    </a>
+</section>

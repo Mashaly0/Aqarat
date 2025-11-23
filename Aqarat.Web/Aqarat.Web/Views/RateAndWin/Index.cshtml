@@ -1,0 +1,392 @@
+﻿@model Aqarat.Web.ViewModels.SubmitBulkRatingsViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    ViewData["Title"] = Localizer["RateandWin"];
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+}
+
+@section Styles {
+    <style>
+        .star-rating .fa-star {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #ccc;
+            transition: color 0.2s;
+        }
+
+            .star-rating .fa-star.hovered,
+            .star-rating .fa-star.selected {
+                color: #ffc107;
+            }
+
+        .section-title {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-right: 5px solid #0b182e;
+            margin-top: 30px;
+            font-weight: bold;
+        }
+    </style>
+
+
+
+}
+
+<form id="ratingForm">
+    @Html.AntiForgeryToken()
+
+    <input asp-for="UserId" type="hidden" />
+
+
+
+    <div class="container py-5">
+        <h2 class="text-center mb-4">🏘️ تقييم الحي السكني</h2>
+        <p class="lead text-center">ساعد الآخرين عبر تقييم تجربتك في حيّك وفق العناصر التالية:</p>
+
+        <div class="row g-3 justify-content-center mb-5" style="margin-top: 20px;">
+            <div class="col-12 col-md-4 form-floating">
+                <select asp-for="CityId"
+                        id="citySelect"
+                        class="form-select form-select-sm"
+                        aria-label="@Localizer["City"]">
+                    <option value="50000000-0000-0000-0000-000000000004">الطائف</option>
+                    <option value="50000000-0000-0000-0000-000000000007">الحوية</option>
+                </select>
+                <label for="citySelect">@Localizer["City"]</label>
+            </div>
+            <div class="col-12 col-md-4 form-floating">
+                <select asp-for="DistrictId"
+                        id="districtSelect"
+                        class="form-select form-select-sm"
+                        aria-label="@Localizer["District"]">
+                    <option disabled selected>@Localizer["SelectDistrict"]</option>
+                </select>
+                <label for="districtSelect">@Localizer["District"]</label>
+            </div>
+        </div>
+
+        <!-- Section 1: البنية التحتية والاستدامة -->
+        <div class="section-title">أولًا: البنية التحتية والاستدامة</div>
+        <div class="mb-4">
+            <div class="mb-3">
+                <label class="form-label">جودة الطرق والمداخل والأرصفة</label>
+                <div class="star-rating" data-name="infrastructure" data-index="0">
+                    <input name="Ratings[0].CriterionId" type="hidden" value="d1f8c3e2-4b1d-4e8a-9a2e-9f1d4a5b6c70" />
+                    <input name="Ratings[0].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">استمرارية الكهرباء والمياه</label>
+                <div class="star-rating" data-name="utilities" data-index="1">
+                    <input name="Ratings[1].CriterionId" type="hidden" value="e2a9b4d5-1c2f-4f3b-8e6a-6b5a4c3d2e10" />
+                    <input name="Ratings[1].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">كفاءة الصرف الصحي وتصريف السيول</label>
+                <div class="star-rating" data-name="drainage" data-index="2">
+                    <input name="Ratings[2].CriterionId" type="hidden" value="f3b1c5a6-2d3e-4a7f-9b1c-5d4e6f7a8b20" />
+                    <input name="Ratings[2].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">جودة شبكة الاتصالات والإنترنت</label>
+                <div class="star-rating" data-name="telecom" data-index="3">
+                    <input name="Ratings[3].CriterionId" type="hidden" value="a4c2d6b7-3e4f-5b1a-8c2d-7e6f4a8b9c30" />
+                    <input name="Ratings[3].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">توافر مواقف السيارات العامة</label>
+                <div class="star-rating" data-name="parking" data-index="4">
+                    <input name="Ratings[4].CriterionId" type="hidden" value="b5d3e7c8-4f5a-6c2b-9d3e-8f7a5b9c0d40" />
+                    <input name="Ratings[4].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: المساحات العامة والبيئة -->
+        <div class="section-title">ثانيًا: المساحات العامة والبيئة</div>
+        <div class="mb-4">
+            <div class="mb-3">
+                <label class="form-label">توفر المساحات الخضراء</label>
+                <div class="star-rating" data-name="green_spaces" data-index="5">
+                    <input name="Ratings[5].CriterionId" type="hidden" value="c6e4f8d9-5a6b-7d3c-0e4f-9a8b6c0d1e50" />
+                    <input name="Ratings[5].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">نظافة الحي واهتمام البلدية</label>
+                <div class="star-rating" data-name="cleanliness" data-index="6">
+                    <input name="Ratings[6].CriterionId" type="hidden" value="d7f5a9e0-6b7c-8e4d-1f5a-0b9c7d1e2f60" />
+                    <input name="Ratings[6].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">اهتمام بالبيئة (تشجير، إدارة النفايات)</label>
+                <div class="star-rating" data-name="environment" data-index="7">
+                    <input name="Ratings[7].CriterionId" type="hidden" value="e8a6b0f1-7c8d-9f5e-2a6b-1c0d8e2f3a70" />
+                    <input name="Ratings[7].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: الخدمات والأنشطة اليومية -->
+        <div class="section-title">ثالثًا: الخدمات والأنشطة اليومية</div>
+        <div class="mb-4">
+            <div class="mb-3">
+                <label class="form-label">الخدمات التجارية (بقالات، أسواق)</label>
+                <div class="star-rating" data-name="commerce" data-index="8">
+                    <input name="Ratings[8].CriterionId" type="hidden" value="f9b7c1a2-8d9e-0a6f-3b7c-2d1e9f3a4b80" />
+                    <input name="Ratings[8].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">المطاعم والمقاهي والأنشطة الترفيهية</label>
+                <div class="star-rating" data-name="hospitality" data-index="9">
+                    <input name="Ratings[9].CriterionId" type="hidden" value="a0c8d2b3-9e0f-1b7c-4c8d-3e2f0a4b5c90" />
+                    <input name="Ratings[9].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">وسائل النقل العامة</label>
+                <div class="star-rating" data-name="transit" data-index="10">
+                    <input name="Ratings[10].CriterionId" type="hidden" value="b1d9e3c4-0f1a-2c8d-5d9e-4f3a1b5c6d00" />
+                    <input name="Ratings[10].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: الخدمات الأساسية والتخصصية -->
+        <div class="section-title">رابعًا: الخدمات الأساسية والتخصصية</div>
+        <div class="mb-4">
+            <div class="mb-3">
+                <label class="form-label">الخدمات الصحية (مراكز الرعاية)</label>
+                <div class="star-rating" data-name="health_services" data-index="11">
+                    <input name="Ratings[11].CriterionId" type="hidden" value="c2e0f4d5-1a2b-3d9e-6e0f-5a4b2c6d7e10" />
+                    <input name="Ratings[11].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">الخدمات التعليمية (مدارس قريبة)</label>
+                <div class="star-rating" data-name="education" data-index="12">
+                    <input name="Ratings[12].CriterionId" type="hidden" value="d3f1a5e6-2b3c-4e0f-7f1a-6b5c3d7e8f20" />
+                    <input name="Ratings[12].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">الخدمات الدينية (مساجد قابلة للوصول)</label>
+                <div class="star-rating" data-name="religious" data-index="13">
+                    <input name="Ratings[13].CriterionId" type="hidden" value="e4a2b6f7-3c4d-5f1a-8a2b-7c6d4e8f9a30" />
+                    <input name="Ratings[13].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">توفر النوادي والصالات الرياضية</label>
+                <div class="star-rating" data-name="sports" data-index="14">
+                    <input name="Ratings[14].CriterionId" type="hidden" value="f5b3c7a8-4d5e-6a2b-9b3c-8d7e5f0a1b40" />
+                    <input name="Ratings[14].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: الراحة والأمان الاجتماعي -->
+        <div class="section-title">خامسًا: الراحة والأمان الاجتماعي</div>
+        <div class="mb-4">
+            <div class="mb-3">
+                <label class="form-label">الأمان (إنارة، وجود دوريات أمنية)</label>
+                <div class="star-rating" data-name="safety" data-index="15">
+                    <input name="Ratings[15].CriterionId" type="hidden" value="a6c4d8b9-5e6f-7b3c-0c4d-9e8f6a2b3c50" />
+                    <input name="Ratings[15].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">هدوء الحي ومستوى الضوضاء</label>
+                <div class="star-rating" data-name="quietness" data-index="16">
+                    <input name="Ratings[16].CriterionId" type="hidden" value="b7d5e9c0-6f7a-8c4d-1d5e-0f9a7b3c4d60" />
+                    <input name="Ratings[16].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">روح الجوار والتعاون بين السكان</label>
+                <div class="star-rating" data-name="neighborliness" data-index="17">
+                    <input name="Ratings[17].CriterionId" type="hidden" value="c8e6f0a1-7a8b-9d5e-2e6f-1a0b8c4d5e70" />
+                    <input name="Ratings[17].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6: الصورة الاقتصادية -->
+        <div class="section-title">سادسًا: الصورة الاقتصادية</div>
+        <div class="mb-4">
+            <div class="mb-3">
+                <label class="form-label">المستوى الاقتصادي العام</label>
+                <div class="star-rating" data-name="economic_level" data-index="18">
+                    <input name="Ratings[18].CriterionId" type="hidden" value="d9f7a1b2-8b9c-0e6f-3f7a-2b1c9d5e6f80" />
+                    <input name="Ratings[18].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">الأسعار وقيمة الإيجار/الشراء مقارنة بالخدمات</label>
+                <div class="star-rating" data-name="cost_value" data-index="19">
+                    <input name="Ratings[19].CriterionId" type="hidden" value="e0a8b2c3-9c0d-1f7a-4a8b-3c2d0e6f7a90" />
+                    <input name="Ratings[19].Stars" type="hidden" value="0" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Textarea -->
+        <div class="section-title">✍️ رأيك يهمنا</div>
+        <div class="mb-3">
+            <label class="form-label">ما الذي أعجبك أو لم يعجبك في الحي؟</label>
+            <textarea asp-for="Comment" class="form-control" rows="4" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary px-5">إرسال التقييم</button>
+        </div>
+    </div>
+</form>
+
+
+@section Scripts {
+
+    <script>
+        const apiBaseUrl       = '@apiBaseUrl';
+        const initialCityId     = '@Model.CityId';
+        const initialDistrictId = '@Model.DistrictId';
+        const successToken = '@Model.SuccessToken';
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const citySelect     = document.getElementById('citySelect');
+            const districtSelect = document.getElementById('districtSelect');
+
+            // دالة لجلب الأحياء عند اختيار مدينة
+            async function loadDistricts(cityId) {
+                districtSelect.innerHTML = '';
+                try {
+                    const res = await fetch(
+                      `${apiBaseUrl}/api/properties/districts/by-city?cityId=${cityId}`,
+                      { headers: { 'Accept-Language': document.documentElement.lang || 'ar' } }
+                    );
+                    const result = await res.json();
+
+                    if (res.ok && result.isSuccess) {
+                        result.data.forEach(d => {
+                            const opt = new Option(d.districtName, d.districtId);
+                            districtSelect.add(opt);
+                        });
+                        if (initialDistrictId) {
+                            districtSelect.value = initialDistrictId;
+                        }
+                    } else {
+                        Swal.fire(
+                            '@Localizer["Error"]',
+                            result.message || '@Localizer["NoDistrictsFound"]',
+                            'error'
+                        );
+                    }
+                } catch (err) {
+                    console.error(err);
+                    Swal.fire(
+                        '@Localizer["NetworkError"]',
+                        '@Localizer["UnableToFetchDistricts"]',
+                        'error'
+                    );
+                }
+            }
+
+            // ضبط القيمة الابتدائية للمدينة وتحميل أحيائها
+            citySelect.value = initialCityId;
+            loadDistricts(initialCityId);
+
+            // عند تغيير المدينة، أعد جلب الأحياء
+            citySelect.addEventListener('change', () => {
+                loadDistricts(citySelect.value);
+            });
+
+            // إعداد نجوم التقييم
+            document.querySelectorAll('.star-rating').forEach(container => {
+                const idx = parseInt(container.getAttribute('data-index'), 10);
+                let selected = 0;
+                const inputStars = container.querySelector(`input[name="Ratings[${idx}].Stars"]`);
+
+                for (let i = 1; i <= 5; i++) {
+                    const star = document.createElement('i');
+                    star.classList.add('fa', 'fa-star');
+                    star.dataset.value = i;
+
+                    star.addEventListener('mouseover', () => highlight(i));
+                    star.addEventListener('mouseout', () => highlight(selected));
+                    star.addEventListener('click', () => {
+                        selected = i;
+                        inputStars.value = selected;
+                        highlight(selected);
+                    });
+
+                    container.appendChild(star);
+                }
+
+                function highlight(count) {
+                    container.querySelectorAll('.fa-star').forEach((s, j) => {
+                        s.classList.toggle('hovered', j < count);
+                        s.classList.toggle('selected', j < count);
+                    });
+                }
+            });
+
+            // اعتراض الإرسال مع شاشة التحميل من SweetAlert2
+            document.getElementById('ratingForm').addEventListener('submit', async e => {
+                e.preventDefault();
+
+                // إظهار مودال التحميل
+                Swal.fire({
+                    title: '@Localizer["LoadingMessage"]',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                const userId     = document.querySelector('input[name="UserId"]').value;
+                const districtId = document.querySelector('select[name="DistrictId"]').value;
+                const comment    = document.querySelector('textarea[name="Comment"]').value.trim();
+
+                // جمع التقييمات
+                const ratings = Array.from(document.querySelectorAll('.star-rating')).map(container => {
+                    const idx         = parseInt(container.getAttribute('data-index'), 10);
+                    const criterionId = container.querySelector(`input[name="Ratings[${idx}].CriterionId"]`).value;
+                    const stars       = parseInt(container.querySelector(`input[name="Ratings[${idx}].Stars"]`).value, 10);
+                    return { criterionId, stars };
+                });
+
+                const payload = { userId, districtId, ratings, comment };
+
+                try {
+                    const response = await fetch(`${apiBaseUrl}/api/DistrictRating/submit-bulk`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept-Language': document.documentElement.lang || 'ar'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+
+                    // أغلق شاشة التحميل قبل عرض النتيجة
+                    Swal.close();
+
+                    if (response.ok && result.isSuccess) {
+                        window.location.href = '@Url.Action("Success", "RateAndWin")?token=' + successToken;
+                    } else {
+                        Swal.fire('خطأ', result.message || 'فشل في إرسال التقييم.', 'error');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    // أغلق شاشة التحميل قبل عرض الخطأ
+                    Swal.close();
+                    Swal.fire('خطأ شبكة', 'تعذّر الاتصال بالخادم.', 'error');
+                }
+            });
+        });
+    </script>
+}

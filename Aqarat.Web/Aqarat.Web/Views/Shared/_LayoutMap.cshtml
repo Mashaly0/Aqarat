@@ -1,0 +1,87 @@
+﻿@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var isRtl = culture.TextInfo.IsRightToLeft;
+    var lang = culture.TwoLetterISOLanguageName;
+    var dir = isRtl ? "rtl" : "ltr";
+}
+
+<!DOCTYPE html>
+<html lang="@lang" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+
+    <title>@(ViewData["Title"]) - @(lang == "ar" ? "MAQRAT" : "MAQRAT")</title>
+    <!-- Bootstrap RTL/LTR -->
+    <link href="~/lib/bootstrap/dist/css/bootstrap@(isRtl ? ".rtl" : "").min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link rel="stylesheet" href="~/css/style.rtl.css" />
+    }
+    <!-- Bootstrap Icons -->
+    <link href="~/lib/bootstrap/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="shortcut icon" href="~/imgs/favicon/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="~/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/sweetalert2/sweetalert2.min.css" />
+
+    <!-- Custom Styles From Jame -->
+    <link rel="stylesheet" type="text/css" href="~/css/style.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/responsive.css" />
+
+    <script>
+        window.loadingMessage = '@Localizer["LoadingMessage"]';
+    </script>
+
+    <!-- Custom Styles -->
+    @RenderSection("Styles", required: false)
+   
+</head>
+
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+
+    <!-- Top Header: Social + Navbar -->
+    @await Html.PartialAsync("_TopHeader")
+
+    <!-- Main Page Content -->
+    <main style="flex:1;display:flex;flex-direction:column;padding:0;margin:0;">
+        @RenderBody()
+    </main>
+
+
+    <!-- Scroll to Back Button -->
+    <button type="button" title="scroll to top" class="scrollToTopBtn"><i class="fa-light fa-angle-up"></i></button>
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    @if (lang == "AR")
+    {
+        <script src="~/lib/jquery-validation/dist/localization/messages_ar.min.js"></script>
+    }
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
+    
+    <script>
+        // هنا نُعرّف الـconfig قبل السكربت الرئيسي
+        window.logoutConfirmation = {
+          title:            '@(isRtl ? "تأكيد" : "Confirmation")',
+                  text: @Html.Raw(isRtl
+          ? "\"هل أنت متأكد أنك تريد تسجيل الخروج؟\""
+          : "\"Are you sure you want to logout?\""
+        ),
+          confirmButtonText:'@(isRtl ? "تسجيل الخروج" : "Logout")',
+          cancelButtonText: '@(isRtl ? "إلغاء" : "Cancel")',
+          reverseButtons:   @(isRtl.ToString().ToLower())
+        };
+    </script>
+
+    <script src="~/js/sidebar-scrolltop.js"></script>
+    <script src="~/js/logout-confirm.js"></script>
+    <script src="~/js/jslocalizer.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
